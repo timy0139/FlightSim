@@ -5,6 +5,7 @@
     },
     "activeFile": "map/map0.tmx",
     "expandedProjectPaths": [
+        "map",
         "."
     ],
     "fileStates": {
@@ -13,11 +14,11 @@
             "scaleInEditor": 1
         },
         "map/map0.tmx": {
-            "scale": 0.59671875,
-            "selectedLayer": 0,
+            "scale": 0.5,
+            "selectedLayer": 1,
             "viewCenter": {
-                "x": 480.12568735271014,
-                "y": 319.2458758837392
+                "x": 675,
+                "y": 367
             }
         }
     },

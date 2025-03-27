@@ -1,6 +1,7 @@
 from screen import Screen
 from map import Map
 import pygame
+from airport import Airport
 
 class Game:
     def __init__(self):
@@ -12,6 +13,7 @@ class Game:
 
 
     def handle_events(self):
+        mouse_pos = pygame.mouse.get_pos()
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
@@ -41,9 +43,26 @@ class Game:
                     self.dragging = True
                     self.last_mouse_pos = pygame.mouse.get_pos()
 
-        mouse_pos = pygame.mouse.get_pos()
-        self.map.translate_map_with_mouse_pos(mouse_pos)
+                if event.button == 1:
+                    self.check_if_airport_is_clicked(mouse_pos)
+
         
+        self.map.translate_map_with_mouse_pos(mouse_pos)
+
+    def check_if_airport_is_clicked(self, mouse_pos):
+        camera_pos = self.map.group.view.topleft
+
+        world_co_x = camera_pos[0] + (mouse_pos[0]/self.map.zoom_level)
+        world_co_y = camera_pos[1] + (mouse_pos[1]/self.map.zoom_level)
+
+        equivalent_screen_point_in_world_co = (world_co_x, world_co_y)
+
+        for obj in self.map.group.sprites():
+            if isinstance(obj, Airport):
+                if obj.rect.collidepoint(equivalent_screen_point_in_world_co):
+                    print(obj.name)
+    
+
     def run(self):
         while self.running:
             self.handle_events()
