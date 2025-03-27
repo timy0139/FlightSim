@@ -26,7 +26,9 @@ class Game:
             elif event.type == pygame.MOUSEMOTION:
                 if self.dragging:
                     mouse_pos = pygame.mouse.get_pos()
-                    self.map.translation_move_map(mouse_pos, self.last_mouse_pos)
+                    dx = self.last_mouse_pos[0] - mouse_pos[0]
+                    dy = self.last_mouse_pos[1] - mouse_pos[1]
+                    self.map.translation_move_map(dx, dy)
                     self.last_mouse_pos=mouse_pos 
 
             elif event.type == pygame.MOUSEBUTTONUP:
@@ -37,9 +39,11 @@ class Game:
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 3:
                     self.dragging = True
-                    
                     self.last_mouse_pos = pygame.mouse.get_pos()
-                
+
+        mouse_pos = pygame.mouse.get_pos()
+        self.map.translate_map_with_mouse_pos(mouse_pos)
+        
     def run(self):
         while self.running:
             self.handle_events()

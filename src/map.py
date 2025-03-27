@@ -41,11 +41,8 @@ class Map:
         self.map_layer.zoom = self.zoom_level
         self.group.center(self.scroll_pos)  # Recentrer après zoom
 
-    def translation_move_map(self, pos1, pos2):
+    def translation_move_map(self, dx, dy):
         view = self.group.view
-
-        dx = pos2[0]-pos1[0]
-        dy = pos2[1]-pos1[1]
 
         view.x += dx / self.zoom_level
         view.y += dy / self.zoom_level
@@ -53,6 +50,17 @@ class Map:
         self.scroll_pos = [view.centerx, view.centery]
 
         self.group.center((view.centerx, view.centery))
+
+    def translate_map_with_mouse_pos(self, mouse_pos):
+        if mouse_pos[0] < self.screen.display.get_width()*0.05:
+            self.translation_move_map(-10, 0)
+        if mouse_pos[0] > self.screen.display.get_width()*0.95:
+            self.translation_move_map(+10, 0)
+        if mouse_pos[1] < self.screen.display.get_height()*0.05:
+            self.translation_move_map(0, -10)
+        if mouse_pos[1] > self.screen.display.get_height()*0.95:
+            self.translation_move_map(0, +10)
+                
 
     def update(self):
         self.group.draw(self.screen.get_display())
