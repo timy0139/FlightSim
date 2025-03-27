@@ -2,6 +2,7 @@ from screen import Screen
 from map import Map
 import pygame
 from airport import Airport
+from flightroute import FlightRoute
 
 class Game:
     def __init__(self):
@@ -10,6 +11,10 @@ class Game:
         self.map = Map(self.screen)
         self.dragging = False
         self.last_mouse_pos = (0, 0)
+
+        self.selected_airports = []
+
+        
 
 
     def handle_events(self):
@@ -44,7 +49,20 @@ class Game:
                     self.last_mouse_pos = pygame.mouse.get_pos()
 
                 if event.button == 1:
-                    self.check_if_airport_is_clicked(mouse_pos)
+                    airportSelected = self.check_if_airport_is_clicked(mouse_pos)
+                    if airportSelected:
+                        self.selected_airports.append(airportSelected)
+                        print(f"Selected airport: {airportSelected.name}")
+                        if len(self.selected_airports) == 2:
+                            
+                            start_airport = self.selected_airports[0]
+                            end_airport = self.selected_airports[1]
+                            # Use map dimensions instead of screen size
+                            map_width = self.map.tmx_data.width * self.map.tmx_data.tilewidth
+                            map_height = self.map.tmx_data.height * self.map.tmx_data.tileheight
+                            flight_route = FlightRoute(start_airport, end_airport, map_width, map_height)
+                            self.map.group.add(flight_route)
+                            self.selected_airports = []
 
         
         self.map.translate_map_with_mouse_pos(mouse_pos)
@@ -60,7 +78,7 @@ class Game:
         for obj in self.map.group.sprites():
             if isinstance(obj, Airport):
                 if obj.rect.collidepoint(equivalent_screen_point_in_world_co):
-                    print(obj.name)
+                    return obj
     
 
     def run(self):
