@@ -26,16 +26,28 @@
 </data>
  </layer>
  <objectgroup id="3" name="airport">
-  <object id="1" name="id_ville_paris" x="575.333" y="195.333">
+  <object id="1" name="id_ville_paris" x="523.333" y="209.333">
+   <properties>
+    <property name="CityName" value="Paris"/>
+   </properties>
    <point/>
   </object>
   <object id="2" name="id_ville_dijon" x="676.667" y="320">
+   <properties>
+    <property name="CityName" value="Dijon"/>
+   </properties>
    <point/>
   </object>
   <object id="3" name="id_ville_jsp" x="526" y="383.333">
+   <properties>
+    <property name="CityName" value="jso"/>
+   </properties>
    <point/>
   </object>
-  <object id="4" name="id_ville_brest" x="190" y="198">
+  <object id="4" name="id_ville_brest" x="174" y="212">
+   <properties>
+    <property name="CityName" value="Brest"/>
+   </properties>
    <point/>
   </object>
  </objectgroup>

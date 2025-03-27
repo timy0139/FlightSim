@@ -5,8 +5,8 @@
     },
     "activeFile": "map/map0.tmx",
     "expandedProjectPaths": [
-        ".",
-        "map"
+        "map",
+        "."
     ],
     "fileStates": {
         "JeuDeTuile/FranceTest.tsx": {
@@ -17,8 +17,8 @@
             "scale": 0.5,
             "selectedLayer": 1,
             "viewCenter": {
-                "x": 657,
-                "y": 237
+                "x": 675,
+                "y": 367
             }
         }
     },

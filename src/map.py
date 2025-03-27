@@ -65,7 +65,7 @@ class Map:
     def load_all_airport(self):
         for obj in self.tmx_data.objects:
             if obj.name.startswith("id_ville"):
-                aeroport = Airport(obj.x, obj.y, obj.name.split("_")[2])
+                aeroport = Airport(obj.x, obj.y, obj.CityName)
                 self.group.add(aeroport)
 
     def update(self):

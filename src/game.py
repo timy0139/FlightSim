@@ -55,12 +55,11 @@ class Game:
         world_co_x = camera_pos[0] + (mouse_pos[0]/self.map.zoom_level)
         world_co_y = camera_pos[1] + (mouse_pos[1]/self.map.zoom_level)
 
-        equivalent_point_in_world_co = (world_co_x, world_co_y)
+        equivalent_screen_point_in_world_co = (world_co_x, world_co_y)
 
         for obj in self.map.group.sprites():
             if isinstance(obj, Airport):
-
-                if obj.rect.collidepoint(equivalent_point_in_world_co):
+                if obj.rect.collidepoint(equivalent_screen_point_in_world_co):
                     print(obj.name)
     
 
