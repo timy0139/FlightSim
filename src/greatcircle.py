@@ -9,7 +9,7 @@ class GreatCircle:
     @staticmethod
     def cartesian_map_co_to_spherical_co(x, y, MAP_WIDTH, MAP_HEIGHT):
         lon = LON_MIN + (x / MAP_WIDTH) * (LON_MAX - LON_MIN)
-        lat = LAT_MIN + (y / MAP_HEIGHT) * (LAT_MAX - LAT_MIN)
+        lat = LAT_MAX - (y / MAP_HEIGHT) * (LAT_MAX - LAT_MIN)
 
         return (lon, lat)
     
@@ -39,19 +39,21 @@ class GreatCircle:
 
         cos_theta = produit_scalaire/(norme_v1*norme_v2)
 
-        if (cos_theta >= -1 and cos_theta <= 1):
-            return math.acos(cos_theta)
-        return 0
+        cos_theta = min(1.0, max(-1.0, cos_theta))
+        return math.acos(cos_theta)
     
 
     @staticmethod
-    def great_cirlce_point(lon_p1, lat_p1, lon_p2, lat_p2, MAP_WIDTH, MAP_HEIGHT, nb_pts=50):
-        p1:list = GreatCircle.great_cirlce_point(lon_p1, lat_p1)
-        p2:list = GreatCircle.great_cirlce_point(lon_p2, lat_p2)
+    def great_circle_point(lon_p1, lat_p1, lon_p2, lat_p2, MAP_WIDTH, MAP_HEIGHT, nb_pts=50):
+        p1:list = GreatCircle.spherical_to_cartesian_co(lon_p1, lat_p1)
+        p2:list = GreatCircle.spherical_to_cartesian_co(lon_p2, lat_p2)
 
         theta = GreatCircle.angular_distance(p1, p2)
 
         points_list = []
+
+        if theta < 1e-6:  # Ajout : cas limite
+            return [0]
 
         #p = sin((1-t)0)/sin0 P1 + sin(t0)/sin0 P2
 
@@ -74,8 +76,7 @@ class GreatCircle:
             lon = math.degrees(lon_rad)
 
             x = MAP_WIDTH * (lon - LON_MIN)/(LON_MAX-LON_MIN)
-            y = MAP_HEIGHT * (lat - LAT_MIN)/(LAT_MAX-LAT_MIN)
-
+            y = MAP_HEIGHT * (LAT_MAX - lat)/(LAT_MAX-LAT_MIN)
             points_list.append((x, y))
 
         return points_list
@@ -83,11 +84,10 @@ class GreatCircle:
 
     @staticmethod
     def generate_path_pts(start_airport, end_airport, MAP_WIDTH, MAP_HEIGHT):
-        lat1, lon1 = GreatCircle.cartesian_map_co_to_spherical_co(start_airport.x, start_airport.y)
-        lat2, lon2 = GreatCircle.cartesian_map_co_to_spherical_co(end_airport.x, end_airport.y)
+        lon1, lat1 = GreatCircle.cartesian_map_co_to_spherical_co(start_airport.x, start_airport.y, MAP_WIDTH, MAP_HEIGHT)
+        lon2, lat2 = GreatCircle.cartesian_map_co_to_spherical_co(end_airport.x, end_airport.y, MAP_WIDTH, MAP_HEIGHT)
 
-        return GreatCircle(lat1, lon1, lat2, lon2, MAP_WIDTH, MAP_HEIGHT)
-
+        return GreatCircle.great_circle_point(lon1, lat1, lon2, lat2, MAP_WIDTH, MAP_HEIGHT)
 
 
 
