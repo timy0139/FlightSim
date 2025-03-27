@@ -2,7 +2,7 @@ import pygame
 import pytmx
 import pyscroll
 from screen import Screen
-
+from airport import Airport
 
 
 class Map:
@@ -29,6 +29,7 @@ class Map:
             self.tmx_data.height * self.tmx_data.tileheight // 2
         ]
         self.group.center(self.scroll_pos)
+        self.load_all_airport()
 
 
     def zoom_in(self):
@@ -59,8 +60,13 @@ class Map:
         if mouse_pos[1] < self.screen.display.get_height()*0.05:
             self.translation_move_map(0, -10)
         if mouse_pos[1] > self.screen.display.get_height()*0.95:
-            self.translation_move_map(0, +10)
-                
+            self.translation_move_map(0, +10) 
+
+    def load_all_airport(self):
+        for obj in self.tmx_data.objects:
+            if obj.name.startswith("id_ville"):
+                aeroport = Airport(obj.x, obj.y, obj.name.split("_")[2])
+                self.group.add(aeroport)
 
     def update(self):
         self.group.draw(self.screen.get_display())
