@@ -15,7 +15,13 @@ class Game:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
-            
+
+            # systeme de zoom
+            elif event.type == pygame.MOUSEWHEEL:
+                if event.y > 0:  # Molette vers le haut
+                    self.map.zoom_in()
+                elif event.y < 0:  # Molette vers le bas
+                    self.map.zoom_out()
     def run(self):
         while self.running:
             self.handle_events()

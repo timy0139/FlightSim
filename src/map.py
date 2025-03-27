@@ -12,6 +12,9 @@ class Map:
         self.map_layer = None
         self.group = None 
         self.zoom_level = 2
+
+        self.scroll_pos = [0, 0]
+
         self.load_map("map0")
 
     def load_map(self, map: str):
@@ -20,6 +23,23 @@ class Map:
         self.map_layer = pyscroll.BufferedRenderer(map_data, self.screen.get_size())
         self.map_layer.zoom = self.zoom_level
         self.group = pyscroll.PyscrollGroup(map_layer=self.map_layer, default_layer=2)
+
+        self.scroll_pos = [
+            self.tmx_data.width * self.tmx_data.tilewidth // 2,
+            self.tmx_data.height * self.tmx_data.tileheight // 2
+        ]
+        self.group.center(self.scroll_pos)
+
+
+    def zoom_in(self):
+        self.zoom_level = min(5, self.zoom_level + 0.1)
+        self.map_layer.zoom = self.zoom_level
+        self.group.center(self.scroll_pos)  # Recentrer après zoom
+
+    def zoom_out(self):
+        self.zoom_level = max(1.5, self.zoom_level - 0.1)
+        self.map_layer.zoom = self.zoom_level
+        self.group.center(self.scroll_pos)  # Recentrer après zoom
 
     def update(self):
         self.group.draw(self.screen.get_display())
