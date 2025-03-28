@@ -12,13 +12,17 @@ class Game:
         self.dragging = False
         self.last_mouse_pos = (0, 0)
 
-        self.selected_airports = []
+        self.selected_airport = None  
+        self.temporary_route = None
 
-        
-
+        self.map_width = self.map.tmx_data.width * self.map.tmx_data.tilewidth
+        self.map_height = self.map.tmx_data.height * self.map.tmx_data.tileheight
+                            
 
     def handle_events(self):
         mouse_pos = pygame.mouse.get_pos()
+        mouse_in_world_pos = self.screen_co_to_map_co(mouse_pos)
+
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
@@ -38,49 +42,59 @@ class Game:
                     self.map.translation_move_map(dx, dy)
                     self.last_mouse_pos=mouse_pos 
 
+                if self.temporary_route:
+                    self.temporary_route.update_final_point(mouse_in_world_pos)
+
             elif event.type == pygame.MOUSEBUTTONUP:
                 if event.button == 3:
                     self.dragging = False
-
 
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 3:
                     self.dragging = True
                     self.last_mouse_pos = pygame.mouse.get_pos()
 
-                if event.button == 1:
-                    airportSelected = self.check_if_airport_is_clicked(mouse_pos)
-                    if airportSelected:
-                        self.selected_airports.append(airportSelected)
-                        print(f"Selected airport: {airportSelected.name}")
-                        if len(self.selected_airports) == 2:
-                            
-                            start_airport = self.selected_airports[0]
-                            end_airport = self.selected_airports[1]
-                            # Use map dimensions instead of screen size
-                            map_width = self.map.tmx_data.width * self.map.tmx_data.tilewidth
-                            map_height = self.map.tmx_data.height * self.map.tmx_data.tileheight
-                            flight_route = FlightRoute(start_airport, end_airport, map_width, map_height)
-                            self.map.group.add(flight_route)
-                            self.selected_airports = []
+                    if self.temporary_route:
+                        self.map.group.remove(self.temporary_route)
+                        self.temporary_route = None
+                        self.selected_airport = None
 
-        
+                if event.button == 1:
+                    airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
+
+                    if airportSelected:
+                        if not self.selected_airport: 
+                            self.selected_airport = airportSelected
+
+                            self.temporary_route = FlightRoute(self.selected_airport, mouse_in_world_pos, self.map_width, self.map_height, is_temp=True)
+                            self.map.group.add(self.temporary_route)
+
+                        else:  
+                            if airportSelected != self.selected_airport:
+
+                                self.map.group.remove(self.temporary_route)
+                                self.temporary_route = None
+
+                                final_route = FlightRoute(self.selected_airport, airportSelected, self.map_width, self.map_height, is_temp=False)
+                                self.map.group.add(final_route)
+                                self.selected_airport = None
+
         self.map.translate_map_with_mouse_pos(mouse_pos)
 
-    def check_if_airport_is_clicked(self, mouse_pos):
+    def screen_co_to_map_co(self, mouse_pos):
         camera_pos = self.map.group.view.topleft
 
         world_co_x = camera_pos[0] + (mouse_pos[0]/self.map.zoom_level)
         world_co_y = camera_pos[1] + (mouse_pos[1]/self.map.zoom_level)
 
-        equivalent_screen_point_in_world_co = (world_co_x, world_co_y)
+        return (world_co_x, world_co_y)
 
+    def check_if_airport_is_clicked(self, mouse_in_world_pos):
         for obj in self.map.group.sprites():
             if isinstance(obj, Airport):
-                if obj.rect.collidepoint(equivalent_screen_point_in_world_co):
+                if obj.rect.collidepoint(mouse_in_world_pos):
                     return obj
     
-
     def run(self):
         while self.running:
             self.handle_events()

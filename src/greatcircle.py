@@ -25,7 +25,7 @@ class GreatCircle:
         y=R*math.cos(lat_in_rad)*math.sin(lon_in_rad)
         z=R*math.sin(lat_in_rad)
 
-        return numpy.array([x, y, z])
+        return numpy.array([x, y, z]) # numpy car plus facile pour les calculs plus tard
     
     @staticmethod
     def angular_distance(vector1, vector2):
@@ -83,9 +83,9 @@ class GreatCircle:
     
 
     @staticmethod
-    def generate_path_pts(start_airport, end_airport, MAP_WIDTH, MAP_HEIGHT):
-        lon1, lat1 = GreatCircle.cartesian_map_co_to_spherical_co(start_airport.x, start_airport.y, MAP_WIDTH, MAP_HEIGHT)
-        lon2, lat2 = GreatCircle.cartesian_map_co_to_spherical_co(end_airport.x, end_airport.y, MAP_WIDTH, MAP_HEIGHT)
+    def generate_path_pts(start_airport_co, end_airport_co, MAP_WIDTH, MAP_HEIGHT):
+        lon1, lat1 = GreatCircle.cartesian_map_co_to_spherical_co(start_airport_co[0], start_airport_co[1], MAP_WIDTH, MAP_HEIGHT)
+        lon2, lat2 = GreatCircle.cartesian_map_co_to_spherical_co(end_airport_co[0], end_airport_co[1], MAP_WIDTH, MAP_HEIGHT)
 
         return GreatCircle.great_circle_point(lon1, lat1, lon2, lat2, MAP_WIDTH, MAP_HEIGHT)
 
