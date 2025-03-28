@@ -62,6 +62,9 @@ class Game:
                 if event.button == 1:
                     airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
 
+                    routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos)
+
+
                     if airportSelected:
                         if not self.selected_airport: 
                             self.selected_airport = airportSelected
@@ -79,6 +82,13 @@ class Game:
                                 self.map.group.add(final_route)
                                 self.selected_airport = None
 
+
+                    if routeSelected and not self.temporary_route: #on peut pas selectionné une route 
+                        print(f"une route a ete selectionné {routeSelected.start_airport.name}, {routeSelected.end_airport.name}")
+
+
+                    
+
         self.map.translate_map_with_mouse_pos(mouse_pos)
 
     def screen_co_to_map_co(self, mouse_pos):
@@ -93,6 +103,12 @@ class Game:
         for obj in self.map.group.sprites():
             if isinstance(obj, Airport):
                 if obj.rect.collidepoint(mouse_in_world_pos):
+                    return obj
+                
+    def check_if_flightroute_is_clicked(self, mouse_in_world_pos):
+        for obj in self.map.group.sprites():
+            if isinstance(obj, FlightRoute):
+                if obj.is_select_point_near_from_route(mouse_in_world_pos, 2):
                     return obj
     
     def run(self):
