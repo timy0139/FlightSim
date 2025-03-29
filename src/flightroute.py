@@ -14,13 +14,21 @@ class FlightRoute(pygame.sprite.Sprite):
         
         self.is_temp = is_temp
 
+        self.length = None
+
         if self.end_airport:
             self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), (self.end_airport.x,self.end_airport.y), self.map_width, self.map_height)
+            self.length = GreatCircle.great_circle_distance_cart_co_init(self.start_airport.x, self.start_airport.y, self.end_airport.x,self.end_airport.y, self.map_width, self.map_height)
         else:
             self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), self.end_point, self.map_width, self.map_height)
+            self.length = GreatCircle.great_circle_distance_cart_co_init(self.start_airport.x, self.start_airport.y, self.end_point[0], self.end_point[1], self.map_width, self.map_height)
+
 
         self.image = pygame.Surface((map_width, map_height), pygame.SRCALPHA)
         self.rect = self.image.get_rect(topleft=(0,0))
+
+
+        self.font = pygame.font.SysFont(None, 18)
 
         self.draw()
 
@@ -28,8 +36,12 @@ class FlightRoute(pygame.sprite.Sprite):
         self.end_point = new_final_point
         if self.end_airport:
             self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), (self.end_airport.x,self.end_airport.y), self.map_width, self.map_height)
+            self.length = GreatCircle.great_circle_distance_cart_co_init(self.start_airport.x, self.start_airport.y, self.end_airport.x,self.end_airport.y, self.map_width, self.map_height)
+
         else:
             self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), self.end_point, self.map_width, self.map_height)
+            self.length = GreatCircle.great_circle_distance_cart_co_init(self.start_airport.x, self.start_airport.y, self.end_point[0], self.end_point[1], self.map_width, self.map_height)
+
     
     def is_select_point_near_from_route(self, points, min_dist):
 
@@ -72,13 +84,34 @@ class FlightRoute(pygame.sprite.Sprite):
 
 
 
-    def draw(self):
+    def draw_line(self):
         if len(self.path)>1:
             color = (0, 0, 0)
             if self.is_temp:
                 color = (64, 64, 64)
+
             pygame.draw.lines(self.image, color, False, self.path, 1)
+
+    def draw_text(self):
+        if self.length:
+
+            text = f"{round(self.length)} km"
+            text_surface = self.font.render(text, True, (0, 0, 0))
+            #text, antialias, color, background(pas obligé)
+
+            posx_text, posy_text = self.path[len(self.path)//2]
+
+            text_rect = text_surface.get_rect(center=(posx_text, posy_text - 10))
+
+            self.image.blit(text_surface, text_rect)
+
+
+
+    def draw(self):
+        self.draw_line()
+        self.draw_text()
             
     def update(self):
+        print("bonjout")
         self.image.fill((0, 0, 0, 0))
         self.draw()
