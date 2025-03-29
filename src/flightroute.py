@@ -80,9 +80,6 @@ class FlightRoute(pygame.sprite.Sprite):
                 return True
  
         return False
-        
-
-
 
     def draw_line(self):
         if len(self.path)>1:
@@ -105,13 +102,10 @@ class FlightRoute(pygame.sprite.Sprite):
 
             self.image.blit(text_surface, text_rect)
 
-
-
     def draw(self):
         self.draw_line()
         self.draw_text()
             
     def update(self):
-        print("bonjout")
         self.image.fill((0, 0, 0, 0))
         self.draw()

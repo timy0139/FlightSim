@@ -13,6 +13,5 @@ class Airport(pygame.sprite.Sprite):
 
         self.draw()
 
-
     def draw(self):
         pygame.draw.circle(self.image, (0, 0, 255), (10, 10), 10)

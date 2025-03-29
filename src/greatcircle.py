@@ -81,7 +81,6 @@ class GreatCircle:
 
         return points_list
     
-
     @staticmethod
     def great_circle_distance_spherical_co_init(lon1, lat1, lon2, lat2, R=6378):
         #on a des lon et lat en init
@@ -101,9 +100,6 @@ class GreatCircle:
         lon2, lat2 = GreatCircle.cartesian_map_co_to_spherical_co(x2, y2, MAP_WIDTH, MAP_HEIGHT)
 
         return GreatCircle.great_circle_distance_spherical_co_init(lon1, lat1, lon2, lat2, R)
-
-
-    
 
     @staticmethod
     def generate_path_pts(start_airport_co, end_airport_co, MAP_WIDTH, MAP_HEIGHT):

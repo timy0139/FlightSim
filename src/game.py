@@ -12,7 +12,7 @@ class Game:
         self.dragging = False
         self.last_mouse_pos = (0, 0)
 
-        self.selected_airport = None  
+        self.selected_first_airport = None  
         self.temporary_route = None
 
         self.map_width = self.map.tmx_data.width * self.map.tmx_data.tilewidth
@@ -45,9 +45,33 @@ class Game:
                 if self.temporary_route:
                     self.temporary_route.update_final_point(mouse_in_world_pos)
 
+
             elif event.type == pygame.MOUSEBUTTONUP:
                 if event.button == 3:
                     self.dragging = False
+                
+                if event.button == 1:
+                    
+                    airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
+
+                    if self.temporary_route:
+                        self.map.group.remove(self.temporary_route)
+                        self.temporary_route = None
+
+                        if airportSelected and self.selected_first_airport:
+
+                            if airportSelected != self.selected_first_airport:
+
+                                self.map.group.remove(self.temporary_route)
+                                self.temporary_route = None
+
+                                final_route = FlightRoute(self.selected_first_airport, airportSelected, None, self.map_width, self.map_height, is_temp=False)
+                                self.map.group.add(final_route)
+                                self.selected_first_airport = None
+
+
+                        self.selected_first_airport = None
+
 
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 3:
@@ -57,39 +81,25 @@ class Game:
                     if self.temporary_route:
                         self.map.group.remove(self.temporary_route)
                         self.temporary_route = None
-                        self.selected_airport = None
+                        self.selected_first_airport = None
 
                 if event.button == 1:
                     airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
-
-                    routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos)
-
-
                     if airportSelected:
-                        if not self.selected_airport: 
-                            self.selected_airport = airportSelected
+                        if not self.selected_first_airport: 
+                            self.selected_first_airport = airportSelected
 
-                            self.temporary_route = FlightRoute(self.selected_airport,None, mouse_in_world_pos, self.map_width, self.map_height, is_temp=True)
+                            self.temporary_route = FlightRoute(self.selected_first_airport,None, mouse_in_world_pos, self.map_width, self.map_height, is_temp=True)
                             self.map.group.add(self.temporary_route)
 
-                        else:  
-                            if airportSelected != self.selected_airport:
 
-                                self.map.group.remove(self.temporary_route)
-                                self.temporary_route = None
-
-                                final_route = FlightRoute(self.selected_airport, airportSelected, None, self.map_width, self.map_height, is_temp=False)
-                                self.map.group.add(final_route)
-                                self.selected_airport = None
-
-
-                    if routeSelected and not self.temporary_route: #on peut pas selectionné une route 
+                    routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos)
+                    if routeSelected and not self.temporary_route: #on peut pas selectionné une route
                         print(f"une route a ete selectionné {routeSelected.start_airport.name}, {routeSelected.end_airport.name}")
 
 
-                    
+        self.map.translate_map_with_mouse_pos(mouse_pos) # pour savoir si la souris est en haut/bas/gauche/droite
 
-        self.map.translate_map_with_mouse_pos(mouse_pos)
 
     def screen_co_to_map_co(self, mouse_pos):
         camera_pos = self.map.group.view.topleft
@@ -105,11 +115,15 @@ class Game:
                 if obj.rect.collidepoint(mouse_in_world_pos):
                     return obj
                 
+        return False
+                
     def check_if_flightroute_is_clicked(self, mouse_in_world_pos):
         for obj in self.map.group.sprites():
             if isinstance(obj, FlightRoute):
                 if obj.is_select_point_near_from_route(mouse_in_world_pos, 2):
                     return obj
+                
+        return False
     
     def run(self):
         while self.running:
