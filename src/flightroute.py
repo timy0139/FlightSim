@@ -3,20 +3,21 @@ from greatcircle import GreatCircle
 import pygame
 
 class FlightRoute(pygame.sprite.Sprite):
-    def __init__(self, start_airport: Airport, end_point, map_width, map_height, is_temp=False):
+    def __init__(self, start_airport: Airport, end_airport, end_point, map_width, map_height, is_temp=True):
         super().__init__()
         self.start_airport:Airport = start_airport
-        self.end_airport = end_point
+        self.end_point = end_point
+        self.end_airport:Airport | None = end_airport
 
         self.map_width = map_width
         self.map_height = map_height
         
         self.is_temp = is_temp
 
-        if isinstance(self.end_airport, Airport):
+        if self.end_airport:
             self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), (self.end_airport.x,self.end_airport.y), self.map_width, self.map_height)
         else:
-            self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), self.end_airport, self.map_width, self.map_height)
+            self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), self.end_point, self.map_width, self.map_height)
 
         self.image = pygame.Surface((map_width, map_height), pygame.SRCALPHA)
         self.rect = self.image.get_rect(topleft=(0,0))
@@ -24,11 +25,11 @@ class FlightRoute(pygame.sprite.Sprite):
         self.draw()
 
     def update_final_point(self, new_final_point):
-        self.end_airport = new_final_point
-        if isinstance(self.end_airport, Airport):
+        self.end_point = new_final_point
+        if self.end_airport:
             self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), (self.end_airport.x,self.end_airport.y), self.map_width, self.map_height)
         else:
-            self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), self.end_airport, self.map_width, self.map_height)
+            self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), self.end_point, self.map_width, self.map_height)
     
     def is_select_point_near_from_route(self, points, min_dist):
 

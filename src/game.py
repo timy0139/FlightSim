@@ -69,7 +69,7 @@ class Game:
                         if not self.selected_airport: 
                             self.selected_airport = airportSelected
 
-                            self.temporary_route = FlightRoute(self.selected_airport, mouse_in_world_pos, self.map_width, self.map_height, is_temp=True)
+                            self.temporary_route = FlightRoute(self.selected_airport,None, mouse_in_world_pos, self.map_width, self.map_height, is_temp=True)
                             self.map.group.add(self.temporary_route)
 
                         else:  
@@ -78,7 +78,7 @@ class Game:
                                 self.map.group.remove(self.temporary_route)
                                 self.temporary_route = None
 
-                                final_route = FlightRoute(self.selected_airport, airportSelected, self.map_width, self.map_height, is_temp=False)
+                                final_route = FlightRoute(self.selected_airport, airportSelected, None, self.map_width, self.map_height, is_temp=False)
                                 self.map.group.add(final_route)
                                 self.selected_airport = None
 
