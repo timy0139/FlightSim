@@ -1,7 +1,7 @@
 import math
 import numpy
-LON_MIN, LON_MAX = -15, 45
-LAT_MIN, LAT_MAX = 30, 70
+LON_MIN, LON_MAX = -7, 11
+LAT_MIN, LAT_MAX = 43, 51
 
 
 class GreatCircle:
@@ -14,7 +14,7 @@ class GreatCircle:
         return (lon, lat)
     
     @staticmethod
-    def spherical_to_cartesian_co(lon, lat, R=6378):
+    def spherical_to_cartesian_co_3d(lon, lat, R=6378):
         #x = R * cos(lat) * cos(lon)
         #y = R * cos(lat) * sin(lon)
         #z = R *sin(lat)
@@ -45,8 +45,8 @@ class GreatCircle:
 
     @staticmethod
     def great_circle_point(lon_p1, lat_p1, lon_p2, lat_p2, MAP_WIDTH, MAP_HEIGHT, nb_pts=50):
-        p1:list = GreatCircle.spherical_to_cartesian_co(lon_p1, lat_p1)
-        p2:list = GreatCircle.spherical_to_cartesian_co(lon_p2, lat_p2)
+        p1:list = GreatCircle.spherical_to_cartesian_co_3d(lon_p1, lat_p1)
+        p2:list = GreatCircle.spherical_to_cartesian_co_3d(lon_p2, lat_p2)
 
         theta = GreatCircle.angular_distance(p1, p2)
 
@@ -80,6 +80,29 @@ class GreatCircle:
             points_list.append((x, y))
 
         return points_list
+    
+
+    @staticmethod
+    def great_circle_distance_spherical_co_init(lon1, lat1, lon2, lat2, R=6378):
+        #on a des lon et lat en init
+        # D = R 0 avec 0 la distance angulaire (adaptation de la Formule de la distance orthodromique de Haversine)
+        v1 = GreatCircle.spherical_to_cartesian_co_3d(lon1, lat1, R)
+        v2 = GreatCircle.spherical_to_cartesian_co_3d(lon2, lat2, R)
+
+        theta = GreatCircle.angular_distance(v1, v2)
+
+        return R*theta
+
+    @staticmethod
+    def great_circle_distance_cart_co_init(x1, y1, x2, y2, MAP_WIDTH, MAP_HEIGHT, R=6378):
+        # on a des x, y en init
+
+        lon1, lat1 = GreatCircle.cartesian_map_co_to_spherical_co(x1, y1, MAP_WIDTH, MAP_HEIGHT)
+        lon2, lat2 = GreatCircle.cartesian_map_co_to_spherical_co(x2, y2, MAP_WIDTH, MAP_HEIGHT)
+
+        return GreatCircle.great_circle_distance_spherical_co_init(lon1, lat1, lon2, lat2, R)
+
+
     
 
     @staticmethod
