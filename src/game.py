@@ -3,6 +3,7 @@ from map import Map
 import pygame
 from airport import Airport
 from flightroute import FlightRoute
+from controller import Controller
 
 class Game:
     def __init__(self):
@@ -11,6 +12,8 @@ class Game:
         self.map = Map(self.screen)
         self.dragging = False
         self.last_mouse_pos = (0, 0)
+
+        self.controller = Controller(self)
 
         self.selected_first_airport = None  
         self.temporary_route = None
@@ -29,10 +32,7 @@ class Game:
 
             # systeme de zoom
             elif event.type == pygame.MOUSEWHEEL:
-                if event.y > 0:  # Molette vers le haut
-                    self.map.zoom_in()
-                elif event.y < 0:  # Molette vers le bas
-                    self.map.zoom_out()
+                self.controller.onMouseWheel(event.y)
 
             elif event.type == pygame.MOUSEMOTION:
                 if self.dragging:
