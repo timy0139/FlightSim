@@ -21,6 +21,9 @@ class Game:
                             
 
     def handle_events(self):
+        """
+        traite tous les event pygame : toutes les entrers clavier et souris du joueur
+        """
         mouse_pos = pygame.mouse.get_pos()
         mouse_in_world_pos = self.map.screen_co_to_map_co(mouse_pos)
 
@@ -101,6 +104,9 @@ class Game:
 
 
     def check_if_airport_is_clicked(self, mouse_in_world_pos):
+        """
+        verifie si un aeroport a ete cliqué
+        """
         for obj in self.map.group.sprites():
             if isinstance(obj, Airport):
                 if obj.rect.collidepoint(mouse_in_world_pos):
@@ -109,6 +115,9 @@ class Game:
         return False
                 
     def check_if_flightroute_is_clicked(self, mouse_in_world_pos):
+        """
+        verifie si une route a ete cliqué
+        """
         for obj in self.map.group.sprites():
             if isinstance(obj, FlightRoute):
                 if obj.is_select_point_near_from_route(mouse_in_world_pos, 2):
