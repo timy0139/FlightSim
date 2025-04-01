@@ -68,6 +68,15 @@ class Map:
                 aeroport = Airport(obj.x, obj.y, obj.CityName)
                 self.group.add(aeroport)
 
+
+    def screen_co_to_map_co(self, mouse_pos):
+        camera_pos = self.group.view.topleft
+
+        world_co_x = camera_pos[0] + (mouse_pos[0]/self.zoom_level)
+        world_co_y = camera_pos[1] + (mouse_pos[1]/self.zoom_level)
+
+        return (world_co_x, world_co_y)
+
     def update(self):
         self.group.update()
         self.group.draw(self.screen.get_display())

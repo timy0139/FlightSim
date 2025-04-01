@@ -22,7 +22,7 @@ class Game:
 
     def handle_events(self):
         mouse_pos = pygame.mouse.get_pos()
-        mouse_in_world_pos = self.screen_co_to_map_co(mouse_pos)
+        mouse_in_world_pos = self.map.screen_co_to_map_co(mouse_pos)
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -99,14 +99,6 @@ class Game:
 
         self.map.translate_map_with_mouse_pos(mouse_pos) # pour savoir si la souris est en haut/bas/gauche/droite
 
-
-    def screen_co_to_map_co(self, mouse_pos):
-        camera_pos = self.map.group.view.topleft
-
-        world_co_x = camera_pos[0] + (mouse_pos[0]/self.map.zoom_level)
-        world_co_y = camera_pos[1] + (mouse_pos[1]/self.map.zoom_level)
-
-        return (world_co_x, world_co_y)
 
     def check_if_airport_is_clicked(self, mouse_in_world_pos):
         for obj in self.map.group.sprites():
