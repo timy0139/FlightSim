@@ -35,4 +35,6 @@ def get_airport_triplets(csv_filename):
 filename = "FlightSim\src\large_airports.csv"
 airports = get_airport_triplets(filename)
 
-Map.load_all_airport(airports)
+
+def load_airports():
+    Map.load_all_airport(airports)

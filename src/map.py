@@ -3,7 +3,7 @@ import pytmx
 import pyscroll
 from screen import Screen
 from airport import Airport
-
+from load_airports import load_airports
 
 
 class Map:
@@ -36,7 +36,7 @@ class Map:
             self.tmx_data.height * self.tmx_data.tileheight // 2
         ]
         self.group.center(self.scroll_pos)
-        self.load_all_airport()
+        load_airports()
 
 
     def zoom_in(self):
