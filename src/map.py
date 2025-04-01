@@ -5,6 +5,7 @@ from screen import Screen
 from airport import Airport
 
 
+
 class Map:
     def __init__(self, screen: Screen):
         self.screen = screen
@@ -17,6 +18,12 @@ class Map:
 
         self.load_map("map0")
 
+    def get_height(self):
+        return self.tmx_data.height * self.tmx_data.tileheight
+    
+    def get_width(self):
+        return self.tmx_data.width * self.tmx_data.tilewidth
+    
     def load_map(self, map: str):
         self.tmx_data = pytmx.load_pygame(f"../assets/tiledProject/map/{map}.tmx")
         map_data = pyscroll.data.TiledMapData(self.tmx_data)
@@ -62,11 +69,10 @@ class Map:
         if mouse_pos[1] > self.screen.display.get_height()*0.95:
             self.translation_move_map(0, +10) 
 
-    def load_all_airport(self):
-        for obj in self.tmx_data.objects:
-            if obj.name.startswith("id_ville"):
-                aeroport = Airport(obj.x, obj.y, obj.CityName)
-                self.group.add(aeroport)
+    def load_all_airport(self, list_airports):
+        for airport in list_airports:
+            aeroport = Airport(airport[0], airport[1], airport[2])
+            self.group.add(aeroport)
 
     def update(self):
         self.group.update()
