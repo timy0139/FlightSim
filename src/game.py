@@ -53,7 +53,6 @@ class Game:
                 if event.button == 1:
                     
                     airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
-
                     if self.temporary_route:
                         self.map.group.remove(self.temporary_route)
                         self.temporary_route = None
@@ -96,7 +95,6 @@ class Game:
                     routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos)
                     if routeSelected and not self.temporary_route: #on peut pas selectionné une route
                         print(f"une route a ete selectionné {routeSelected.start_airport.name}, {routeSelected.end_airport.name}")
-
 
         self.map.translate_map_with_mouse_pos(mouse_pos) # pour savoir si la souris est en haut/bas/gauche/droite
 
