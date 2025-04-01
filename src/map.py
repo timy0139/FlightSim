@@ -4,7 +4,6 @@ import pyscroll
 from screen import Screen
 from airport import Airport
 
-
 class Map:
     def __init__(self, screen: Screen):
         self.screen = screen
@@ -33,7 +32,6 @@ class Map:
         ]
         self.group.center(self.scroll_pos)
         self.load_all_airport()
-
 
     def zoom_in(self):
         """

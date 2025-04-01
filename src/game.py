@@ -55,7 +55,6 @@ class Game:
                     self.dragging = False
                 
                 if event.button == 1:
-                    
                     airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
                     if self.temporary_route:
                         self.map.group.remove(self.temporary_route)
@@ -70,11 +69,13 @@ class Game:
 
                                 final_route = FlightRoute(self.selected_first_airport, airportSelected, None, self.map_width, self.map_height, is_temp=False)
                                 self.map.group.add(final_route)
+
+                                self.selected_first_airport.addRoute(final_route)
+                                airportSelected.addRoute(final_route)
+
                                 self.selected_first_airport = None
 
-
                         self.selected_first_airport = None
-
 
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 3:
@@ -94,7 +95,6 @@ class Game:
 
                             self.temporary_route = FlightRoute(self.selected_first_airport,None, mouse_in_world_pos, self.map_width, self.map_height, is_temp=True)
                             self.map.group.add(self.temporary_route)
-
 
                     routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos)
                     if routeSelected and not self.temporary_route: #on peut pas selectionné une route
