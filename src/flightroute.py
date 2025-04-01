@@ -33,6 +33,7 @@ class FlightRoute(pygame.sprite.Sprite):
         self.draw()
 
     def update_final_point(self, new_final_point):
+        """Permet de generer les datas de la route pour l'affichage"""
         self.end_point = new_final_point
         if self.end_airport:
             self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), (self.end_airport.x,self.end_airport.y), self.map_width, self.map_height)
@@ -44,6 +45,10 @@ class FlightRoute(pygame.sprite.Sprite):
 
     
     def is_select_point_near_from_route(self, points, min_dist):
+        """
+        Permet de calculer la distance entre un clique et la route grace a un projeté orthogonal
+        afin de savoir si le joueur a cliqué sur la route ou pas
+        """
 
         if self.is_temp or not self.path:
             return False
@@ -82,6 +87,8 @@ class FlightRoute(pygame.sprite.Sprite):
         return False
 
     def draw_line(self):
+        """
+        Dessine la ligne si elle existe"""
         if len(self.path)>1:
             color = (0, 0, 0)
             if self.is_temp:
@@ -90,9 +97,13 @@ class FlightRoute(pygame.sprite.Sprite):
             pygame.draw.lines(self.image, color, False, self.path, 1)
 
     def draw_text(self):
+        """
+        Si la ligne existe alors on affiche sa longueur en km au milieu de la route
+        le posy_text - 10 sert a ce que le texte ne soit pas confondu avec la route mais un peu au dessus 
+        """
         if self.length:
 
-            text = f"{round(self.length)} km"
+            text:str = f"{round(self.length)} km"
             text_surface = self.font.render(text, True, (0, 0, 0))
             #text, antialias, color, background(pas obligé)
 
@@ -103,6 +114,8 @@ class FlightRoute(pygame.sprite.Sprite):
             self.image.blit(text_surface, text_rect)
 
     def draw(self):
+        """
+        Dessine la ligne et le texte"""
         self.draw_line()
         self.draw_text()
             
