@@ -69,4 +69,5 @@ class Map:
                 self.group.add(aeroport)
 
     def update(self):
+        self.group.update()
         self.group.draw(self.screen.get_display())
