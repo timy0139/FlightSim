@@ -18,6 +18,9 @@ class Map:
         self.load_map("map0")
 
     def load_map(self, map: str):
+        """
+        Charge la carte tiled
+        """
         self.tmx_data = pytmx.load_pygame(f"../assets/tiledProject/map/{map}.tmx")
         map_data = pyscroll.data.TiledMapData(self.tmx_data)
         self.map_layer = pyscroll.BufferedRenderer(map_data, self.screen.get_size())
@@ -33,16 +36,27 @@ class Map:
 
 
     def zoom_in(self):
+        """
+        Zoom avant sur la map tiled
+        """
         self.zoom_level = min(5, self.zoom_level + 0.1)
         self.map_layer.zoom = self.zoom_level
         self.group.center(self.scroll_pos)  # Recentrer après zoom
 
     def zoom_out(self):
+        """
+        Zoom arriere sur la map tiled
+        """
+
         self.zoom_level = max(1.5, self.zoom_level - 0.1)
         self.map_layer.zoom = self.zoom_level
         self.group.center(self.scroll_pos)  # Recentrer après zoom
 
-    def translation_move_map(self, dx, dy):
+    def translation_move_map(self, dx:int, dy:int):
+        """
+        Effectue la translation demandé sur la map tiled
+        Varie en fonction de dx et de dy
+        """
         view = self.group.view
 
         view.x += dx / self.zoom_level
@@ -52,7 +66,10 @@ class Map:
 
         self.group.center((view.centerx, view.centery))
 
-    def translate_map_with_mouse_pos(self, mouse_pos):
+    def translate_map_with_mouse_pos(self, mouse_pos:tuple[int]):
+        """
+        Detecte la necessité d'une translation de la map tiled en fonction de la souris et de comment elle se deplace
+        """
         if mouse_pos[0] < self.screen.display.get_width()*0.05:
             self.translation_move_map(-10, 0)
         if mouse_pos[0] > self.screen.display.get_width()*0.95:
@@ -63,6 +80,9 @@ class Map:
             self.translation_move_map(0, +10) 
 
     def load_all_airport(self):
+        """
+        Charge tous les aeroports qui sont detecté grace a leur tag name attribué sur tiled
+        """
         for obj in self.tmx_data.objects:
             if obj.name.startswith("id_ville"):
                 aeroport = Airport(obj.x, obj.y, obj.CityName)
@@ -70,6 +90,9 @@ class Map:
 
 
     def screen_co_to_map_co(self, mouse_pos):
+        """
+        Traduction des coordonées de la souris a leur equivalent sur la map tiled
+        """
         camera_pos = self.group.view.topleft
 
         world_co_x = camera_pos[0] + (mouse_pos[0]/self.zoom_level)
