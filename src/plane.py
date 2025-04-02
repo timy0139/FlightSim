@@ -41,27 +41,41 @@ class Plane(pygame.sprite.Sprite):
 
 
         self.framerate = 60 # variable temporaire envie l'initialisation d'un delta time qui permet de toujours aller a la meme vitesse peu import les fps
-        
+
+        self.progress_per_frame = self.speed_per_frame()
 
 
         self.draw()
         self.route.addPlane(self)
 
 
-    def speed(self):
-        """Vitesse de progression par frame"""
+    def speed_per_frame(self):
+        """Vitesse de progression par frame
+        renommé pour eviter les conflits avec self.speed"""
         dureeTrajet = (self.routeLenght/self.speed)*3600
         progress_per_sec = 1.0/dureeTrajet
         return progress_per_sec/self.framerate
     
     def update_pos(self):
         t = max(0.0, min(1.0, self.progress))
-        x,y,z = GreatCircle.parametrisationFormuleGreatCircle(t, self.p1, self.p2)
+        x,y,z = GreatCircle.parametrisationFormuleGreatCircle(self.theta, t, self.p1, self.p2)
         lon_in_rad, lat_in_rad = GreatCircle.cartesian_3d_to_spherical_co(x, y, z)
         lon = math.degrees(lon_in_rad)
         lat = math.degrees(lat_in_rad)
 
-        self.position = GreatCircle.spherical_to_cartesian_co_2d(lat, lon, self.route.map_width, self.route.map_width)
+        self.position = GreatCircle.spherical_to_cartesian_co_2d(lon, lat, self.route.map_width, self.route.map_height)
+
+    def updateDir(self):
+        if self.progress>= 1.0:
+            self.progress = 1.0
+            self.direction = -1
+        elif self.progress <= 0.0:
+            self.progress = 0.0
+            self.direction = 1
+
+    def updateProgress(self):
+        self.progress += self.progress_per_frame* self.direction
+        self.updateDir()
     
     def draw(self):
         self.rect.center=self.position
@@ -69,4 +83,6 @@ class Plane(pygame.sprite.Sprite):
 
 
     def update(self):
+        self.updateProgress()
+        self.update_pos()
         self.draw()
