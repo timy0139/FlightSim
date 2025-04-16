@@ -14,10 +14,13 @@ class Plane(pygame.sprite.Sprite):
         self.routeLenght = self.route.length
         self.direction = dir
         
-        
-        self.image = pygame.Surface((10, 10), pygame.SRCALPHA)
-        self.imageRot = self.image.copy()
+        self.imageInit = pygame.Surface((10, 10), pygame.SRCALPHA)
+        pygame.draw.polygon(self.imageInit, (255, 0, 0), [(5, 0), (0, 10), (10, 10)])  # Triangle pointant vers le haut
+        self.image = self.imageInit.copy()  # Image pivotée
         self.rect = self.image.get_rect()
+
+
+        self.prevPos = None
 
         if dir ==1:
             self.start_lon, self.start_lat = GreatCircle.cartesian_map_co_to_spherical_co(self.startAirPort.x, self.startAirPort.y, self.route.map_width, self.route.map_height)
@@ -45,7 +48,8 @@ class Plane(pygame.sprite.Sprite):
         self.progress_per_frame = self.speed_per_frame()
 
 
-        self.draw()
+        self.update()
+
         self.route.addPlane(self)
 
 
@@ -57,6 +61,8 @@ class Plane(pygame.sprite.Sprite):
         return progress_per_sec/self.framerate
     
     def update_pos(self):
+        self.prevPos = self.position[:]
+
         t = max(0.0, min(1.0, self.progress))
         x,y,z = GreatCircle.parametrisationFormuleGreatCircle(self.theta, t, self.p1, self.p2)
         lon_in_rad, lat_in_rad = GreatCircle.cartesian_3d_to_spherical_co(x, y, z)
@@ -76,13 +82,28 @@ class Plane(pygame.sprite.Sprite):
     def updateProgress(self):
         self.progress += self.progress_per_frame* self.direction
         self.updateDir()
+
+    def updateRotation(self):
+        if self.prevPos is None:  
+            return
+        
+        dx = self.position[0] - self.prevPos[0]
+        dy = self.position[1] - self.prevPos[1]
+
+        angle_rad = math.atan2(dy, dx)
+        angle = math.degrees(angle_rad)+90 # +90 adaption arbitraire pour avoir la pointe dans le bon sens initialement
+
+        self.image = pygame.transform.rotate(self.imageInit, -angle)
+        #evite que la position de l'avion soit impacté par sa rotation (probleme de barycentre sinon)
+        old_center = self.rect.center
+        self.rect = self.image.get_rect()
+        self.rect.center = old_center
     
     def draw(self):
         self.rect.center=self.position
-        pygame.draw.polygon(self.image, (255, 0, 0), [(5, 0), (0, 10), (10, 10)])
-
 
     def update(self):
         self.updateProgress()
         self.update_pos()
+        self.updateRotation()
         self.draw()
