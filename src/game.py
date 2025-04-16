@@ -1,12 +1,15 @@
 from screen import Screen
 from map import Map
+from menu import Menu
+import sys
 import pygame
 from airport import Airport
 from flightroute import FlightRoute
 
 class Game:
     def __init__(self):
-        self.running = True
+        self.running = False
+        self.menu = Menu()
         self.screen = Screen()
         self.map = Map(self.screen)
         self.dragging = False
@@ -82,6 +85,8 @@ class Game:
                         self.temporary_route = None
                         self.selected_first_airport = None
 
+
+
                 if event.button == 1:
                     airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
                     if airportSelected:
@@ -95,6 +100,10 @@ class Game:
                     routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos)
                     if routeSelected and not self.temporary_route: #on peut pas selectionné une route
                         print(f"une route a ete selectionné {routeSelected.start_airport.name}, {routeSelected.end_airport.name}")
+
+            elif event.type == pygame.KEYUP:
+                if event.key == pygame.K_SPACE:
+                    self.running = False
 
         self.map.translate_map_with_mouse_pos(mouse_pos) # pour savoir si la souris est en haut/bas/gauche/droite
 
@@ -124,7 +133,24 @@ class Game:
         return False
     
     def run(self):
-        while self.running:
-            self.handle_events()
-            self.map.update()
-            self.screen.update()
+        while self.running == False:
+            action = self.menu.run()
+            if action == "play":
+                self.running = True
+            if action == "quit":
+                sys.quit()
+
+        while self.running == True:
+            if self.running:
+                self.handle_events()
+                self.map.update()
+                self.screen.update()
+                self.run()
+                    
+
+            else:
+                sys.quit()
+
+                
+
+          
