@@ -3,6 +3,7 @@ from map import Map
 import pygame
 from airport import Airport
 from flightroute import FlightRoute
+from plane import Plane
 
 class Game:
     def __init__(self):
@@ -72,6 +73,9 @@ class Game:
 
                                 self.selected_first_airport.addRoute(final_route)
                                 airportSelected.addRoute(final_route)
+
+                                plane = Plane(final_route, speed=900)
+                                self.map.group.add(plane)
 
                                 self.selected_first_airport = None
 

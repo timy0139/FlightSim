@@ -16,6 +16,8 @@ class FlightRoute(pygame.sprite.Sprite):
 
         self.length = None
 
+        self.planes = []
+
         if self.end_airport:
             self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), (self.end_airport.x,self.end_airport.y), self.map_width, self.map_height)
             self.length = GreatCircle.great_circle_distance_cart_co_init(self.start_airport.x, self.start_airport.y, self.end_airport.x,self.end_airport.y, self.map_width, self.map_height)
@@ -112,6 +114,14 @@ class FlightRoute(pygame.sprite.Sprite):
             text_rect = text_surface.get_rect(center=(posx_text, posy_text - 10))
 
             self.image.blit(text_surface, text_rect)
+
+
+    def addPlane(self, plane):
+        self.planes.append(plane)
+    
+    def removePlane(self, plane):
+        if plane in self.planes:
+            self.planes.remove(plane)
 
     def draw(self):
         """

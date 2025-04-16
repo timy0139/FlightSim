@@ -27,7 +27,8 @@ class Airport(pygame.sprite.Sprite):
 
     def removeRoute(self,route):
         # a tester
-        self.routeList.remove(route)
+        if route in self.routeList:
+            self.routeList.remove(route)
 
     def updateRoute(self, route):
         pass
