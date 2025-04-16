@@ -68,14 +68,15 @@ class Game:
                                 self.map.group.remove(self.temporary_route)
                                 self.temporary_route = None
 
-                                final_route = FlightRoute(self.selected_first_airport, airportSelected, None, self.map_width, self.map_height, is_temp=False)
-                                self.map.group.add(final_route)
+                                if self.not_already_route_exist(self.selected_first_airport.name, airportSelected.name):
+                                    final_route = FlightRoute(self.selected_first_airport, airportSelected, None, self.map_width, self.map_height, is_temp=False)
+                                    self.map.group.add(final_route)
+                                    self.selected_first_airport.addRoute(final_route)
+                                    airportSelected.addRoute(final_route)
 
-                                self.selected_first_airport.addRoute(final_route)
-                                airportSelected.addRoute(final_route)
+                                    plane = Plane(final_route, speed=900)
+                                    self.map.group.add(plane)
 
-                                plane = Plane(final_route, speed=900)
-                                self.map.group.add(plane)
 
                                 self.selected_first_airport = None
 
@@ -102,7 +103,7 @@ class Game:
 
                     routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos)
                     if routeSelected and not self.temporary_route: #on peut pas selectionné une route
-                        print(f"une route a ete selectionné {routeSelected.start_airport.name}, {routeSelected.end_airport.name}")
+                        print(f"une route a ete selectionné {routeSelected.start_airport.name}, {routeSelected.end_airport.name}")        
 
         self.map.translate_map_with_mouse_pos(mouse_pos) # pour savoir si la souris est en haut/bas/gauche/droite
 
@@ -128,6 +129,15 @@ class Game:
                     return obj
                 
         return False
+    
+    def not_already_route_exist(self, airport1="", airport2=""):
+        for obj in self.map.group.sprites():
+            if isinstance(obj, FlightRoute):
+                if not obj.is_temp: # pour eviter les erreurs car si on a une route temporaire, on a pas de end_airport
+                    airports = {obj.start_airport.name, obj.end_airport.name}
+                    if (airport1 in airports) and (airport2 in airports):
+                        return False
+        return True
     
     def run(self):
         while self.running:
