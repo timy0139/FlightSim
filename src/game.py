@@ -19,6 +19,13 @@ class Game:
         self.map_height = self.map.tmx_data.height * self.map.tmx_data.tileheight
                             
 
+    def get_width(self):
+        return self.map_width
+    
+    def get_height(self):
+        return self.map_height
+    
+    
     def handle_events(self):
         mouse_pos = pygame.mouse.get_pos()
         mouse_in_world_pos = self.screen_co_to_map_co(mouse_pos)

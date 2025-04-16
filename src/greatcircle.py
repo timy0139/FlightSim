@@ -31,7 +31,6 @@ class GreatCircle:
     def spherical_to_cartesian_co_2d(lon, lat, MAP_WIDTH, MAP_HEIGHT):
         x = MAP_WIDTH * (lon - LON_MIN)/(LON_MAX-LON_MIN)
         y = MAP_HEIGHT * (LAT_MAX - lat)/(LAT_MAX-LAT_MIN)
-
         return x, y
     
     @staticmethod

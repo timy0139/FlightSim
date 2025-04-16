@@ -16,13 +16,13 @@ class Map:
 
         self.scroll_pos = [0, 0]
 
+        self.map_height = 0
+        self.map_width = 0
+
         self.load_map("map0")
 
-    def get_height(self):
-        return self.tmx_data.height * self.tmx_data.tileheight
-    
-    def get_width(self):
-        return self.tmx_data.width * self.tmx_data.tilewidth
+
+
     
     def load_map(self, map: str):
         self.tmx_data = pytmx.load_pygame(f"../assets/tiledProject/map/{map}.tmx")
@@ -35,8 +35,10 @@ class Map:
             self.tmx_data.width * self.tmx_data.tilewidth // 2,
             self.tmx_data.height * self.tmx_data.tileheight // 2
         ]
+        self.map_widht = self.tmx_data.width * self.tmx_data.tilewidth // 2
+        self.map_height=   self.tmx_data.height * self.tmx_data.tileheight // 2
         self.group.center(self.scroll_pos)
-        load_airports()
+        load_airports(self.group, self.map_widht, self.map_height)
 
 
     def zoom_in(self):
@@ -69,10 +71,10 @@ class Map:
         if mouse_pos[1] > self.screen.display.get_height()*0.95:
             self.translation_move_map(0, +10) 
 
-    def load_all_airport(self, list_airports):
-        for airport in list_airports:
-            aeroport = Airport(airport[0], airport[1], airport[2])
-            self.group.add(aeroport)
+#    def load_all_airport(self, list_airports):
+#        for airport in list_airports:
+#            aeroport = Airport(airport[0], airport[1], airport[2])
+#            self.group.add(aeroport)
 
     def update(self):
         self.group.update()

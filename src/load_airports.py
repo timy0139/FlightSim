@@ -1,9 +1,8 @@
-from map import Map
 from airport import Airport
 from greatcircle import GreatCircle
 import csv
 
-def get_airport_triplets(csv_filename):
+def get_airport_triplets(csv_filename, width_Map, height_Map):
  
     airport_list = []
     
@@ -19,8 +18,8 @@ def get_airport_triplets(csv_filename):
             for row in csv_reader:
                 name = row[0]
                 latitude = float(row[1])  # Convertir en float
-                longitude = float(row[2])  # Convertir en float
-                x,y = GreatCircle.spherical_to_cartesian_co_2d(longitude, latitude, Map.get_width, Map.get_height)
+                longitude = float(row[2])  # Convertir en float  
+                x,y = GreatCircle.spherical_to_cartesian_co_2d(longitude, latitude, width_Map, height_Map)
                 airport_list.append((x, y, name))
                 
         return airport_list
@@ -32,9 +31,10 @@ def get_airport_triplets(csv_filename):
         print(f"Erreur lors de la lecture du fichier : {str(e)}")
         return []
     
-filename = "FlightSim\src\large_airports.csv"
-airports = get_airport_triplets(filename)
+filename = "../data/large_airports.csv"
 
-
-def load_airports():
-    Map.load_all_airport(airports)
+def load_airports(group, width_Map, height_Map):
+    airports = get_airport_triplets(filename, width_Map, height_Map)
+    for airport in airports:
+            aeroport = Airport(airport[0], airport[1], airport[2])
+            group.add(aeroport)
