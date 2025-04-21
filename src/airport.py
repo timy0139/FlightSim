@@ -1,15 +1,21 @@
 import pygame
 
 class Airport(pygame.sprite.Sprite):
-    def __init__(self, x, y, name="Airport1"):
+    def __init__(self, x, y, screen, name="Airport1"):
         super().__init__()
         self.image:pygame.Surface = pygame.Surface((20, 20), pygame.SRCALPHA)
         
         self.rect = self.image.get_rect(center=(x, y))
         self.name:str = name
+        self.level:int = 1
+        self.attractivity: float=1
+        self.capacity:int=600
+        self.screen = screen
 
         self.x:int = x
         self.y:int = y
+
+        self.time = 0.0
 
 
         self.routeList = []
@@ -44,3 +50,9 @@ class Airport(pygame.sprite.Sprite):
                 if (routeS.start_airport == route.start_airport and routeS.end_airport == route.end_airport):
                     return routeS
         return None
+    
+    def update_time(self):
+        self.time += self.screen.get_delta_time()/1000
+    
+    def update(self):
+        self.update_time()
