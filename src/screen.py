@@ -6,7 +6,7 @@ class Screen:
         self.display = pygame.display.set_mode((1280, 720))
         pygame.display.set_caption("FlightSim")
         self.clock = pygame.time.Clock()
-        self.framerate = 60
+        self.framerate = 120
         self.deltatime = 0.0
 
     def update(self):
@@ -14,6 +14,8 @@ class Screen:
         pygame.display.update()
         self.clock.tick(self.framerate)
         self.display.fill((0, 0, 0))
+        self.deltatime = self.clock.get_time() # tps depuis la derniere frame
+        #print(self.deltatime)
 
     def get_delta_time(self):
         return self.deltatime

@@ -74,7 +74,7 @@ class Game:
                                     self.selected_first_airport.addRoute(final_route)
                                     airportSelected.addRoute(final_route)
 
-                                    plane = Plane(final_route, speed=900)
+                                    plane = Plane(final_route, speed=900, screen=self.screen)
                                     self.map.group.add(plane)
 
 
