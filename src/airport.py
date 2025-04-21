@@ -1,15 +1,31 @@
 import pygame
+import random
 
 class Airport(pygame.sprite.Sprite):
-    def __init__(self, x, y, name="Airport1"):
+    def __init__(self, x, y, screen, name="Airport1"):
         super().__init__()
         self.image:pygame.Surface = pygame.Surface((20, 20), pygame.SRCALPHA)
         
         self.rect = self.image.get_rect(center=(x, y))
         self.name:str = name
+        self.level:int = 1
+        self.attractivity: float=1
+        self.capacity:int=100
+        self.population:int = 0
+        self.screen = screen
 
         self.x:int = x
         self.y:int = y
+
+        self.time = 0.0
+        self.deltatimeBetweenAddPpl = 2
+        self.addPplCsteFactor = 2
+
+                               #vert     #vert vers orange  #orange clair #orange foncé  #rouge     #rouge foncé   #noir
+        self.colorPalette = [(11,163,78), (130, 184, 15),   (255,146,72), (231,113,41), (219,40,28),(176, 28, 18), (7,5,16)]
+        self.color = self.colorPalette[0]
+
+
 
 
         self.routeList = []
@@ -20,7 +36,7 @@ class Airport(pygame.sprite.Sprite):
         """"
         affiche les aeroports (symbolisé par un rond)
         """
-        pygame.draw.circle(self.image, (0, 0, 255), (10, 10), 10)
+        pygame.draw.circle(self.image, self.color, (10, 10), 10)
 
     def addRoute(self, route):
         self.routeList.append(route)
@@ -44,3 +60,48 @@ class Airport(pygame.sprite.Sprite):
                 if (routeS.start_airport == route.start_airport and routeS.end_airport == route.end_airport):
                     return routeS
         return None
+    
+    def update_color(self):
+        proportion_of_capacity:float = self.population/self.capacity
+        if proportion_of_capacity >= 0.3 and proportion_of_capacity < 0.55:
+            self.color = self.colorPalette[1]
+        elif proportion_of_capacity >= 0.55 and proportion_of_capacity < 0.75:
+            self.color = self.colorPalette[2]
+        elif proportion_of_capacity >= 0.75 and proportion_of_capacity < 0.85:
+            self.color = self.colorPalette[3]
+        elif proportion_of_capacity >= 0.85 and proportion_of_capacity < 1.0:
+            self.color = self.colorPalette[4]
+        elif proportion_of_capacity >= 1.0 and proportion_of_capacity < 1.1:
+            self.color = self.colorPalette[5]
+        elif proportion_of_capacity >= 1.1:
+            self.color = self.colorPalette[-1]
+    
+    def update_deltatimeBetweenAddPpl(self):
+        self.deltatimeBetweenAddPpl = 2*random.gauss(1, 0.1) #moyenne, ecart type
+
+    def update_addPplCsteFactor(self):
+        self.addPplCsteFactor = random.randint(-2, self.level*self.attractivity) # on test des fonctions un peu au hasard, on equilibrera plus tard
+
+    
+    def update_time(self):
+        self.time += self.screen.get_delta_time()/1000
+
+    def update_population(self):
+
+        if self.time > self.deltatimeBetweenAddPpl: # toutes les deux secondes
+            self.update_deltatimeBetweenAddPpl()
+            self.update_addPplCsteFactor()
+
+            self.population += self.level*3*self.attractivity + self.addPplCsteFactor # on ajoute du monde
+            self.time = 0
+            print(self.name, self.population, self.deltatimeBetweenAddPpl)
+
+    
+    def update(self):
+        self.update_time()
+        self.update_population()
+        self.update_color()
+        self.draw()
+
+        
+
