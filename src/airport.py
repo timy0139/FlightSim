@@ -10,6 +10,7 @@ class Airport(pygame.sprite.Sprite):
         self.level:int = 1
         self.attractivity: float=1
         self.capacity:int=600
+        self.population:int = 0
         self.screen = screen
 
         self.x:int = x
@@ -53,6 +54,17 @@ class Airport(pygame.sprite.Sprite):
     
     def update_time(self):
         self.time += self.screen.get_delta_time()/1000
+
+    def update_population(self):
+        if self.time > 2: # toutes les deux secondes
+            self.population += self.level*2*self.attractivity # on ajoute du monde
+            self.time = 0
+            print(self.name, self.population)
+
     
     def update(self):
         self.update_time()
+        self.update_population()
+
+        
+
