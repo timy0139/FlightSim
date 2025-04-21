@@ -1,4 +1,5 @@
 import pygame
+import random
 
 class Airport(pygame.sprite.Sprite):
     def __init__(self, x, y, screen, name="Airport1"):
@@ -17,6 +18,10 @@ class Airport(pygame.sprite.Sprite):
         self.y:int = y
 
         self.time = 0.0
+        self.deltatimeBetweenAddPpl = 2
+        self.addPplCsteFactor = 2
+
+
 
 
         self.routeList = []
@@ -52,14 +57,25 @@ class Airport(pygame.sprite.Sprite):
                     return routeS
         return None
     
+    def update_deltatimeBetweenAddPpl(self):
+        self.deltatimeBetweenAddPpl = 3*random.gauss(1, 0.1) #moyenne, ecart type
+
+    def update_addPplCsteFactor(self):
+        self.addPplCsteFactor = random.randint(-2, self.level*self.attractivity) # on test des fonctions un peu au hasard, on equilibrera plus tard
+
+    
     def update_time(self):
         self.time += self.screen.get_delta_time()/1000
 
     def update_population(self):
-        if self.time > 2: # toutes les deux secondes
-            self.population += self.level*2*self.attractivity # on ajoute du monde
+
+        if self.time > self.deltatimeBetweenAddPpl: # toutes les deux secondes
+            self.update_deltatimeBetweenAddPpl()
+            self.update_addPplCsteFactor()
+
+            self.population += self.level*2*self.attractivity + self.addPplCsteFactor # on ajoute du monde
             self.time = 0
-            print(self.name, self.population)
+            print(self.name, self.population, self.deltatimeBetweenAddPpl)
 
     
     def update(self):
