@@ -7,12 +7,16 @@ class Screen:
         pygame.display.set_caption("FlightSim")
         self.clock = pygame.time.Clock()
         self.framerate = 60
+        self.deltatime = 0.0
 
     def update(self):
         pygame.display.flip()
         pygame.display.update()
         self.clock.tick(self.framerate)
         self.display.fill((0, 0, 0))
+
+    def get_delta_time(self):
+        return self.deltatime
 
     def get_size(self):
         return self.display.get_size()
