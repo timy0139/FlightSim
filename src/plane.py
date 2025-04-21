@@ -3,10 +3,11 @@ from flightroute import FlightRoute
 from greatcircle import GreatCircle
 import math
 class Plane(pygame.sprite.Sprite):
-    def __init__(self, route:FlightRoute, speed, dir=1):
+    def __init__(self, route:FlightRoute, speed, screen, dir=1):
         super().__init__()
 
         self.route = route
+        self.screen = screen
 
         self.startAirPort = route.start_airport
         self.endAirPort = route.end_airport
@@ -43,9 +44,10 @@ class Plane(pygame.sprite.Sprite):
 
 
 
-        self.framerate = 60 # variable temporaire envie l'initialisation d'un delta time qui permet de toujours aller a la meme vitesse peu import les fps
-
-        self.progress_per_frame = self.speed_per_frame()
+        #self.framerate = 60 # variable temporaire envie l'initialisation d'un delta time qui permet de toujours aller a la meme vitesse peu import les fps
+        #Creation du delta time
+        #self.progress_per_frame = self.speed_per_frame()
+        self.progress_per_second = self.calculate_progress_per_second()
 
 
         self.update()
@@ -53,12 +55,11 @@ class Plane(pygame.sprite.Sprite):
         self.route.addPlane(self)
 
 
-    def speed_per_frame(self):
-        """Vitesse de progression par frame
-        renommé pour eviter les conflits avec self.speed"""
+    def calculate_progress_per_second(self):
+        """Progresse par seconde par rapport a la vitesse et la longueur de la route"""
         dureeTrajet = (self.routeLenght/self.speed)*3600
         progress_per_sec = 1.0/dureeTrajet
-        return progress_per_sec/self.framerate
+        return progress_per_sec
     
     def update_pos(self):
         self.prevPos = self.position[:]
@@ -80,7 +81,8 @@ class Plane(pygame.sprite.Sprite):
             self.direction = 1
 
     def updateProgress(self):
-        self.progress += self.progress_per_frame* self.direction
+        deltatime_secondes = self.screen.get_delta_time() / 1000 #pour mettre en seconde
+        self.progress += self.progress_per_second*deltatime_secondes* self.direction
         self.updateDir()
 
     def updateRotation(self):
