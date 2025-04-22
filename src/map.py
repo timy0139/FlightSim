@@ -86,10 +86,10 @@ class Map:
         """
         for obj in self.tmx_data.objects:
             if obj.name.startswith("id_ville"):
-                aeroport = Airport(obj.x, obj.y, self.screen, obj.CityName)
+                aeroport = Airport(obj.x, obj.y, self.screen, name=obj.CityName, airport_manager=self.airportManager)
                 self.group.add(aeroport)
                 self.airportManager.addAirport(aeroport)
-                
+
 
 
     def screen_co_to_map_co(self, mouse_pos):
