@@ -1,5 +1,7 @@
 import pygame
 import random
+from touristGroup import TouristGroup
+from touristGestion import TouristGestion
 
 class Airport(pygame.sprite.Sprite):
     def __init__(self, x, y, screen, name="Airport1"):
@@ -12,6 +14,8 @@ class Airport(pygame.sprite.Sprite):
         self.attractivity: float=1
         self.capacity:int=100
         self.population:int = 0
+        self.tourists = []
+
         self.screen = screen
 
         self.x:int = x
@@ -24,9 +28,6 @@ class Airport(pygame.sprite.Sprite):
                                #vert     #vert vers orange  #orange clair #orange foncé  #rouge     #rouge foncé   #noir
         self.colorPalette = [(11,163,78), (130, 184, 15),   (255,146,72), (231,113,41), (219,40,28),(176, 28, 18), (7,5,16)]
         self.color = self.colorPalette[0]
-
-
-
 
         self.routeList = []
 
@@ -88,13 +89,15 @@ class Airport(pygame.sprite.Sprite):
 
     def update_population(self):
 
-        if self.time > self.deltatimeBetweenAddPpl: # toutes les deux secondes
+        if self.time > self.deltatimeBetweenAddPpl: #nombre au hasard autour de 2 sec
             self.update_deltatimeBetweenAddPpl()
             self.update_addPplCsteFactor()
+            quantity = self.level*3*self.attractivity + self.addPplCsteFactor
 
-            self.population += self.level*3*self.attractivity + self.addPplCsteFactor # on ajoute du monde
+            self.population += quantity # on ajoute du monde
+            #self.tourists.append(TouristGroup(quantity))
             self.time = 0
-            print(self.name, self.population, self.deltatimeBetweenAddPpl)
+            #print(self.name, self.population, self.deltatimeBetweenAddPpl)
 
     
     def update(self):
