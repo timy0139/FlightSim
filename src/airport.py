@@ -3,8 +3,9 @@ import random
 from touristGroup import TouristGroup
 from touristGestion import TouristGestion
 
+
 class Airport(pygame.sprite.Sprite):
-    def __init__(self, x, y, screen, name="Airport1"):
+    def __init__(self, x, y, screen, name="Airport1", airport_manager=None):
         super().__init__()
         self.image:pygame.Surface = pygame.Surface((20, 20), pygame.SRCALPHA)
         
@@ -15,6 +16,8 @@ class Airport(pygame.sprite.Sprite):
         self.capacity:int=100
         self.population:int = 0
         self.tourists = []
+
+        self.airport_manager = airport_manager
 
         self.screen = screen
 
@@ -95,9 +98,11 @@ class Airport(pygame.sprite.Sprite):
             quantity = self.level*3*self.attractivity + self.addPplCsteFactor
 
             self.population += quantity # on ajoute du monde
-            #self.tourists.append(TouristGroup(quantity))
+            destination = TouristGestion.getRandomAirportDest(self, self.airport_manager) # destination au hasard pour l'instant
+            # plus tard, la destination sera pondéré en fonction du nombre d'escale, de la distance, etc (algo a definir)
+            self.tourists.append(TouristGroup(quantity, destination))
             self.time = 0
-            #print(self.name, self.population, self.deltatimeBetweenAddPpl)
+            #print(self.name, self.tourists[-1].population, destination.name)
 
     
     def update(self):
