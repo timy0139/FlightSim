@@ -101,8 +101,12 @@ class Airport(pygame.sprite.Sprite):
             destination = TouristGestion.getRandomAirportDest(self, self.airport_manager) # destination au hasard pour l'instant
             # plus tard, la destination sera pondéré en fonction du nombre d'escale, de la distance, etc (algo a definir)
             self.tourists.append(TouristGroup(quantity, destination))
+            self.tourists = TouristGestion.removeDuplicateGroups(self.tourists) # on enlève les duplications des grps de touriste
             self.time = 0
-            #print(self.name, self.tourists[-1].population, destination.name)
+
+            print(f"{self.name} => {[str(tourist) for tourist in self.tourists]}")
+            
+            # si il existe un meme group deja existant, il faut les combiner
 
     
     def update(self):

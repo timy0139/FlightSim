@@ -22,4 +22,21 @@ class TouristGestion:
         
         return airport
 
-    #il faut ponderer avec un algo
+    #il faut ponderer les destination avec un algo
+
+    @staticmethod
+    def removeDuplicateGroups(groups):
+        #entree : ['Paris : 3', 'Brest : 2', 'jso : 1', 'jso : 4', 'jso : 4']
+        #sortie : ['Paris : 3', 'Brest : 2', 'jso : 9']
+
+        liste={} # {dest1 : objAvecCetteDest, dest2:objAvecCetteDest, dest3:objAvecCetteDest} # faire comme ca,
+        #ca eviter un for:for donc on passe de o(n²) à o(n)
+        for group in groups:
+            dest = group.getDestination()
+            if dest in liste:
+                liste[dest].incrementPopulation(group.getPopulation())
+            else:
+                liste[dest] = group
+
+
+        return list(liste.values())

@@ -1,6 +1,6 @@
 class TouristGroup:
     def __init__(self, population, destination):
-        self.destination = destination
+        self.destination = destination #type aiport
         self.population = population
 
 
@@ -18,3 +18,6 @@ class TouristGroup:
     
     def incrementPopulation(self, incr=1):
         self.population += incr
+        
+    def __str__(self):
+        return f"{self.destination.name} : {self.population}"
