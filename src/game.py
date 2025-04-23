@@ -4,12 +4,16 @@ import pygame
 from airport import Airport
 from flightroute import FlightRoute
 from plane import Plane
+from airportManager import AirportManager
+
 
 class Game:
     def __init__(self):
         self.running = True
         self.screen = Screen()
-        self.map = Map(self.screen)
+        self.airportManager = AirportManager()
+
+        self.map = Map(self.screen, self.airportManager)
         self.dragging = False
         self.last_mouse_pos = (0, 0)
 
@@ -71,6 +75,7 @@ class Game:
                                 if self.not_already_route_exist(self.selected_first_airport.name, airportSelected.name):
                                     final_route = FlightRoute(self.selected_first_airport, airportSelected, None, self.map_width, self.map_height, is_temp=False)
                                     self.map.group.add(final_route)
+                                    self.airportManager.addRoute(final_route)
                                     self.selected_first_airport.addRoute(final_route)
                                     airportSelected.addRoute(final_route)
 

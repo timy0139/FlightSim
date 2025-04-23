@@ -1,8 +1,11 @@
 import pygame
 import random
+from touristGroup import TouristGroup
+from touristGestion import TouristGestion
+
 
 class Airport(pygame.sprite.Sprite):
-    def __init__(self, x, y, screen, name="Airport1"):
+    def __init__(self, x, y, screen, name="Airport1", airport_manager=None):
         super().__init__()
         self.image:pygame.Surface = pygame.Surface((20, 20), pygame.SRCALPHA)
         
@@ -12,6 +15,10 @@ class Airport(pygame.sprite.Sprite):
         self.attractivity: float=1
         self.capacity:int=100
         self.population:int = 0
+        self.tourists = []
+
+        self.airport_manager = airport_manager
+
         self.screen = screen
 
         self.x:int = x
@@ -24,9 +31,6 @@ class Airport(pygame.sprite.Sprite):
                                #vert     #vert vers orange  #orange clair #orange foncé  #rouge     #rouge foncé   #noir
         self.colorPalette = [(11,163,78), (130, 184, 15),   (255,146,72), (231,113,41), (219,40,28),(176, 28, 18), (7,5,16)]
         self.color = self.colorPalette[0]
-
-
-
 
         self.routeList = []
 
@@ -88,13 +92,21 @@ class Airport(pygame.sprite.Sprite):
 
     def update_population(self):
 
-        if self.time > self.deltatimeBetweenAddPpl: # toutes les deux secondes
+        if self.time > self.deltatimeBetweenAddPpl: #nombre au hasard autour de 2 sec
             self.update_deltatimeBetweenAddPpl()
             self.update_addPplCsteFactor()
+            quantity = self.level*3*self.attractivity + self.addPplCsteFactor
 
-            self.population += self.level*3*self.attractivity + self.addPplCsteFactor # on ajoute du monde
+            self.population += quantity # on ajoute du monde
+            destination = TouristGestion.getRandomAirportDest(self, self.airport_manager) # destination au hasard pour l'instant
+            # plus tard, la destination sera pondéré en fonction du nombre d'escale, de la distance, etc (algo a definir)
+            self.tourists.append(TouristGroup(quantity, destination))
+            self.tourists = TouristGestion.removeDuplicateGroups(self.tourists) # on enlève les duplications des grps de touriste
             self.time = 0
-            print(self.name, self.population, self.deltatimeBetweenAddPpl)
+
+            print(f"{self.name} => {[str(tourist) for tourist in self.tourists]}")
+            
+            # si il existe un meme group deja existant, il faut les combiner
 
     
     def update(self):

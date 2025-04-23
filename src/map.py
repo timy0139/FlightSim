@@ -5,12 +5,14 @@ from screen import Screen
 from airport import Airport
 
 class Map:
-    def __init__(self, screen: Screen):
+    def __init__(self, screen: Screen, airportManager):
         self.screen = screen
         self.tmx_data = None
         self.map_layer = None
         self.group = None 
         self.zoom_level = 2
+
+        self.airportManager = airportManager
 
         self.scroll_pos = [0, 0]
 
@@ -31,6 +33,7 @@ class Map:
             self.tmx_data.height * self.tmx_data.tileheight // 2
         ]
         self.group.center(self.scroll_pos)
+
         self.load_all_airport()
 
     def zoom_in(self):
@@ -83,8 +86,10 @@ class Map:
         """
         for obj in self.tmx_data.objects:
             if obj.name.startswith("id_ville"):
-                aeroport = Airport(obj.x, obj.y, self.screen, obj.CityName)
+                aeroport = Airport(obj.x, obj.y, self.screen, name=obj.CityName, airport_manager=self.airportManager)
                 self.group.add(aeroport)
+                self.airportManager.addAirport(aeroport)
+
 
 
     def screen_co_to_map_co(self, mouse_pos):
