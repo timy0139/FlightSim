@@ -24,12 +24,12 @@ class Plane(pygame.sprite.Sprite):
         self.prevPos = None
 
         if dir ==1:
-            self.start_lon, self.start_lat = GreatCircle.cartesian_map_co_to_spherical_co(self.startAirPort.x, self.startAirPort.y, self.route.map_width, self.route.map_height)
-            self.end_lon, self.end_lat = GreatCircle.cartesian_map_co_to_spherical_co(self.endAirPort.x, self.endAirPort.y, self.route.map_width, self.route.map_height)
+            self.start_lon, self.start_lat = GreatCircle.cartesian_map_co_to_spherical_co(self.startAirPort.x, self.startAirPort.y)
+            self.end_lon, self.end_lat = GreatCircle.cartesian_map_co_to_spherical_co(self.endAirPort.x, self.endAirPort.y)
             self.position = (self.startAirPort.x, self.startAirPort.y)
         else:
-            self.end_lon, self.end_lat = GreatCircle.cartesian_map_co_to_spherical_co(self.startAirPort.x, self.startAirPort.y, self.route.map_width, self.route.map_height)
-            self.start_lat_lon, self.start_lat = GreatCircle.cartesian_map_co_to_spherical_co(self.endAirPort.x, self.endAirPort.y, self.route.map_width, self.route.map_height)
+            self.end_lon, self.end_lat = GreatCircle.cartesian_map_co_to_spherical_co(self.startAirPort.x, self.startAirPort.y)
+            self.start_lat_lon, self.start_lat = GreatCircle.cartesian_map_co_to_spherical_co(self.endAirPort.x, self.endAirPort.y)
             self.position = (self.endAirPort.x, self.endAirPort.y)
 
 
@@ -70,7 +70,7 @@ class Plane(pygame.sprite.Sprite):
         lon = math.degrees(lon_in_rad)
         lat = math.degrees(lat_in_rad)
 
-        self.position = GreatCircle.spherical_to_cartesian_co_2d(lon, lat, self.route.map_width, self.route.map_height)
+        self.position = GreatCircle.spherical_to_cartesian_co_2d(lon, lat)
 
     def updateDir(self):
         if self.progress>= 1.0:

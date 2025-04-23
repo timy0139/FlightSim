@@ -3,7 +3,7 @@ import pytmx
 import pyscroll
 from screen import Screen
 from airport import Airport
-
+import utils
 class Map:
     def __init__(self, screen: Screen, airportManager):
         self.screen = screen
@@ -33,6 +33,9 @@ class Map:
             self.tmx_data.height * self.tmx_data.tileheight // 2
         ]
         self.group.center(self.scroll_pos)
+
+        utils.setMapWidth(self.tmx_data.width * self.tmx_data.tilewidth)
+        utils.setMapHeight(self.tmx_data.height * self.tmx_data.tileheight)
 
         self.load_all_airport()
 

@@ -1,15 +1,17 @@
 import math
 import numpy
-LON_MIN, LON_MAX = -7, 11
-LAT_MIN, LAT_MAX = 43, 51
+import utils
+
+LON_MIN, LON_MAX = utils.LON_MIN, utils.LON_MAX
+LAT_MIN, LAT_MAX = utils.LAT_MIN, utils.LAT_MAX
 
 
 class GreatCircle:
 
     @staticmethod
-    def cartesian_map_co_to_spherical_co(x, y, MAP_WIDTH, MAP_HEIGHT):
-        lon = LON_MIN + (x / MAP_WIDTH) * (LON_MAX - LON_MIN)
-        lat = LAT_MAX - (y / MAP_HEIGHT) * (LAT_MAX - LAT_MIN)
+    def cartesian_map_co_to_spherical_co(x, y):
+        lon = LON_MIN + (x / utils.MAP_WIDTH) * (LON_MAX - LON_MIN)
+        lat = LAT_MAX - (y / utils.MAP_HEIGHT) * (LAT_MAX - LAT_MIN)
 
         return (lon, lat)
     
@@ -42,9 +44,9 @@ class GreatCircle:
 
 
     @staticmethod
-    def spherical_to_cartesian_co_2d(lon, lat, MAP_WIDTH, MAP_HEIGHT):
-        x = MAP_WIDTH * (lon - LON_MIN)/(LON_MAX-LON_MIN)
-        y = MAP_HEIGHT * (LAT_MAX - lat)/(LAT_MAX-LAT_MIN)
+    def spherical_to_cartesian_co_2d(lon, lat):
+        x = utils.MAP_WIDTH * (lon - LON_MIN)/(LON_MAX-LON_MIN)
+        y = utils.MAP_HEIGHT * (LAT_MAX - lat)/(LAT_MAX-LAT_MIN)
 
         return x, y
 
@@ -67,7 +69,7 @@ class GreatCircle:
     
 
     @staticmethod
-    def great_circle_point(lon_p1, lat_p1, lon_p2, lat_p2, MAP_WIDTH, MAP_HEIGHT, nb_pts=50):
+    def great_circle_point(lon_p1, lat_p1, lon_p2, lat_p2, nb_pts=50):
         p1:list = GreatCircle.spherical_to_cartesian_co_3d(lon_p1, lat_p1)
         p2:list = GreatCircle.spherical_to_cartesian_co_3d(lon_p2, lat_p2)
         theta = GreatCircle.angular_distance(p1, p2)
@@ -86,7 +88,7 @@ class GreatCircle:
             lat = math.degrees(lat_rad)
             lon = math.degrees(lon_rad)
 
-            x, y = GreatCircle.spherical_to_cartesian_co_2d(lon, lat, MAP_WIDTH, MAP_HEIGHT)
+            x, y = GreatCircle.spherical_to_cartesian_co_2d(lon, lat)
             
             points_list.append((x, y))
 
@@ -116,20 +118,20 @@ class GreatCircle:
         return R*theta
 
     @staticmethod
-    def great_circle_distance_cart_co_init(x1, y1, x2, y2, MAP_WIDTH, MAP_HEIGHT, R=6378):
+    def great_circle_distance_cart_co_init(x1, y1, x2, y2, R=6378):
         # on a des x, y en init
 
-        lon1, lat1 = GreatCircle.cartesian_map_co_to_spherical_co(x1, y1, MAP_WIDTH, MAP_HEIGHT)
-        lon2, lat2 = GreatCircle.cartesian_map_co_to_spherical_co(x2, y2, MAP_WIDTH, MAP_HEIGHT)
+        lon1, lat1 = GreatCircle.cartesian_map_co_to_spherical_co(x1, y1)
+        lon2, lat2 = GreatCircle.cartesian_map_co_to_spherical_co(x2, y2)
 
         return GreatCircle.great_circle_distance_spherical_co_init(lon1, lat1, lon2, lat2, R)
 
     @staticmethod
-    def generate_path_pts(start_airport_co, end_airport_co, MAP_WIDTH, MAP_HEIGHT):
-        lon1, lat1 = GreatCircle.cartesian_map_co_to_spherical_co(start_airport_co[0], start_airport_co[1], MAP_WIDTH, MAP_HEIGHT)
-        lon2, lat2 = GreatCircle.cartesian_map_co_to_spherical_co(end_airport_co[0], end_airport_co[1], MAP_WIDTH, MAP_HEIGHT)
+    def generate_path_pts(start_airport_co, end_airport_co):
+        lon1, lat1 = GreatCircle.cartesian_map_co_to_spherical_co(start_airport_co[0], start_airport_co[1])
+        lon2, lat2 = GreatCircle.cartesian_map_co_to_spherical_co(end_airport_co[0], end_airport_co[1])
 
-        return GreatCircle.great_circle_point(lon1, lat1, lon2, lat2, MAP_WIDTH, MAP_HEIGHT)
+        return GreatCircle.great_circle_point(lon1, lat1, lon2, lat2)
 
 
 
