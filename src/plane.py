@@ -15,6 +15,8 @@ class Plane(pygame.sprite.Sprite):
         self.routeLenght = self.route.length
         self.direction = dir
         
+
+
         self.imageInit = pygame.Surface((10, 10), pygame.SRCALPHA)
         pygame.draw.polygon(self.imageInit, (255, 0, 0), [(5, 0), (0, 10), (10, 10)])  # Triangle pointant vers le haut
         self.image = self.imageInit.copy()  # Image pivotée
@@ -42,17 +44,21 @@ class Plane(pygame.sprite.Sprite):
         else:
             self.progress = 1.0
 
-
-
         #self.framerate = 60 # variable temporaire envie l'initialisation d'un delta time qui permet de toujours aller a la meme vitesse peu import les fps
         #Creation du delta time
         #self.progress_per_frame = self.speed_per_frame()
         self.progress_per_second = self.calculate_progress_per_second()
 
-
         self.update()
 
         self.route.addPlane(self)
+        self.onPlaneArrivesToAirport(self.startAirPort)# pour que quand l'avion soit crée, on recupere directement des touristes à l'aeroport de base
+
+
+        self.capacity = 50
+        self.listeTouristes = []
+        self.nbTourist = 0
+
 
 
     def calculate_progress_per_second(self):
@@ -63,7 +69,6 @@ class Plane(pygame.sprite.Sprite):
     
     def update_pos(self):
         self.prevPos = self.position[:]
-
         t = max(0.0, min(1.0, self.progress))
         x,y,z = GreatCircle.parametrisationFormuleGreatCircle(self.theta, t, self.p1, self.p2)
         lon_in_rad, lat_in_rad = GreatCircle.cartesian_3d_to_spherical_co(x, y, z)
@@ -76,9 +81,11 @@ class Plane(pygame.sprite.Sprite):
         if self.progress>= 1.0:
             self.progress = 1.0
             self.direction = -1
+            self.onPlaneArrivesToAirport(self.endAirPort)
         elif self.progress <= 0.0:
             self.progress = 0.0
             self.direction = 1
+            self.onPlaneArrivesToAirport(self.startAirPort)
 
     def updateProgress(self):
         deltatime_secondes = self.screen.get_delta_time() / 1000 #pour mettre en seconde
@@ -100,6 +107,21 @@ class Plane(pygame.sprite.Sprite):
         old_center = self.rect.center
         self.rect = self.image.get_rect()
         self.rect.center = old_center
+
+
+    def onPlaneArrivesToAirport(self, airport):
+        # detection de l'aeroport où on est et le suivant afin de savoir qu'elle touriste recuperer
+        currentAirport = airport
+        nextAirport = None
+        if currentAirport.name == self.startAirPort.name:
+            nextAirport = self.endAirPort
+        else:
+            nextAirport = self.startAirPort
+
+        print(f"{currentAirport.name} :=> {nextAirport.name}")
+
+
+    
     
     def draw(self):
         self.rect.center=self.position
