@@ -1,5 +1,5 @@
 import random
-
+from dijkstra import dijkstra
 
 class TouristGestion:
     """Class ne contenant que des static method
@@ -40,3 +40,33 @@ class TouristGestion:
 
 
         return list(liste.values())
+    
+    @staticmethod
+    def shortedPathBtwTwoAirport(initAirport, finalAirport, airport_manager):
+        
+      
+        # verifier si initAiport = finalAirport ici ou directeme,nt dans dijkstza
+        if initAirport.name == finalAirport.name :
+            return []
+
+        # verifier si le chemin à deja été calculé :
+        if (initAirport.name, finalAirport.name) in airport_manager.pathList.keys():
+            path = airport_manager.pathList[(initAirport.name, finalAirport.name)]
+
+        elif (finalAirport.name, initAirport.name) in airport_manager.pathList.keys():
+            path = airport_manager.pathList[(finalAirport.name, initAirport.name)][::-1]
+
+        #verifier si l'un des deux n'a pas de route ici ou directement dans dijkstra (ou A* plus tard)
+        elif len(initAirport.getRoute()) == 0:
+            return []
+        
+        elif len(finalAirport.getRoute()) == 0:
+            return []
+
+        else:
+            path = dijkstra(initAirport, finalAirport, airport_manager)
+            airport_manager.saveAllPathFromPath(path)
+        
+        if len(path)>1:
+            return path
+        return [] # pas de chemin possible
