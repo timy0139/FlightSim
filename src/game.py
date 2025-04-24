@@ -4,12 +4,21 @@ import pygame
 from airport import Airport
 from flightroute import FlightRoute
 from plane import Plane
+from airportManager import AirportManager
+import utils
 
 class Game:
     def __init__(self):
         self.running = True
         self.screen = Screen()
-        self.map = Map(self.screen)
+        self.airportManager = AirportManager()
+
+        self.map = Map(self.screen, self.airportManager)
+
+
+        
+
+
         self.dragging = False
         self.last_mouse_pos = (0, 0)
 
@@ -17,8 +26,8 @@ class Game:
         self.selected_first_airport = None  
         self.temporary_route = None
 
-        self.map_width = self.map.tmx_data.width * self.map.tmx_data.tilewidth
-        self.map_height = self.map.tmx_data.height * self.map.tmx_data.tileheight
+        
+
                             
 
     def handle_events(self):
@@ -69,8 +78,9 @@ class Game:
                                 self.temporary_route = None
 
                                 if self.not_already_route_exist(self.selected_first_airport.name, airportSelected.name):
-                                    final_route = FlightRoute(self.selected_first_airport, airportSelected, None, self.map_width, self.map_height, is_temp=False)
+                                    final_route = FlightRoute(self.selected_first_airport, airportSelected, None, is_temp=False)
                                     self.map.group.add(final_route)
+                                    self.airportManager.addRoute(final_route)
                                     self.selected_first_airport.addRoute(final_route)
                                     airportSelected.addRoute(final_route)
 
@@ -98,7 +108,7 @@ class Game:
                         if not self.selected_first_airport: 
                             self.selected_first_airport = airportSelected
 
-                            self.temporary_route = FlightRoute(self.selected_first_airport,None, mouse_in_world_pos, self.map_width, self.map_height, is_temp=True)
+                            self.temporary_route = FlightRoute(self.selected_first_airport,None, mouse_in_world_pos, is_temp=True)
                             self.map.group.add(self.temporary_route)
 
                     routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos)

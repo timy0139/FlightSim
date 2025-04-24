@@ -1,16 +1,36 @@
 import pygame
+import random
+from touristGroup import TouristGroup
+from touristGestion import TouristGestion
+
 
 class Airport(pygame.sprite.Sprite):
-    def __init__(self, x, y, name="Airport1"):
+    def __init__(self, x, y, screen, name="Airport1", airport_manager=None):
         super().__init__()
         self.image:pygame.Surface = pygame.Surface((20, 20), pygame.SRCALPHA)
         
         self.rect = self.image.get_rect(center=(x, y))
         self.name:str = name
+        self.level:int = 1
+        self.attractivity: float=1
+        self.capacity:int=100
+        self.population:int = 0
+        self.tourists = []
+
+        self.airport_manager = airport_manager
+
+        self.screen = screen
 
         self.x:int = x
         self.y:int = y
 
+        self.time = 0.0
+        self.deltatimeBetweenAddPpl = 2
+        self.addPplCsteFactor = 2
+
+                               #vert     #vert vers orange  #orange clair #orange foncé  #rouge     #rouge foncé   #noir
+        self.colorPalette = [(11,163,78), (130, 184, 15),   (255,146,72), (231,113,41), (219,40,28),(176, 28, 18), (7,5,16)]
+        self.color = self.colorPalette[0]
 
         self.routeList = []
 
@@ -20,7 +40,7 @@ class Airport(pygame.sprite.Sprite):
         """"
         affiche les aeroports (symbolisé par un rond)
         """
-        pygame.draw.circle(self.image, (0, 0, 255), (10, 10), 10)
+        pygame.draw.circle(self.image, self.color, (10, 10), 10)
 
     def addRoute(self, route):
         self.routeList.append(route)
@@ -37,6 +57,7 @@ class Airport(pygame.sprite.Sprite):
         # a tester
         return self.routeList
     
+    
     def getSpecialRoute(self, route):
         # a tester
         if route.end_airport:
@@ -44,3 +65,130 @@ class Airport(pygame.sprite.Sprite):
                 if (routeS.start_airport == route.start_airport and routeS.end_airport == route.end_airport):
                     return routeS
         return None
+    
+
+    # on recupere tous les touristes
+    def getTouristList(self):
+        return self.tourists
+    
+    def getTouristListByNextConnection(self, conne):
+        # ici on retourne tous les touristes mais uniquement ceux avec 
+        liste = []
+        for tourist in self.tourists:
+            if tourist.nextConnection: # si c'est different de None
+                if tourist.nextConnection.name == conne.name:
+                    liste.append(tourist)
+        return liste
+
+    def removeTourist(self, touristList):
+        # liste initial : [paris:10, lyon, 5, dijon : 21]
+        # liste envoyé : [paris 10, dijon 15] => on enleve 10 a paris et 15 a dijon
+        #liste retourné [lyon 5, dijon 6]
+        
+        #print(f"entrée{[str(tourist) for tourist in self.tourists]}")
+        while len(touristList) > 0:
+            for i in range(len(self.tourists)):
+                if self.tourists[i].getDestination() == touristList[-1].getDestination():
+                    self.tourists[i].incrementPopulation(-touristList[-1].getPopulation())
+                    if self.tourists[i].getPopulation() <= 0:
+                        self.tourists.pop(i)
+                    touristList.pop()
+
+                    break
+
+        self.updatePopulationQuantity()
+        #print(f"un avion est partie de {self.name} {[str(tourist) for tourist in self.tourists]}")
+
+    def addTouristeWhenPlaneArrives(self, touristList):
+        for tourist in touristList:
+            if tourist.getDestination().name != self.name:
+                self.tourists.append(TouristGroup(tourist.getPopulation(), tourist.getDestination()))
+
+        self.tourists = TouristGestion.removeDuplicateGroups(self.tourists)
+        self.update_nextConnection()
+        self.updatePopulationQuantity()
+
+        #print(f" un avion est arrivé a {self.name} {[str(tourist) for tourist in self.tourists]}")
+
+        
+    def updatePopulationQuantity(self): 
+        self.population = 0
+        for tourist in self.tourists:
+            self.population += tourist.getPopulation()
+
+        #print(self.population)
+
+    
+    def update_color(self):
+        proportion_of_capacity:float = self.population/self.capacity
+        if proportion_of_capacity >= 0.3 and proportion_of_capacity < 0.55:
+            self.color = self.colorPalette[1]
+        elif proportion_of_capacity >= 0.55 and proportion_of_capacity < 0.75:
+            self.color = self.colorPalette[2]
+        elif proportion_of_capacity >= 0.75 and proportion_of_capacity < 0.85:
+            self.color = self.colorPalette[3]
+        elif proportion_of_capacity >= 0.85 and proportion_of_capacity < 1.0:
+            self.color = self.colorPalette[4]
+        elif proportion_of_capacity >= 1.0 and proportion_of_capacity < 1.1:
+            self.color = self.colorPalette[5]
+        elif proportion_of_capacity >= 1.1:
+            self.color = self.colorPalette[-1]
+    
+    def update_deltatimeBetweenAddPpl(self):
+        self.deltatimeBetweenAddPpl = 2*random.gauss(1, 0.1) #moyenne, ecart type
+
+    def update_addPplCsteFactor(self):
+        self.addPplCsteFactor = random.randint(-2, self.level*self.attractivity) # on test des fonctions un peu au hasard, on equilibrera plus tard
+
+    
+    def update_time(self):
+        self.time += self.screen.get_delta_time()/1000
+
+    def update_population(self):
+
+        if self.time > self.deltatimeBetweenAddPpl: #nombre au hasard autour de 2 sec
+            self.update_deltatimeBetweenAddPpl()
+            self.update_addPplCsteFactor()
+            quantity = self.level*3*self.attractivity + self.addPplCsteFactor
+
+            self.population += quantity # on ajoute du monde
+            destination = TouristGestion.getRandomAirportDest(self, self.airport_manager) # destination au hasard pour l'instant
+            # plus tard, la destination sera pondéré en fonction du nombre d'escale, de la distance, etc (algo a definir)
+            # on calcul le chemin que le touriste va empreinter
+            
+
+            self.tourists.append(TouristGroup(quantity, destination))
+            self.tourists = TouristGestion.removeDuplicateGroups(self.tourists) # on enlève les duplications des grps de touriste
+
+
+
+            # C'EST ICI QU'IL FAUT FAIRE LE CALCUL ET PAS AVANT, ON MET A JOUR TOUT LE MONDE EN CAS D'UPDATE DES ROUTES
+            self.update_nextConnection()
+
+            self.time = 0
+
+            #if self.name == "Paris" or self.name == "jso":
+            #    print(f"{self.name} => {[str(tourist) for tourist in self.tourists]}")
+            
+
+    def update_nextConnection(self):
+        for touristGrp in self.tourists:
+                dest = touristGrp.destination
+                touristPath = TouristGestion.shortedPathBtwTwoAirport(self, dest, self.airport_manager)
+                nextConnection = None
+                if len(touristPath) > 1: 
+                    nextConnection = touristPath[1]
+                touristGrp.setNextConnection(nextConnection)
+
+
+    
+
+    
+    def update(self):
+        self.update_time()
+        self.update_population()
+        self.update_color()
+        self.draw()
+
+        
+

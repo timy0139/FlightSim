@@ -1,16 +1,17 @@
 from airport import Airport
 from greatcircle import GreatCircle
 import pygame
+import utils
 
 class FlightRoute(pygame.sprite.Sprite):
-    def __init__(self, start_airport: Airport, end_airport, end_point, map_width, map_height, is_temp=True):
+    def __init__(self, start_airport: Airport, end_airport, end_point, is_temp=True):
         super().__init__()
         self.start_airport:Airport = start_airport
         self.end_point = end_point
         self.end_airport:Airport | None = end_airport
 
-        self.map_width = map_width
-        self.map_height = map_height
+        self.map_width = utils.MAP_WIDTH
+        self.map_height = utils.MAP_HEIGHT
         
         self.is_temp = is_temp
 
@@ -19,14 +20,14 @@ class FlightRoute(pygame.sprite.Sprite):
         self.planes = []
 
         if self.end_airport:
-            self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), (self.end_airport.x,self.end_airport.y), self.map_width, self.map_height)
-            self.length = GreatCircle.great_circle_distance_cart_co_init(self.start_airport.x, self.start_airport.y, self.end_airport.x,self.end_airport.y, self.map_width, self.map_height)
+            self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), (self.end_airport.x,self.end_airport.y))
+            self.length = GreatCircle.great_circle_distance_cart_co_init(self.start_airport.x, self.start_airport.y, self.end_airport.x,self.end_airport.y)
         else:
-            self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), self.end_point, self.map_width, self.map_height)
-            self.length = GreatCircle.great_circle_distance_cart_co_init(self.start_airport.x, self.start_airport.y, self.end_point[0], self.end_point[1], self.map_width, self.map_height)
+            self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), self.end_point)
+            self.length = GreatCircle.great_circle_distance_cart_co_init(self.start_airport.x, self.start_airport.y, self.end_point[0], self.end_point[1])
 
 
-        self.image = pygame.Surface((map_width, map_height), pygame.SRCALPHA)
+        self.image = pygame.Surface((self.map_width, self.map_height), pygame.SRCALPHA)
         self.rect = self.image.get_rect(topleft=(0,0))
 
 
@@ -38,12 +39,12 @@ class FlightRoute(pygame.sprite.Sprite):
         """Permet de generer les datas de la route pour l'affichage"""
         self.end_point = new_final_point
         if self.end_airport:
-            self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), (self.end_airport.x,self.end_airport.y), self.map_width, self.map_height)
-            self.length = GreatCircle.great_circle_distance_cart_co_init(self.start_airport.x, self.start_airport.y, self.end_airport.x,self.end_airport.y, self.map_width, self.map_height)
+            self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), (self.end_airport.x,self.end_airport.y))
+            self.length = GreatCircle.great_circle_distance_cart_co_init(self.start_airport.x, self.start_airport.y, self.end_airport.x,self.end_airport.y)
 
         else:
-            self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), self.end_point, self.map_width, self.map_height)
-            self.length = GreatCircle.great_circle_distance_cart_co_init(self.start_airport.x, self.start_airport.y, self.end_point[0], self.end_point[1], self.map_width, self.map_height)
+            self.path = GreatCircle.generate_path_pts((self.start_airport.x, self.start_airport.y), self.end_point)
+            self.length = GreatCircle.great_circle_distance_cart_co_init(self.start_airport.x, self.start_airport.y, self.end_point[0], self.end_point[1])
 
     
     def is_select_point_near_from_route(self, points, min_dist):
