@@ -6,8 +6,6 @@ class AirportManager:
     Par exemple, trouver le chemin entre 2 aeroports"""
     def __init__(self):
         self.airports = [] #paris, Lyon, dijon
-        
-
         self.matriceDistance = [] # distance entre les aeroports ##à faire##
         """     Paris   Lyon   Dijon
                ______________________
@@ -15,14 +13,15 @@ class AirportManager:
         Lyon   |      |      |      |
         Dijon  |______|______|______| 
         """
-
-
         self.routes = []
         self.matriceRoutes= []
 
 
         # chemin deja calculé :
         self.pathList = {} # {(init, final): [aero1, aero2, ...], (init2, final2): [aero3, aero4, ...]} 
+        # pour optimiser la memoire, on enregistrera que les chemins une fois, c'est dire : si on a 
+        # paris newyork et newyork paris, 
+        # on n'enregistrera que paris newyork et si on a besoin de newyork paris, on retournera la jamais paris newyork[::-1]
         
 
     def getAirports(self):
@@ -79,6 +78,17 @@ class AirportManager:
         #print(self.airports[-1].name)
         #print(self.matriceDistance)
 
+
+    #
+    ############# A OPTIMISER #############
+    # -> A CHAQUE FOIS ON RECREER TOUTES LA MATRICE, 
+    # ON PEUT OPTIMISER EN GARDANT LES DATAS QU'ON CONNAIT D'AVANT MAIS 
+    # CA AJOUTE UNE DIFFICULTE CAR LE NOMBRE D'AEROPORTS PEUT AVOIR CHANGER, 
+    # IL FAUDRAIT DONC DIVISER EN 2 FONCTIONS, SOIT ON AJOUTE JUSTE LE CHEMIN 
+    # SI LE NBR D'AEROPORT EST TOUJOURS LE MEME, SOIT SI ON CREE UN NOUVEAU AEROPORT, 
+    # ALORS ON FAIT UN PEU COMME LA FONCTION D'AVANT POUR AGRANDIR LA MATRICE
+    #######################################
+    #
     def updateMatriceRoute(self, route): 
         # on recreer tout a chaque fois car c'est plus facile 
         # mais on peut ne pas faire comme ca, peut contre c'est un peu plus difficle
@@ -87,7 +97,7 @@ class AirportManager:
         #j'ai decouvert ca, c'est trop pratique, c'est des listes et des dictionnaires en compréhension
         # en gros "a" c'est chaque aeroport qui est enumeré de self.airports et ca met la value i un peu comme une boucle for
         airport_to_index = {a: i for i, a in enumerate(self.airports)}
-        
+
         for i in range(n):
             self.matriceRoutes[i][i] = 0
         for route in self.routes:
@@ -96,4 +106,19 @@ class AirportManager:
             self.matriceRoutes[i][j] = route.length
             self.matriceRoutes[j][i] = route.length
 
-        print(airport_to_index)
+        #print(airport_to_index)
+
+
+    #OPTIMISATION POSSIBLE : PAS PLUS DE 4 ESCALES PAR EXEMPLE
+    def saveAllPathFromPath(self, path):
+        # si on a un chemin [londres, paris, brest, new york]
+        # alors on pourra enregistrer le chemin : 
+        # londres new york, londres paris, londres brest, paris brest, paris new york, brest new york
+        for i in range(len(path)):
+            for j in range(i+1, len(path)):
+
+                if (path[i], path[j]) not in self.pathList:
+                    if (path[j], path[i]) not in self.pathList:
+
+                        if len(path[i:j+1])<=4 and len(path[i:j+1])>1:
+                            self.pathList[(path[i], path[j])] = path[i:j+1]
