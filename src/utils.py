@@ -8,9 +8,7 @@ LAT_MIN, LAT_MAX = 43, 51
 def setMapWidth(width):
     global MAP_WIDTH
     MAP_WIDTH = width
-    print(width)
 
 def setMapHeight(height):
     global MAP_HEIGHT
     MAP_HEIGHT = height
-    print(height)
