@@ -1,6 +1,7 @@
 class TouristGroup:
-    def __init__(self, population, destination):
+    def __init__(self, population, destination, nextConnection=None):
         self.destination = destination #type aiport
+        self.nextConnection = nextConnection
         self.population = population
 
 
@@ -10,8 +11,14 @@ class TouristGroup:
     def getPopulation(self):
         return self.population
     
+    def getNextConnection(self):
+        return self.nextConnection
+    
     def setDestination(self, newDest):
         self.destination = newDest
+
+    def setNextConnection(self, nextConne):
+        self.nextConnection = nextConne
     
     def setPopulation(self, newPop):
         self.population = newPop
@@ -20,4 +27,7 @@ class TouristGroup:
         self.population += incr
         
     def __str__(self):
-        return f"{self.destination.name} : {self.population}"
+        connectionName = None
+        if self.nextConnection:
+            connectionName = self.nextConnection.name
+        return f"{self.destination.name} : {self.population} (next dest : {connectionName})"

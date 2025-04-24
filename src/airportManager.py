@@ -37,8 +37,9 @@ class AirportManager:
     def addRoute(self, route):
         self.routes.append(route) #petite erreur d'inattention, avant c'etait self.airport
         # on remet les chemin deja calculé à 0 car on a mis a jour les routes
-        self.updateMatriceRoute(route)
         self.pathList = {}
+        self.updateMatriceRoute(route)
+        
 
 
     def updateDistanceMatrice(self, airport):
@@ -106,8 +107,6 @@ class AirportManager:
             self.matriceRoutes[i][j] = route.length
             self.matriceRoutes[j][i] = route.length
 
-        #print(airport_to_index)
-
 
     #OPTIMISATION POSSIBLE : PAS PLUS DE 4 ESCALES PAR EXEMPLE
     def saveAllPathFromPath(self, path):
@@ -117,8 +116,8 @@ class AirportManager:
         for i in range(len(path)):
             for j in range(i+1, len(path)):
 
-                if (path[i], path[j]) not in self.pathList:
-                    if (path[j], path[i]) not in self.pathList:
+                if (path[i].name, path[j].name) not in self.pathList.keys():
+                    if (path[j].name, path[i].name) not in self.pathList.keys():
 
                         if len(path[i:j+1])<=4 and len(path[i:j+1])>1:
-                            self.pathList[(path[i], path[j])] = path[i:j+1]
+                            self.pathList[(path[i].name, path[j].name)] = path[i:j+1]

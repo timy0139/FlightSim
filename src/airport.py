@@ -100,13 +100,35 @@ class Airport(pygame.sprite.Sprite):
             self.population += quantity # on ajoute du monde
             destination = TouristGestion.getRandomAirportDest(self, self.airport_manager) # destination au hasard pour l'instant
             # plus tard, la destination sera pondéré en fonction du nombre d'escale, de la distance, etc (algo a definir)
+            # on calcul le chemin que le touriste va empreinter
+            
+
+
             self.tourists.append(TouristGroup(quantity, destination))
             self.tourists = TouristGestion.removeDuplicateGroups(self.tourists) # on enlève les duplications des grps de touriste
+
+
+
+            # C'EST ICI QU'IL FAUT FAIRE LE CALCUL ET PAS AVANT, ON MET A JOUR TOUT LE MONDE EN CAS D'UPDATE DES ROUTES
+            #A FAIRE
+            # a mettre dans une fonction update_nextConnection par exemple
+            for touristGrp in self.tourists:
+                dest = touristGrp.destination
+                touristPath = TouristGestion.shortedPathBtwTwoAirport(self, dest, self.airport_manager)
+                nextConnection = None
+                if len(touristPath) > 1: 
+                    nextConnection = touristPath[1]
+                touristGrp.setNextConnection(nextConnection)
+
+
             self.time = 0
 
             print(f"{self.name} => {[str(tourist) for tourist in self.tourists]}")
             
             # si il existe un meme group deja existant, il faut les combiner
+
+
+    
 
     
     def update(self):
