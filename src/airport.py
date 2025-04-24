@@ -57,6 +57,7 @@ class Airport(pygame.sprite.Sprite):
         # a tester
         return self.routeList
     
+    
     def getSpecialRoute(self, route):
         # a tester
         if route.end_airport:
@@ -64,6 +65,59 @@ class Airport(pygame.sprite.Sprite):
                 if (routeS.start_airport == route.start_airport and routeS.end_airport == route.end_airport):
                     return routeS
         return None
+    
+
+    # on recupere tous les touristes
+    def getTouristList(self):
+        return self.tourists
+    
+    def getTouristListByNextConnection(self, conne):
+        # ici on retourne tous les touristes mais uniquement ceux avec 
+        liste = []
+        for tourist in self.tourists:
+            if tourist.nextConnection: # si c'est different de None
+                if tourist.nextConnection.name == conne.name:
+                    liste.append(tourist)
+        return liste
+
+    def removeTourist(self, touristList):
+        # liste initial : [paris:10, lyon, 5, dijon : 21]
+        # liste envoyé : [paris 10, dijon 15] => on enleve 10 a paris et 15 a dijon
+        #liste retourné [lyon 5, dijon 6]
+        
+        #print(f"entrée{[str(tourist) for tourist in self.tourists]}")
+        while len(touristList) > 0:
+            for i in range(len(self.tourists)):
+                if self.tourists[i].getDestination() == touristList[-1].getDestination():
+                    self.tourists[i].incrementPopulation(-touristList[-1].getPopulation())
+                    if self.tourists[i].getPopulation() <= 0:
+                        self.tourists.pop(i)
+                    touristList.pop()
+
+                    break
+
+        self.updatePopulationQuantity()
+        #print(f"un avion est partie de {self.name} {[str(tourist) for tourist in self.tourists]}")
+
+    def addTouristeWhenPlaneArrives(self, touristList):
+        for tourist in touristList:
+            if tourist.getDestination().name != self.name:
+                self.tourists.append(TouristGroup(tourist.getPopulation(), tourist.getDestination()))
+
+        self.tourists = TouristGestion.removeDuplicateGroups(self.tourists)
+        self.update_nextConnection()
+        self.updatePopulationQuantity()
+
+        #print(f" un avion est arrivé a {self.name} {[str(tourist) for tourist in self.tourists]}")
+
+        
+    def updatePopulationQuantity(self): 
+        self.population = 0
+        for tourist in self.tourists:
+            self.population += tourist.getPopulation()
+
+        #print(self.population)
+
     
     def update_color(self):
         proportion_of_capacity:float = self.population/self.capacity
@@ -103,21 +157,19 @@ class Airport(pygame.sprite.Sprite):
             # on calcul le chemin que le touriste va empreinter
             
 
-
             self.tourists.append(TouristGroup(quantity, destination))
             self.tourists = TouristGestion.removeDuplicateGroups(self.tourists) # on enlève les duplications des grps de touriste
 
 
 
             # C'EST ICI QU'IL FAUT FAIRE LE CALCUL ET PAS AVANT, ON MET A JOUR TOUT LE MONDE EN CAS D'UPDATE DES ROUTES
-            #A FAIRE
             self.update_nextConnection()
 
             self.time = 0
 
-            print(f"{self.name} => {[str(tourist) for tourist in self.tourists]}")
+            #if self.name == "Paris" or self.name == "jso":
+            #    print(f"{self.name} => {[str(tourist) for tourist in self.tourists]}")
             
-            # si il existe un meme group deja existant, il faut les combiner
 
     def update_nextConnection(self):
         for touristGrp in self.tourists:
