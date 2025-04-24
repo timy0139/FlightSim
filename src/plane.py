@@ -1,6 +1,7 @@
 import pygame
 from flightroute import FlightRoute
 from greatcircle import GreatCircle
+from touristGroup import TouristGroup
 import math
 class Plane(pygame.sprite.Sprite):
     def __init__(self, route:FlightRoute, speed, screen, dir=1):
@@ -52,12 +53,15 @@ class Plane(pygame.sprite.Sprite):
         self.update()
 
         self.route.addPlane(self)
-        self.onPlaneArrivesToAirport(self.startAirPort)# pour que quand l'avion soit crée, on recupere directement des touristes à l'aeroport de base
+        
 
 
-        self.capacity = 50
+        self.capacity = 10
         self.listeTouristes = []
         self.nbTourist = 0
+
+        #self.onPlaneArrivesToAirport(self.startAirPort)# pour que quand l'avion soit crée, on recupere directement des touristes à l'aeroport de base
+        #fonctionne pas
 
 
 
@@ -112,13 +116,55 @@ class Plane(pygame.sprite.Sprite):
     def onPlaneArrivesToAirport(self, airport):
         # detection de l'aeroport où on est et le suivant afin de savoir qu'elle touriste recuperer
         currentAirport = airport
-        nextAirport = None
+        nextAirport = airport # juste pour eviter d'etre a None
         if currentAirport.name == self.startAirPort.name:
             nextAirport = self.endAirPort
         else:
             nextAirport = self.startAirPort
 
-        print(f"{currentAirport.name} :=> {nextAirport.name}")
+            
+        self.putTouristDownAtAirport(currentAirport)
+        self.putTouristInThePlan(currentAirport, nextAirport)
+
+        #print(f"{currentAirport.name} :=> {nextAirport.name}")
+
+    def putTouristDownAtAirport(self, currentAirport):
+        #
+        # A FAIRE
+        #
+        self.nbTourist = 0
+        self.listeTouristes = []
+        pass
+
+    def putTouristInThePlan(self, airport, dest):
+
+        touristFromAirport = airport.getTouristListByNextConnection(dest)
+
+        for touristGrp in touristFromAirport:
+            if touristGrp.getPopulation() + self.nbTourist <= self.capacity:
+                self.listeTouristes.append(touristGrp)
+                self.nbTourist += touristGrp.getPopulation()
+            elif touristGrp.getPopulation() + self.nbTourist >= self.capacity:
+                self.listeTouristes.append(TouristGroup(self.capacity-self.nbTourist, touristGrp.getDestination(), dest))
+
+                self.nbTourist = self.capacity
+
+
+            if self.nbTourist == self.capacity:
+                print(f"{airport} : {[str(tourist) for tourist in self.listeTouristes]}")
+
+                return self.listeTouristes
+            
+
+        airport.removeTourist(self.listeTouristes)
+        print(f"{airport} : {[str(tourist) for tourist in self.listeTouristes]}")
+        return self.listeTouristes
+
+            
+        
+
+        #print(f" => {[str(tourist) for tourist in touristsList]}")
+        #print(touristsFromAirport)
 
 
     

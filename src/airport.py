@@ -57,6 +57,7 @@ class Airport(pygame.sprite.Sprite):
         # a tester
         return self.routeList
     
+    
     def getSpecialRoute(self, route):
         # a tester
         if route.end_airport:
@@ -64,6 +65,29 @@ class Airport(pygame.sprite.Sprite):
                 if (routeS.start_airport == route.start_airport and routeS.end_airport == route.end_airport):
                     return routeS
         return None
+    
+
+    # on recupere tous les touristes
+    def getTouristList(self):
+        return self.tourists
+    
+    def getTouristListByNextConnection(self, conne):
+        # ici on retourne tous les touristes mais uniquement ceux avec 
+        liste = []
+        for tourist in self.tourists:
+            if tourist.nextConnection: # si c'est different de None
+                if tourist.nextConnection.name == conne.name:
+                    liste.append(tourist)
+        return liste
+
+    def removeTourist(self, touristList):
+        # liste initial : [paris:10, lyon, 5, dijon : 21]
+        # liste envoyé : [paris 10, dijon 15] => on enleve 10 a paris et 15 a dijon
+        #liste retourné [lyon 5, dijon 6]
+        pass
+    
+
+
     
     def update_color(self):
         proportion_of_capacity:float = self.population/self.capacity
@@ -110,14 +134,11 @@ class Airport(pygame.sprite.Sprite):
 
 
             # C'EST ICI QU'IL FAUT FAIRE LE CALCUL ET PAS AVANT, ON MET A JOUR TOUT LE MONDE EN CAS D'UPDATE DES ROUTES
-            #A FAIRE
             self.update_nextConnection()
 
             self.time = 0
 
             print(f"{self.name} => {[str(tourist) for tourist in self.tourists]}")
-            
-            # si il existe un meme group deja existant, il faut les combiner
 
     def update_nextConnection(self):
         for touristGrp in self.tourists:
