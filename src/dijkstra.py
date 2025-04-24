@@ -1,6 +1,8 @@
 import heapq
 
 def dijkstra(initAirport, finalAirport, airport_manager):
+
+    #print(f"debut :{initAirport.name}, fin :{finalAirport.name}")
     #explication dijkstra yvan monka
     #https://youtu.be/rHylCtXtdNs?si=Kand6OFDSdMC7rs_
     if initAirport == finalAirport: return []
@@ -11,6 +13,7 @@ def dijkstra(initAirport, finalAirport, airport_manager):
     # module pour utiliser ca : heapq
     # c'est beaucoup trop dur sjdhlfshflkjdq ca casse la tête
     # update : un jour plus tard, ca fonctionne toujours pas kjkhdj
+    # ca fonctionnait pas a cause d'une erreur d'indentation...
 
     #permet de stocker la distance minimum vers chaque aeroport
     distances = {aeroport: float('inf') for aeroport in airport_manager.airports}
@@ -60,18 +63,20 @@ def dijkstra(initAirport, finalAirport, airport_manager):
                         # et on ajoute a la file de priorite pour traité le chemin le plus court dans l'étape d'apres, 
                         #correspond au passage a la ligne suivant dans la video
 
-        if predecesseurs[finalAirport] is None and initAirport != finalAirport:
-            return []
-        
-        cheminFinal = []
-        tempAirport = finalAirport
+    if predecesseurs[finalAirport] is None and initAirport != finalAirport:
+        return []
+    
+    cheminFinal = []
+    tempAirport = finalAirport
 
-        while tempAirport is not None:
-            cheminFinal.insert(0, tempAirport) # on insert au debut de la liste pour eviter de devoir inverse la liste apres
-            tempAirport = predecesseurs[tempAirport] 
-            # au debut j'avais mis .append() mais du coup, au return final, on aurait du retourner cheminFinal[::-1]
+    while tempAirport is not None:
+        cheminFinal.insert(0, tempAirport) # on insert au debut de la liste pour eviter de devoir inverse la liste apres
+        tempAirport = predecesseurs[tempAirport] 
+        # au debut j'avais mis .append() mais du coup, au return final, on aurait du retourner cheminFinal[::-1]
 
-        return cheminFinal
+
+    #print(f"debut :{initAirport.name}, fin :{finalAirport.name} => chemin : , {[etape.name for etape in cheminFinal]}")
+    return cheminFinal
 
 
         
