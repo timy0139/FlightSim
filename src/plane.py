@@ -132,6 +132,7 @@ class Plane(pygame.sprite.Sprite):
         #
         # A FAIRE
         #
+        currentAirport.addTouristeWhenPlaneArrives(self.listeTouristes)
         self.nbTourist = 0
         self.listeTouristes = []
         pass

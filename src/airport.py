@@ -85,7 +85,7 @@ class Airport(pygame.sprite.Sprite):
         # liste envoyé : [paris 10, dijon 15] => on enleve 10 a paris et 15 a dijon
         #liste retourné [lyon 5, dijon 6]
         
-        print(f"entrée{[str(tourist) for tourist in self.tourists]}")
+        #print(f"entrée{[str(tourist) for tourist in self.tourists]}")
         while len(touristList) > 0:
             for i in range(len(self.tourists)):
                 if self.tourists[i].getDestination() == touristList[-1].getDestination():
@@ -97,12 +97,24 @@ class Airport(pygame.sprite.Sprite):
                     break
 
         self.updatePopulationQuantity()
-        print(f"sortie {[str(tourist) for tourist in self.tourists]}")
+        print(f"un avion est partie de {self.name} {[str(tourist) for tourist in self.tourists]}")
+
+    def addTouristeWhenPlaneArrives(self, touristList):
+        for tourist in touristList:
+            if tourist.getDestination().name != self.name:
+                self.tourists.append(TouristGroup(tourist.getPopulation(), tourist.getDestination()))
+
+        self.tourists = TouristGestion.removeDuplicateGroups(self.tourists)
+        self.update_nextConnection()
+        self.updatePopulationQuantity()
+
+        print(f" un avion est arrivé a {self.name} {[str(tourist) for tourist in self.tourists]}")
+
 
 
 
         
-    def updatePopulationQuantity(self):
+    def updatePopulationQuantity(self): 
         self.population = 0
         for tourist in self.tourists:
             self.population += tourist.getPopulation()
