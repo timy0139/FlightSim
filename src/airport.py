@@ -97,7 +97,7 @@ class Airport(pygame.sprite.Sprite):
                     break
 
         self.updatePopulationQuantity()
-        print(f"un avion est partie de {self.name} {[str(tourist) for tourist in self.tourists]}")
+        #print(f"un avion est partie de {self.name} {[str(tourist) for tourist in self.tourists]}")
 
     def addTouristeWhenPlaneArrives(self, touristList):
         for tourist in touristList:
@@ -108,10 +108,7 @@ class Airport(pygame.sprite.Sprite):
         self.update_nextConnection()
         self.updatePopulationQuantity()
 
-        print(f" un avion est arrivé a {self.name} {[str(tourist) for tourist in self.tourists]}")
-
-
-
+        #print(f" un avion est arrivé a {self.name} {[str(tourist) for tourist in self.tourists]}")
 
         
     def updatePopulationQuantity(self): 
@@ -159,7 +156,6 @@ class Airport(pygame.sprite.Sprite):
             # plus tard, la destination sera pondéré en fonction du nombre d'escale, de la distance, etc (algo a definir)
             # on calcul le chemin que le touriste va empreinter
             
-
 
             self.tourists.append(TouristGroup(quantity, destination))
             self.tourists = TouristGestion.removeDuplicateGroups(self.tourists) # on enlève les duplications des grps de touriste

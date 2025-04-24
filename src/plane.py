@@ -50,19 +50,18 @@ class Plane(pygame.sprite.Sprite):
         #self.progress_per_frame = self.speed_per_frame()
         self.progress_per_second = self.calculate_progress_per_second()
 
-        self.update()
-
-        self.route.addPlane(self)
-        
-
+        self.isLoadingTourists = False
+        self.stopTimeRemaining = 0.0
 
         self.capacity = 10
         self.listeTouristes = []
         self.nbTourist = 0
 
+        self.update()
+        self.route.addPlane(self)
+
         #self.onPlaneArrivesToAirport(self.startAirPort)# pour que quand l'avion soit crée, on recupere directement des touristes à l'aeroport de base
         #fonctionne pas
-
 
 
     def calculate_progress_per_second(self):
@@ -93,8 +92,13 @@ class Plane(pygame.sprite.Sprite):
 
     def updateProgress(self):
         deltatime_secondes = self.screen.get_delta_time() / 1000 #pour mettre en seconde
-        self.progress += self.progress_per_second*deltatime_secondes* self.direction
-        self.updateDir()
+        if not self.isLoadingTourists:
+            self.progress += self.progress_per_second*deltatime_secondes* self.direction
+            self.updateDir()
+        else:
+            self.stopTimeRemaining -= deltatime_secondes
+            if self.stopTimeRemaining <= 0:
+                self.isLoadingTourists = False
 
     def updateRotation(self):
         if self.prevPos is None:  
@@ -129,9 +133,6 @@ class Plane(pygame.sprite.Sprite):
         #print(f"{currentAirport.name} :=> {nextAirport.name}")
 
     def putTouristDownAtAirport(self, currentAirport):
-        #
-        # A FAIRE
-        #
         currentAirport.addTouristeWhenPlaneArrives(self.listeTouristes)
         self.nbTourist = 0
         self.listeTouristes = []
@@ -142,6 +143,12 @@ class Plane(pygame.sprite.Sprite):
         # A FAIRE : 
         # si l'aeroport d'en face est plein est ce qu'on prend des voyageurs ??
         # 
+
+        #
+        # X A FAIRE X : FAIT
+        # QUAND L'AVION CHARGE, IL FAUT LE FAIRE S'ARRETER, 1SEC SI CHARGE A 100%, 0.5 SI A 50% ET PROPORTIONNALITE
+        #
+
 
         touristFromAirport = airport.getTouristListByNextConnection(dest)
 
@@ -157,26 +164,26 @@ class Plane(pygame.sprite.Sprite):
                 #print(f"{airport.name} : {[str(tourist) for tourist in self.listeTouristes]}")
                 airport.removeTourist(self.listeTouristes.copy()) # le copy est necessaire, sinon, je sais pas pourquoi mais dans la fonction ca modifie directement listeTouristes
                 return self.listeTouristes
+        
+        if self.nbTourist > 0:
+            ratio = self.nbTourist / self.capacity
+            self.stopTimeRemaining = ratio * 1.0 # si jamais on veut changer apres
+            self.isLoadingTourists = True
 
 
         #print(f"Aeroport de depart : {airport.name} : {[str(tourist) for tourist in self.listeTouristes]}")
         airport.removeTourist(self.listeTouristes.copy()) # le copy est necessaire, sinon, je sais pas pourquoi mais dans la fonction ca modifie directement listeTouristes
         return self.listeTouristes
 
-            
-        
-
         #print(f" => {[str(tourist) for tourist in touristsList]}")
         #print(touristsFromAirport)
 
-
-    
-    
     def draw(self):
         self.rect.center=self.position
 
     def update(self):
         self.updateProgress()
-        self.update_pos()
-        self.updateRotation()
+        if not self.isLoadingTourists:
+            self.update_pos()
+            self.updateRotation()
         self.draw()
