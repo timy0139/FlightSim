@@ -137,27 +137,29 @@ class Plane(pygame.sprite.Sprite):
         pass
 
     def putTouristInThePlan(self, airport, dest):
+        #
+        # A FAIRE : 
+        # si l'aeroport d'en face est plein est ce qu'on prend des voyageurs ??
+        # 
 
         touristFromAirport = airport.getTouristListByNextConnection(dest)
 
         for touristGrp in touristFromAirport:
             if touristGrp.getPopulation() + self.nbTourist <= self.capacity:
-                self.listeTouristes.append(touristGrp)
+                self.listeTouristes.append(TouristGroup(touristGrp.getPopulation(), touristGrp.getDestination(), touristGrp.getNextConnection()))
                 self.nbTourist += touristGrp.getPopulation()
             elif touristGrp.getPopulation() + self.nbTourist >= self.capacity:
                 self.listeTouristes.append(TouristGroup(self.capacity-self.nbTourist, touristGrp.getDestination(), dest))
-
                 self.nbTourist = self.capacity
 
-
             if self.nbTourist == self.capacity:
-                print(f"{airport} : {[str(tourist) for tourist in self.listeTouristes]}")
-
+                #print(f"{airport.name} : {[str(tourist) for tourist in self.listeTouristes]}")
+                airport.removeTourist(self.listeTouristes.copy()) # le copy est necessaire, sinon, je sais pas pourquoi mais dans la fonction ca modifie directement listeTouristes
                 return self.listeTouristes
-            
 
-        airport.removeTourist(self.listeTouristes)
-        print(f"{airport} : {[str(tourist) for tourist in self.listeTouristes]}")
+
+        #print(f"Aeroport de depart : {airport.name} : {[str(tourist) for tourist in self.listeTouristes]}")
+        airport.removeTourist(self.listeTouristes.copy()) # le copy est necessaire, sinon, je sais pas pourquoi mais dans la fonction ca modifie directement listeTouristes
         return self.listeTouristes
 
             
