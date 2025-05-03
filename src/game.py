@@ -9,8 +9,8 @@ from flightroute import FlightRoute
 class Game:
     def __init__(self):
         self.running = False
-        self.menu = Menu()
         self.screen = Screen()
+        self.menu = Menu(self.screen)
         self.map = Map(self.screen)
         self.dragging = False
         self.last_mouse_pos = (0, 0)
