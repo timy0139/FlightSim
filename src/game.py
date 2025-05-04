@@ -103,7 +103,10 @@ class Game:
 
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
-                    self.menu.pause_menu()
+                    result = self.menu.pause_menu()
+                    if result == "menu":
+                        self.running = False
+                        self.run()
 
         self.map.translate_map_with_mouse_pos(mouse_pos) # pour savoir si la souris est en haut/bas/gauche/droite
 

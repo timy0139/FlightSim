@@ -86,8 +86,10 @@ class Menu:
 
             CONTINUE_BUTTON = Button(image=pygame.image.load("../assets/graphics/bouton.png"), pos=(640, 300),
                                     text_input="CONTINUE", font=self.get_font(60), base_color="#d7fcd4", hovering_color="White")
+            BACK_TO_MENU_BUTTON = Button(image=pygame.image.load("../assets/graphics/bouton.png"), pos=(640, 450),
+                                        text_input="MENU", font=self.get_font(60), base_color="#d7fcd4", hovering_color="White")
 
-            for button in [CONTINUE_BUTTON]:
+            for button in [CONTINUE_BUTTON, BACK_TO_MENU_BUTTON]:
                 button.changeColor(PAUSE_MOUSE_POS)
                 button.update(display)
 
@@ -96,8 +98,13 @@ class Menu:
                     pygame.quit()
                     sys.exit()
                 if event.type == pygame.MOUSEBUTTONDOWN:
-                    CONTINUE_BUTTON.checkForInput(PAUSE_MOUSE_POS)
-                    paused = False  # Reprendre le jeu
+                    if CONTINUE_BUTTON.checkForInput(PAUSE_MOUSE_POS):
+                        paused = False  # Reprendre le jeu
+                    if BACK_TO_MENU_BUTTON.checkForInput(PAUSE_MOUSE_POS):
+                        return "menu"  # Retourner au menu principal
+
+            pygame.display.update()
+            self.clock.tick(60)
 
 
             pygame.display.update()
