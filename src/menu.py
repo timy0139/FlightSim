@@ -71,3 +71,34 @@ class Menu:
 
             pygame.display.update()
             self.clock.tick(60)
+
+    def pause_menu(self):
+        paused = True
+        display = self.screen.get_display()  # Récupère l'écran principal
+
+        while paused:
+            display.fill((30, 30, 30))  # Fond sombre pour le menu pause
+            PAUSE_MOUSE_POS = pygame.mouse.get_pos()
+
+            PAUSE_TEXT = self.get_font(80).render("PAUSE", True, "#ffffff")
+            PAUSE_RECT = PAUSE_TEXT.get_rect(center=(640, 150))
+            display.blit(PAUSE_TEXT, PAUSE_RECT)
+
+            CONTINUE_BUTTON = Button(image=pygame.image.load("../assets/graphics/bouton.png"), pos=(640, 300),
+                                    text_input="CONTINUE", font=self.get_font(60), base_color="#d7fcd4", hovering_color="White")
+
+            for button in [CONTINUE_BUTTON]:
+                button.changeColor(PAUSE_MOUSE_POS)
+                button.update(display)
+
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    sys.exit()
+                if event.type == pygame.MOUSEBUTTONDOWN:
+                    CONTINUE_BUTTON.checkForInput(PAUSE_MOUSE_POS)
+                    paused = False  # Reprendre le jeu
+
+
+            pygame.display.update()
+            self.clock.tick(60)

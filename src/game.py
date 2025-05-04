@@ -101,9 +101,9 @@ class Game:
                     if routeSelected and not self.temporary_route: #on peut pas selectionné une route
                         print(f"une route a ete selectionné {routeSelected.start_airport.name}, {routeSelected.end_airport.name}")
 
-            elif event.type == pygame.KEYUP:
+            elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
-                    self.running = False
+                    self.menu.pause_menu()
 
         self.map.translate_map_with_mouse_pos(mouse_pos) # pour savoir si la souris est en haut/bas/gauche/droite
 
