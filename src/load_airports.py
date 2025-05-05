@@ -2,7 +2,7 @@ from airport import Airport
 from greatcircle import GreatCircle
 import csv
 
-def get_airport_triplets(csv_filename, width_Map, height_Map):
+def get_airport_triplets(csv_filename):
  
     airport_list = []
     
@@ -19,7 +19,7 @@ def get_airport_triplets(csv_filename, width_Map, height_Map):
                 name = row[0]
                 latitude = float(row[1])  # Convertir en float
                 longitude = float(row[2])  # Convertir en float  
-                x,y = GreatCircle.spherical_to_cartesian_co_2d(longitude, latitude, width_Map, height_Map)
+                x,y = GreatCircle.spherical_to_cartesian_co_2d(longitude, latitude)
                 airport_list.append((x, y, name))
                 
         return airport_list
@@ -33,8 +33,10 @@ def get_airport_triplets(csv_filename, width_Map, height_Map):
     
 filename = "../data/large_airports.csv"
 
-def load_airports(group, width_Map, height_Map):
-    airports = get_airport_triplets(filename, width_Map, height_Map)
+def load_airports(screen, group, airportManager):
+    airports = get_airport_triplets(filename)
     for airport in airports:
-            aeroport = Airport(airport[0], airport[1], airport[2])
+                                # x             y      screen   name   
+            aeroport = Airport(airport[0], airport[1], screen, airport[2], airportManager)
             group.add(aeroport)
+            airportManager.addAirport(aeroport)
