@@ -37,12 +37,13 @@ class Menu:
                     pygame.quit()
                     sys.exit()
                 if event.type == pygame.MOUSEBUTTONDOWN:
-                    if PLAY_BUTTON.checkForInput(MENU_MOUSE_POS):
-                        return "play"
-                    if OPTIONS_BUTTON.checkForInput(MENU_MOUSE_POS):
-                        return self.options()
-                    if QUIT_BUTTON.checkForInput(MENU_MOUSE_POS):
-                        return "quit"
+                    if event.button == 1 :
+                        if PLAY_BUTTON.checkForInput(MENU_MOUSE_POS):
+                            return "play"
+                        if OPTIONS_BUTTON.checkForInput(MENU_MOUSE_POS):
+                            return self.options()
+                        if QUIT_BUTTON.checkForInput(MENU_MOUSE_POS):
+                            return "quit"
                         
             pygame.display.update()
             self.clock.tick(60)
@@ -66,8 +67,9 @@ class Menu:
                     pygame.quit()
                     sys.exit()
                 if event.type == pygame.MOUSEBUTTONDOWN:
-                    if Option_back.checkForInput(OPTIONS_MOUSE_POS):
-                        return None
+                    if event.button == 1 :
+                        if Option_back.checkForInput(OPTIONS_MOUSE_POS):
+                            return None
 
             pygame.display.update()
             self.clock.tick(60)
@@ -98,14 +100,11 @@ class Menu:
                     pygame.quit()
                     sys.exit()
                 if event.type == pygame.MOUSEBUTTONDOWN:
-                    if CONTINUE_BUTTON.checkForInput(PAUSE_MOUSE_POS):
-                        paused = False  # Reprendre le jeu
-                    if BACK_TO_MENU_BUTTON.checkForInput(PAUSE_MOUSE_POS):
-                        return "menu"  # Retourner au menu principal
-
-            pygame.display.update()
-            self.clock.tick(60)
-
+                    if event.button == 1 :
+                        if CONTINUE_BUTTON.checkForInput(PAUSE_MOUSE_POS):
+                            paused = False  # Reprendre le jeu
+                        if BACK_TO_MENU_BUTTON.checkForInput(PAUSE_MOUSE_POS):
+                            return "menu"  # Retourner au menu principal
 
             pygame.display.update()
             self.clock.tick(60)
