@@ -6,6 +6,7 @@ from flightroute import FlightRoute
 from plane import Plane
 from airportManager import AirportManager
 import utils
+from airportMenu import AirportMenu
 
 class Game:
     def __init__(self):
@@ -25,6 +26,9 @@ class Game:
 
         self.selected_first_airport = None  
         self.temporary_route = None
+
+        self.airport_menu = None
+        
 
         
 
@@ -66,6 +70,7 @@ class Game:
                 
                 if event.button == 1:
                     airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
+
                     if self.temporary_route:
                         self.map.group.remove(self.temporary_route)
                         self.temporary_route = None

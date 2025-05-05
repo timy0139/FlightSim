@@ -181,9 +181,6 @@ class Airport(pygame.sprite.Sprite):
                 touristGrp.setNextConnection(nextConnection)
 
 
-    
-
-    
     def update(self):
         self.update_time()
         self.update_population()
