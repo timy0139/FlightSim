@@ -30,6 +30,13 @@ class Game:
 
                             
 
+    def get_width(self):
+        return self.map_width
+    
+    def get_height(self):
+        return self.map_height
+    
+    
     def handle_events(self):
         """
         traite tous les event pygame : toutes les entrers clavier et souris du joueur

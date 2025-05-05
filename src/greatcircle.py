@@ -51,7 +51,6 @@ class GreatCircle:
         return x, y
 
 
-    
     @staticmethod
     def angular_distance(vector1, vector2):
         # cosθ = (p1⋅p2)/(||p1||*||p2||)
