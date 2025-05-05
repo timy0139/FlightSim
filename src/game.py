@@ -182,8 +182,6 @@ class Game:
                 self.handle_events()
                 self.map.update()
                 self.screen.update()
-                self.run()
-                    
 
             else:
                 sys.quit()
