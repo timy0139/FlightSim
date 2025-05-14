@@ -8,6 +8,7 @@ from flightroute import FlightRoute
 from plane import Plane
 from airportManager import AirportManager
 import utils
+from airportMenu import AirportMenu
 
 class Game:
     def __init__(self):
@@ -29,6 +30,11 @@ class Game:
 
         self.selected_first_airport = None  
         self.temporary_route = None
+
+        self.airport_menu = None
+        self.isHudShow = False
+
+        
 
         
 
@@ -53,13 +59,13 @@ class Game:
                 self.running = False
 
             # systeme de zoom
-            elif event.type == pygame.MOUSEWHEEL:
+            elif event.type == pygame.MOUSEWHEEL and not self.isHudShow:
                 if event.y > 0:  # Molette vers le haut
                     self.map.zoom_in()
                 elif event.y < 0:  # Molette vers le bas
                     self.map.zoom_out()
 
-            elif event.type == pygame.MOUSEMOTION:
+            elif event.type == pygame.MOUSEMOTION and not self.isHudShow:
                 if self.dragging:
                     mouse_pos = mouse_pos
                     dx = self.last_mouse_pos[0] - mouse_pos[0]
@@ -71,12 +77,19 @@ class Game:
                     self.temporary_route.update_final_point(mouse_in_world_pos)
 
 
-            elif event.type == pygame.MOUSEBUTTONUP:
+            elif event.type == pygame.MOUSEBUTTONUP and not self.isHudShow:
                 if event.button == 3:
                     self.dragging = False
                 
                 if event.button == 1:
                     airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
+
+                    if airportSelected:
+                        self.airport_menu = AirportMenu(self.screen, airportSelected)
+                        self.airport_menu.show = True
+                        self.isHudShow = True
+                    
+
                     if self.temporary_route:
                         self.map.group.remove(self.temporary_route)
                         self.temporary_route = None
@@ -103,7 +116,21 @@ class Game:
 
                         self.selected_first_airport = None
 
-            elif event.type == pygame.MOUSEBUTTONDOWN:
+
+            elif event.type == pygame.MOUSEBUTTONDOWN and self.isHudShow:
+                #if self.airport_menu and self.airport_menu.close(mouse_pos):
+                #    self.airport_menu = None
+                #    self.isHudShow = False
+                #    
+                pass
+
+            elif event.type == pygame.MOUSEBUTTONUP and self.isHudShow:
+                if self.airport_menu and self.airport_menu.close(mouse_pos):
+                    self.airport_menu = None
+                    self.isHudShow = False
+                    
+
+            elif event.type == pygame.MOUSEBUTTONDOWN and not self.isHudShow:
                 if event.button == 3:
                     self.dragging = True
                     self.last_mouse_pos = mouse_pos
@@ -135,7 +162,10 @@ class Game:
                         self.running = False
                         self.run()
 
-        self.map.translate_map_with_mouse_pos(mouse_pos) # pour savoir si la souris est en haut/bas/gauche/droite
+
+        if not self.isHudShow:
+            self.map.translate_map_with_mouse_pos(mouse_pos) # pour savoir si la souris est en haut/bas/gauche/droite
+
 
 
     def check_if_airport_is_clicked(self, mouse_in_world_pos):
@@ -181,6 +211,8 @@ class Game:
             if self.running:
                 self.handle_events()
                 self.map.update()
+                if self.airport_menu:
+                  self.airport_menu.update()
                 self.screen.update()
 
             else:
@@ -188,4 +220,4 @@ class Game:
 
                 
 
-          
+

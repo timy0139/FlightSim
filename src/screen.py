@@ -1,9 +1,9 @@
 import pygame
-
+import utils
 
 class Screen:
     def __init__(self):
-        self.display = pygame.display.set_mode((1280, 720))
+        self.display = pygame.display.set_mode((utils.SCREEN_WIDTH, utils.SCREEN_HEIGHT))
         pygame.display.set_caption("FlightSim")
         self.clock = pygame.time.Clock()
         self.framerate = 120
