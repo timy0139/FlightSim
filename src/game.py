@@ -1,5 +1,7 @@
 from screen import Screen
 from map import Map
+from menu import Menu
+import sys
 import pygame
 from airport import Airport
 from flightroute import FlightRoute
@@ -10,8 +12,10 @@ from airportMenu import AirportMenu
 
 class Game:
     def __init__(self):
-        self.running = True
+        self.running = False
         self.screen = Screen()
+
+        self.menu = Menu(self.screen)
         self.airportManager = AirportManager()
 
         self.map = Map(self.screen, self.airportManager)
@@ -36,6 +40,13 @@ class Game:
 
                             
 
+    def get_width(self):
+        return self.map_width
+    
+    def get_height(self):
+        return self.map_height
+    
+    
     def handle_events(self):
         """
         traite tous les event pygame : toutes les entrers clavier et souris du joueur
@@ -129,6 +140,8 @@ class Game:
                         self.temporary_route = None
                         self.selected_first_airport = None
 
+
+
                 if event.button == 1:
                     airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
                     if airportSelected:
@@ -142,8 +155,17 @@ class Game:
                     if routeSelected and not self.temporary_route: #on peut pas selectionné une route
                         print(f"une route a ete selectionné {routeSelected.start_airport.name}, {routeSelected.end_airport.name}")        
 
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_SPACE:
+                    result = self.menu.pause_menu()
+                    if result == "menu":
+                        self.running = False
+                        self.run()
+
+
         if not self.isHudShow:
             self.map.translate_map_with_mouse_pos(mouse_pos) # pour savoir si la souris est en haut/bas/gauche/droite
+
 
 
     def check_if_airport_is_clicked(self, mouse_in_world_pos):
@@ -178,11 +200,24 @@ class Game:
         return True
     
     def run(self):
-        while self.running:
-            self.handle_events()
-            self.map.update()
+        while self.running == False:
+            action = self.menu.run()
+            if action == "play":
+                self.running = True
+            if action == "quit":
+                sys.quit()
 
-            if self.airport_menu:
-                self.airport_menu.update()
+        while self.running == True:
+            if self.running:
+                self.handle_events()
+                self.map.update()
+                if self.airport_menu:
+                  self.airport_menu.update()
+                self.screen.update()
 
-            self.screen.update()
+            else:
+                sys.quit()
+
+                
+
+

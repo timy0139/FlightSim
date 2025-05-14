@@ -3,7 +3,9 @@ import pytmx
 import pyscroll
 from screen import Screen
 from airport import Airport
+from load_airports import load_airports
 import utils
+
 class Map:
     def __init__(self, screen: Screen, airportManager):
         self.screen = screen
@@ -18,6 +20,9 @@ class Map:
 
         self.load_map("map0")
 
+
+
+    
     def load_map(self, map: str):
         """
         Charge la carte tiled
@@ -32,12 +37,15 @@ class Map:
             self.tmx_data.width * self.tmx_data.tilewidth // 2,
             self.tmx_data.height * self.tmx_data.tileheight // 2
         ]
+        self.map_widht = self.tmx_data.width * self.tmx_data.tilewidth // 2
+        self.map_height=   self.tmx_data.height * self.tmx_data.tileheight // 2
         self.group.center(self.scroll_pos)
+
 
         utils.setMapWidth(self.tmx_data.width * self.tmx_data.tilewidth)
         utils.setMapHeight(self.tmx_data.height * self.tmx_data.tileheight)
 
-        self.load_all_airport()
+        load_airports(self.screen, self.group, self.airportManager)
 
     def zoom_in(self):
         """
@@ -83,15 +91,16 @@ class Map:
         if mouse_pos[1] > self.screen.display.get_height()*0.95:
             self.translation_move_map(0, +10) 
 
-    def load_all_airport(self):
-        """
-        Charge tous les aeroports qui sont detecté grace a leur tag name attribué sur tiled
-        """
-        for obj in self.tmx_data.objects:
-            if obj.name.startswith("id_ville"):
-                aeroport = Airport(obj.x, obj.y, self.screen, name=obj.CityName, airport_manager=self.airportManager)
-                self.group.add(aeroport)
-                self.airportManager.addAirport(aeroport)
+
+    #def load_all_airport(self):
+    #    """
+    #    Charge tous les aeroports qui sont detecté grace a leur tag name attribué sur tiled
+    #    """
+    #    for obj in self.tmx_data.objects:
+    #        if obj.name.startswith("id_ville"):
+    #            aeroport = Airport(obj.x, obj.y, self.screen, name=obj.CityName, airport_manager=self.airportManager)
+    #            self.group.add(aeroport)
+    #            self.airportManager.addAirport(aeroport)
 
 
 
@@ -105,6 +114,7 @@ class Map:
         world_co_y = camera_pos[1] + (mouse_pos[1]/self.zoom_level)
 
         return (world_co_x, world_co_y)
+
 
     def update(self):
         self.group.update()
