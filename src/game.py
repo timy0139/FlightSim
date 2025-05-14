@@ -111,6 +111,9 @@ class Game:
                                     plane = Plane(final_route, speed=900, screen=self.screen)
                                     self.map.group.add(plane)
 
+                                    self.airport_menu = None # au moment ou on crée la route, on ne veut pas que la box de l'aeroport s'affiche
+                                    self.isHudShow = False
+
 
                                 self.selected_first_airport = None
 
@@ -125,9 +128,13 @@ class Game:
                 pass
 
             elif event.type == pygame.MOUSEBUTTONUP and self.isHudShow:
-                if self.airport_menu and self.airport_menu.close(mouse_pos):
-                    self.airport_menu = None
-                    self.isHudShow = False
+                
+                if self.airport_menu:
+                    self.airport_menu.handle_button(mouse_pos)
+                    if self.airport_menu.show == False:
+                        
+                        self.airport_menu = None
+                        self.isHudShow = False
                     
 
             elif event.type == pygame.MOUSEBUTTONDOWN and not self.isHudShow:
