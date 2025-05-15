@@ -67,6 +67,19 @@ class Airport(pygame.sprite.Sprite):
         return None
     
 
+    def getXMostDestination(self, X):
+        copyList = list(self.tourists)
+        # j'ai trouvé sur google c'est trop pratique
+        # ca signifie que pour chaque element grp de la liste, on trie par rapport a grp.population et les e c'est des touristGroup
+        return sorted(copyList, key=lambda grp: grp.population, reverse=True)[:X]
+    
+
+    def getProportionRemplissage(self):
+        return self.population / self.capacity
+
+
+    
+
     # on recupere tous les touristes
     def getTouristList(self):
         return self.tourists
