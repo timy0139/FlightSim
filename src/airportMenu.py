@@ -90,7 +90,7 @@ class AirportMenu:
 
         if self.onglet == 1:
             self.showTitle(self.airport.name.replace("International", "").replace("Airport", ""))
-            self.showAttractivity(4)
+            self.showAttractivity(self.airport.attractivity)
             self.showLevel(self.airport.level)
             self.showDestination(self.airport.getXMostDestination(3))
             self.showProportionRemplissage()
