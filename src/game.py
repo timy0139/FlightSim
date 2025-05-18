@@ -86,7 +86,7 @@ class Game:
 
                     routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos)
                     if routeSelected and not self.isHudShow: #on peut pas selectionné une route
-                        self.route_menu = RouteMenu(self.screen, routeSelected, isShow=True, wasBuy=True)
+                        self.route_menu = RouteMenu(self.screen, self.map, routeSelected, isShow=True, wasBuy=True)
 
 
                         self.isHudShow = True
@@ -114,9 +114,8 @@ class Game:
                                     # CE TYPE DE MORCEAU DE CODE EST BEAUCOUP DUPLIQUER, IL FAUDRAIT LE METTRE SOUS FORME DE FONCTION
                                     #
                                     self.isHudShow = True
-                                    self.route_menu = RouteMenu(self.screen, self.routeASave[0], isShow=True, wasBuy=False)
+                                    self.route_menu = RouteMenu(self.screen, self.map,self.routeASave[0], isShow=True, wasBuy=False)
 
-                                    print(self.isHudShow)
 
 
                                 self.selected_first_airport = None
@@ -146,7 +145,8 @@ class Game:
 
                 if self.route_menu:
                     self.route_menu.handle_button(mouse_pos)
-                    if self.route_menu.wasBuy and self.route_menu.show == True:
+
+                    if self.route_menu.wasBuy and self.route_menu.show == True and self.routeASave != None:
                         self.save_route()
 
                     if self.route_menu.show == False:
@@ -211,6 +211,7 @@ class Game:
 
 
         plane = Plane(final_route, speed=900, screen=self.screen)
+        #final_route.addPlane(plane) Pas besoin, s'ajoute automatiquement dans plane.py
         self.map.group.add(plane)
 
         self.routeASave = None

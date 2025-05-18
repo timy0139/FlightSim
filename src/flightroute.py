@@ -119,6 +119,9 @@ class FlightRoute(pygame.sprite.Sprite):
 
     def addPlane(self, plane):
         self.planes.append(plane)
+
+    def getNumberOfPlanes(self):
+        return len(self.planes)
     
     def removePlane(self, plane):
         if plane in self.planes:
