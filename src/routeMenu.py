@@ -62,11 +62,20 @@ class RouteMenu:
             self.plane_imageList.append(pygame.transform.scale(img, (self.plane_size, self.plane_size)))
 
 
-        
+        self.plane1_rect = pygame.Rect(0,0,0,0)
+        self.plane2_rect = pygame.Rect(0,0,0,0)
+        self.plane3_rect = pygame.Rect(0,0,0,0)
+        self.plane4_rect = pygame.Rect(0,0,0,0)
+        self.plane5_rect = pygame.Rect(0,0,0,0)
+
+        self.showPlaneHUD:Plane|None = None
 
         self.wasBuy = wasBuy
 
         self.wantBuyNewPlane = False
+
+    def setShow(self, status=True):
+        self.show = status
 
     def showTitle(self):
         buyTitleText = self.fontBig_bold.render(f"{self.route.start_airport.name} - {self.route.end_airport.name}", True, (0,0,0))
@@ -112,15 +121,32 @@ class RouteMenu:
     def showBuyPlane(self):
         #491+(4-numberOfLockedPlane)*112, 306, 74, 74
         if not self.wasBuy:
-            plane_rect=pygame.Rect(378, 309, self.plane_size, self.plane_size)
-            self.screen.get_display().blit(self.plane_imageList[0], plane_rect)
+            plane_image_rect=pygame.Rect(378, 309, self.plane_size, self.plane_size)
+            self.screen.get_display().blit(self.plane_imageList[0], plane_image_rect)
 
         else:
             planes = self.route.getPlanes()
             for i in range(len(planes)):
-                plane_rect = pygame.Rect(378 + i*112, 309, self.plane_size, self.plane_size)
+                plane_image_rect = pygame.Rect(378 + i*112, 309, self.plane_size, self.plane_size)
                 planeLevel = planes[i].getLevel() # de 1 a 6
-                self.screen.get_display().blit(self.plane_imageList[planeLevel-1], plane_rect)
+                self.screen.get_display().blit(self.plane_imageList[planeLevel-1], plane_image_rect)
+                plane_rect = pygame.Rect(375 + i*112, 302, 80, 82)
+                match i:
+                    case 0:
+                        self.plane1_rect = plane_rect
+                    case 1:
+                        self.plane2_rect = plane_rect
+                    case 2:
+                        self.plane3_rect = plane_rect
+                    case 3:
+                        self.plane4_rect = plane_rect
+                    case 4:
+                        self.plane5_rect = plane_rect
+                #pygame.draw.rect(self.screen.get_display(), (255, 0, 0), plane_rect)
+
+                
+
+
                 
 
 
@@ -155,21 +181,46 @@ class RouteMenu:
         if not self.wasBuy and self.btnBuy_rect.collidepoint(mouse_pos) and not self.btnBuyPlaneLock_rect:
             self.wasBuy = True
 
-        if self.wasBuy and self.btnBuyPlaneLock_rect.collidepoint(mouse_pos):
-            self.wantBuyNewPlane = True
-
-        else:
-            self.wantBuyNewPlane = False
-        
         if self.wasBuy and self.btnBuy_rect.collidepoint(mouse_pos) and self.btnBuyPlaneLock_rect: # si on veut acheter un avion :
-            self.wantBuyNewPlane = False # deja on remet a false pour pas en acheté a l'infini
+             # deja on remet a false pour pas en acheté a l'infini
             # puis on ajoute un nouvel avion
             #
             # A FAIRE
             # ON PEUX FAIRE EN SORTE DE FAIRE LE GROUP ET LA CREATION DE L'AVION ETC TOUT CA DANS ROUTE.ADDPLANE 
             #
-            plane = Plane(self.route, speed=900, screen=self.screen)
-            self.map.group.add(plane)
+            if self.wantBuyNewPlane:
+                plane = Plane(self.route, speed=900, screen=self.screen)
+                self.map.group.add(plane)
+                self.btnBuyPlaneLock_rect = pygame.Rect(0, 0, 0, 0)
+                self.wantBuyNewPlane = False
+        
+
+        if self.wasBuy and self.btnBuyPlaneLock_rect.collidepoint(mouse_pos):
+            self.wantBuyNewPlane = True
+        else:
+            self.wantBuyNewPlane = False
+
+
+
+        if self.plane1_rect.collidepoint(mouse_pos):
+            self.show = False
+            self.showPlaneHUD = self.route.getPlanes()[0]
+            #print(self.showPlaneHUD)
+        elif self.plane2_rect.collidepoint(mouse_pos):
+
+            self.show = False
+            self.showPlaneHUD = self.route.getPlanes()[1]
+        elif self.plane3_rect.collidepoint(mouse_pos):
+            self.show = False
+            self.showPlaneHUD = self.route.getPlanes()[2]
+        elif self.plane4_rect.collidepoint(mouse_pos):
+            self.show = False
+            self.showPlaneHUD = self.route.getPlanes()[3]
+        elif self.plane5_rect.collidepoint(mouse_pos):
+            self.show = False
+            self.showPlaneHUD = self.route.getPlanes()[4]
+
+            # le hud route ne sera pas supprimé mais simplement caché afin de permettre un retour en arrière
 
 
 
