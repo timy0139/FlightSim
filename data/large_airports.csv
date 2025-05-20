@@ -1,116 +1,111 @@
 name;latitude_deg;longitude_deg
-Keflavik International Airport;63.985001;-22.6056
-Brussels Airport;50.901402;4.48444
-Berlin Brandenburg Airport;52.362247;13.500672
-Frankfurt Airport;50.030241;8.561096
-Hamburg Helmut Schmidt Airport;53.630402;9.98823
-Cologne Bonn Airport;50.865898;7.14274
-Düsseldorf Airport;51.289501;6.76678
-Munich Airport;48.353802;11.7861
-Nuremberg Airport;49.498699;11.078056
-Leipzig/Halle Airport;51.420657;12.232705
-Stuttgart Airport;48.689899;9.22196
-Hannover Airport;52.461102;9.68508
-Lennart Meri Tallinn Airport;59.413246;24.83264
-Helsinki Vantaa Airport;60.318363;24.963341
-Belfast International Airport;54.6575012207;-6.2158298492399995
-Birmingham Airport;52.453899;-1.74803
-Manchester Airport;53.349375;-2.279521
-London Luton Airport;51.874699;-0.368333
-London Gatwick Airport;51.148771;-0.192089
-London Heathrow Airport;51.4706;-0.461941
-Glasgow International Airport;55.871899;-4.43306
-Edinburgh Airport;55.950145;-3.372288
-London Stansted Airport;51.884998;0.235
-Amsterdam Airport Schiphol;52.308601;4.76389
-Eindhoven Airport;51.4500999451;5.37452983856
-Dublin Airport;53.428713;-6.262121
-Shannon Airport;52.702;-8.92482
-Billund Airport;55.740335;9.157019
-Copenhagen Kastrup Airport;55.617900848389;12.656000137329
-Luxembourg-Findel International Airport;49.6233333;6.2044444
-Bergen Airport, Flesland;60.2934;5.21814
-Oslo Airport, Gardermoen;60.193901;11.1004
-Tromsø Airport, Langnes;69.683296;18.9189
-Trondheim Airport, Værnes;63.457802;10.924
-Stavanger Airport, Sola;58.876701;5.63778
-Gdańsk Lech Wałęsa Airport;54.377602;18.4662
-Kraków John Paul II International Airport;50.077702;19.7848
-Warsaw Chopin Airport;52.165699;20.9671
-Göteborg Landvetter Airport;57.6628;12.2798
-Stockholm-Arlanda Airport;59.64849;17.928829
-Riga International Airport;56.923599;23.9711
-Vilnius International Airport;54.634102;25.285801
-Bordeaux-Mérignac Airport;44.8283;-0.715556
-Charles de Gaulle International Airport;49.012798;2.55
-EuroAirport Basel-Mulhouse-Freiburg;47.60068;7.521117
-Lyon Saint-Exupéry Airport;45.725996;5.090139
-Marseille Provence Airport;43.438088;5.2125
-Nice-Côte d'Azur Airport;43.658401;7.21587
-Tirana International Airport Mother Teresa;41.4147;19.7206
-Burgas Airport;42.569917;27.515173
-Sofia Airport;42.696357;23.417671
-Varna Airport;43.232101;27.8251
-Zagreb Franjo Tuđman International Airport;45.742901;16.0688
-Alicante-Elche Miguel Hernández Airport;38.2822;-0.558156
-Josep Tarradellas Barcelona-El Prat Airport;41.2971;2.07846
-Ibiza Airport;38.872898;1.37312
-Adolfo Suárez Madrid–Barajas Airport;40.471926;-3.56264
-Málaga-Costa del Sol Airport;36.6749;-4.49911
-Palma de Mallorca Airport;39.551701;2.73881
-Santiago-Rosalía de Castro Airport;42.896301;-8.41514
-Toulouse-Blagnac Airport;43.629101;1.36382
-Athens Eleftherios Venizelos International Airport;37.936401;23.9445
-Heraklion International Nikos Kazantzakis Airport;35.339699;25.1803
-Thessaloniki Macedonia International Airport;40.51928;22.970009
-Budapest Liszt Ferenc International Airport;47.43018;19.262393
-Bari Karol Wojtyła International Airport;41.138901;16.760599
-Brindisi Airport;40.6576;17.947001
-Catania-Fontanarossa Airport;37.466801;15.0664
-Falcone–Borsellino Airport;38.175999;13.091
-Cagliari Elmas Airport;39.251499;9.05428
-Milan Malpensa International Airport;45.6306;8.72811
-Milan Bergamo Airport / Antonio Locatelli Air Base;45.670725;9.709223
-Turin Airport;45.200802;7.64963
-Genoa Cristoforo Colombo Airport;44.412039;8.840732
-Bologna Guglielmo Marconi Airport;44.5354;11.2887
-Verona Villafranca Valerio Catullo Airport;45.394955;10.887303
-Venice Marco Polo Airport;45.505299;12.3519
-Rome–Fiumicino Leonardo da Vinci International Airport;41.804532;12.251998
-Naples International Airport;40.886002;14.2908
-Pisa International Airport;43.683899;10.3927
-Florence Airport, Peretola;43.808558;11.202822
-Ljubljana Jože Pučnik Airport;46.223701;14.4576
-Václav Havel Airport Prague;50.100874;14.259911
-Malta International Airport;35.857498;14.4775
-Vienna International Airport;48.110298;16.5697
-Faro Airport;37.0144004822;-7.96590995789
-Madeira International Airport Cristiano Ronaldo;32.697899;-16.7745
-João Paulo II Airport;37.7411994934;-25.6979007721
-Francisco de Sá Carneiro Airport;41.2481002808;-8.68138980865
-Lisbon Humberto Delgado Airport;38.7813;-9.13592
-Sarajevo International Airport;43.8246;18.331499
-Bucharest Henri Coandă International Airport;44.572127;26.103396
-Geneva Cointrin International Airport;46.238098;6.10895
-Zürich Airport;47.458056;8.548056
-İstanbul Airport;41.261297;28.741951
-Skopje International Airport;41.958087;21.622581
-Gibraltar Airport;36.151199;-5.34966
-Belgrade Nikola Tesla Airport;44.818401;20.309099
-Podgorica Airport / Podgorica Golubovci Airbase;42.359402;19.2519
-M. R. Štefánik Airport;48.1702;17.2127
-Lipetsk Air Base;52.634998;39.445
-Boryspil International Airport;50.345001;30.894699
-Lviv International Airport;49.8125;23.9561
-Pulkovo Airport;59.800301;30.262501
-Minsk National Airport;53.888071;28.039964
-Krasnoyarsk International Airport;56.173077;92.492437
-Novosibirsk Tolmachevo Airport;55.019756;82.618675
-Platov International Airport;47.493888;39.924722
-Sochi International Airport;43.449902;39.9566
-Zhukovsky International Airport;55.553299;38.150002
-Domodedovo International Airport;55.408798;37.9063
-Sheremetyevo International Airport;55.972599;37.4146
-Vnukovo International Airport;55.591499;37.261501
-Ufa International Airport;54.557498931885;55.874401092529
-Kurumoch International Airport;53.504902;50.164299
+Keflavik;63.985001;-22.6056
+Bruxelles;50.901402;4.48444
+Berlin;52.362247;13.500672
+Frankfurt;50.030241;8.561096
+Hamburg;53.630402;9.98823
+Cologne;50.865898;7.14274
+Düsseldorf;51.289501;6.76678
+Munich;48.353802;11.7861
+Nuremberg;49.498699;11.078056
+Leipzig/Halle;51.420657;12.232705
+Stuttgart;48.689899;9.22196
+Hannovert;52.461102;9.68508
+Tallinn;59.413246;24.83264
+Helsinki;60.318363;24.963341
+Belfast;54.6575012207;-6.2158298492399995
+Birmingham;52.453899;-1.74803
+Manchester;53.349375;-2.279521
+London;51.874699;-0.368333
+Glasgow;55.871899;-4.43306
+Edinburgh;55.950145;-3.372288
+Amsterdam;52.308601;4.76389
+Eindhoven;51.4500999451;5.37452983856
+Dublin;53.428713;-6.262121
+Shannon;52.702;-8.92482
+Billund;55.740335;9.157019
+Copenhagen;55.617900848389;12.656000137329
+Luxembourg;49.6233333;6.2044444
+Bergen;60.2934;5.21814
+Oslo;60.193901;11.1004
+Tromsø;69.683296;18.9189
+Trondheim;63.457802;10.924
+Stavanger;58.876701;5.63778
+Gdańsk;54.377602;18.4662
+Kraków;50.077702;19.7848
+Warsaw;52.165699;20.9671
+Göteborg;57.6628;12.2798
+Stockholm;59.64849;17.928829
+Riga;56.923599;23.9711
+Vilnius;54.634102;25.285801
+Bordeaux;44.8283;-0.715556
+Paris;49.012798;2.55
+Mulhouse;47.60068;7.521117
+Lyon;45.725996;5.090139
+Marseille;43.438088;5.2125
+Nice;43.658401;7.21587
+Tirana;41.4147;19.7206
+Burgas;42.569917;27.515173
+Sofia;42.696357;23.417671
+Varna;43.232101;27.8251
+Zagreb;45.742901;16.0688
+Alicante;38.2822;-0.558156
+Barcelona;41.2971;2.07846
+Ibiza;38.872898;1.37312
+Madrid;40.471926;-3.56264
+Málaga;36.6749;-4.49911
+Palma de Mallorca;39.551701;2.73881
+Santiago;42.896301;-8.41514
+Toulouse;43.629101;1.36382
+Athens;37.936401;23.9445
+Heraklion;35.339699;25.1803
+Thessaloniki;40.51928;22.970009
+Budapest;47.43018;19.262393
+Bari;41.138901;16.760599
+Brindisi;40.6576;17.947001
+Catania;37.466801;15.0664
+Falcone;38.175999;13.091
+Cagliari;39.251499;9.05428
+Milan;45.6306;8.72811
+Turin;45.200802;7.64963
+Genoa;44.412039;8.840732
+Bologna;44.5354;11.2887
+Verona;45.394955;10.887303
+Venice;45.505299;12.3519
+Rome;41.804532;12.251998
+Naples;40.886002;14.2908
+Pisa;43.683899;10.3927
+Florence;43.808558;11.202822
+Ljubljana;46.223701;14.4576
+Prague;50.100874;14.259911
+Malta;35.857498;14.4775
+Vienna;48.110298;16.5697
+Faro;37.0144004822;-7.96590995789
+Madeira;32.697899;-16.7745
+João Paulo II;37.7411994934;-25.6979007721
+Francisco de Sá Carneiro;41.2481002808;-8.68138980865
+Lisbon;38.7813;-9.13592
+Sarajevo;43.8246;18.331499
+Bucharest;44.572127;26.103396
+Geneva;46.238098;6.10895
+Zürich;47.458056;8.548056
+İstanbul;41.261297;28.741951
+Skopje;41.958087;21.622581
+Gibraltar;36.151199;-5.34966
+Belgrade;44.818401;20.309099
+Podgorica;42.359402;19.2519
+Štefánik;48.1702;17.2127
+Lipetsk;52.634998;39.445
+Boryspil;50.345001;30.894699
+Lviv;49.8125;23.9561
+Pulkovo;59.800301;30.262501
+Minsk;53.888071;28.039964
+Krasnoyarsk;56.173077;92.492437
+Novosibirsk;55.019756;82.618675
+Platov;47.493888;39.924722
+Sochi;43.449902;39.9566
+Zhukovsky;55.553299;38.150002
+Domodedovo;55.408798;37.9063
+Sheremetyevo;55.972599;37.4146
+Vnukovo;55.591499;37.261501
+Kurumoch;53.504902;50.164299
