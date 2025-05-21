@@ -58,10 +58,12 @@ class Airport(pygame.sprite.Sprite):
         if self.level < self.levelMax:
             self.level +=1
 
-    def getRoute(self):
+    def getRoutes(self):
         return self.routeList
+    
     def getLevel(self):
         return self.level
+    
     def getLevelMax(self):
         return self.levelMax
     

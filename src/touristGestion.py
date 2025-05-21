@@ -57,10 +57,10 @@ class TouristGestion:
             path = airport_manager.pathList[(finalAirport.name, initAirport.name)][::-1]
 
         #verifier si l'un des deux n'a pas de route ici ou directement dans dijkstra (ou A* plus tard)
-        elif len(initAirport.getRoute()) == 0:
+        elif len(initAirport.getRoutes()) == 0:
             return []
         
-        elif len(finalAirport.getRoute()) == 0:
+        elif len(finalAirport.getRoutes()) == 0:
             return []
 
         else:

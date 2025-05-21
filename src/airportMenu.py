@@ -15,6 +15,9 @@ class AirportMenu:
         self.text_color = (0, 0, 0) 
 
         self.onglet = 1
+        self.page = 1 # pour si on est dans l'onglet 2
+        self.numberOfRoutePerPage = 4
+        self.maxPage = self.getNumberMaxOfPage()
 
 
         self.screen_size = self.screen.get_size()
@@ -63,7 +66,11 @@ class AirportMenu:
             img = pygame.image.load(f"../assets/images/{i}.png").convert_alpha()
             self.emoji_imageList.append(pygame.transform.scale(img, (self.emoji_size, self.emoji_size)))
 
-        
+
+        self.isScrollButtonClicked = False
+
+
+
 
 
         #Les textes
@@ -83,34 +90,63 @@ class AirportMenu:
         self.moneyIcon_image = pygame.transform.scale(self.moneyIcon_image, (self.moneyIconSize, self.moneyIconSize))
         self.moneyIcon_rect = pygame.Rect(0, 0, self.moneyIconSize, self.moneyIconSize) 
 
+        self.scrollIcon_image = pygame.image.load("../assets/images/scroll.png").convert_alpha()
+        self.scrollIcon_size = 54
+        self.scrollIcon_image = pygame.transform.scale(self.scrollIcon_image, (self.scrollIcon_size, self.scrollIcon_size))
+
+        
+
         self.upgradeButton_image = pygame.image.load("../assets/images/enableButton.png").convert_alpha()
         self.upgradeButton_height = 55
         self.upgradeButton_width = self.upgradeButton_height*76/16
         self.upgradeButton_image = pygame.transform.scale(self.upgradeButton_image, (self.upgradeButton_width, self.upgradeButton_height))
 
+
+        self.boxRoute_image = pygame.image.load("../assets/images/routeAirportBox.png").convert_alpha()
+        self.boxRoute_width = 350
+        self.boxRoute_height = (self.boxRoute_width*16)/80
+        self.boxRoute_image = pygame.transform.scale(self.boxRoute_image, (self.boxRoute_width, self.boxRoute_height))
+
+        self.route1_select_rect = pygame.Rect(0, 0, 0, 0)
+        self.route2_select_rect = pygame.Rect(0, 0, 0, 0)
+        self.route3_select_rect = pygame.Rect(0, 0, 0, 0)
+        self.route4_select_rect = pygame.Rect(0, 0, 0, 0)
+
+
         self.upgradeButton_rect = pygame.Rect(0, 0, 0, 0)
+
+        self.buttonDecreasePage = pygame.Rect(802, 218, 29, 29)
+        self.buttonIncreasePage = pygame.Rect(802, 559, 29, 29)
 
 
 
         self.bg_image = self.bg1_image
 
-    def draw(self):
+    def getNumberMaxOfPage(self):
+        # 1 2 3 4 5 6 7, 4
+        # 1 2 3 4 => 2 3 4 5 => 3 4 5 6 => 4 5 6 7 = 4 pages max*
+                # 7                             -4=3       +1 = 4
+        return max(1, len(self.airport.getRoutes())-self.numberOfRoutePerPage+1)
+    
+    def increasePage(self):
+       
+        if self.page < self.maxPage:
+            self.page +=1
 
-        self.screen.get_display().blit(self.bg_image, self.backgroud_rect)
-        #pygame.draw.rect(self.screen.get_display(), (255, 0, 0), self.btnPage1_rect)
-        #pygame.draw.rect(self.screen.get_display(), (255, 0, 0), self.btnPage2_rect)
+    def decreasePage(self):
 
-        self.showEmojiProportionRemplissage()
+        self.page = max(1, self.page-1)
 
-        if self.onglet == 1:
-            self.showTitle(self.airport.name.replace("International", "").replace("Airport", ""))
-            self.showAttractivity(self.airport.attractivity)
-            self.showLevel(self.airport.level)
-            self.showDestination(self.airport.getXMostDestination(3))
-            self.showProportionRemplissage()
+    def getOnglet(self):
+        return self.onglet
+    
+    def getIsScrollButtonClicked(self):
+        return self.isScrollButtonClicked
+    
+    def setIsScrollButtonClicked(self, val):
+        self.isScrollButtonClicked = val
 
-            if self.airport.getLevel() < self.airport.getLevelMax():
-                self.showBuyData()
+    
 
     def showAttractivity(self, attractivity):
         for i in range(attractivity):
@@ -219,20 +255,109 @@ class AirportMenu:
         self.screen.get_display().blit(progress_image, progress_image_rect)
         self.screen.get_display().blit(proportionText, proportionText_rect)
 
+    
+    def showRouteList(self):
+        # on a un menu ou on peut scroll, on appelle la vue actuelle page qui affiche 4 route
+        # si on a les 4 routes, on affiche les 4, si on en a 3, on en affiche que 3, 
+        # si on en a 6, on affiche les routes 1/2/3/4 et au scroll, on affiche les routes 2/3/4/5 puis 3/4/5/6
+        # ou alors on peut faire de 2 en 2, a voir dans le future
+        # pour l'instant c'est de 1 en 1
+
+        routes = self.routeAAfficher(self.airport.getRoutes(), self.page)
+
+        for i in range(len(routes)):
+            routeNameText = self.font.render(f"{routes[i].start_airport.name} - {routes[i].end_airport.name}", True, (0,0,0))
+            if i == 0:
+                self.route1_select_rect = pygame.Rect(463, 233+i*97, self.boxRoute_width, self.boxRoute_height)
+                routeNameText_rect = routeNameText.get_rect(bottomleft=(self.route1_select_rect.left+20, self.route1_select_rect.top))
+                #pygame.draw.rect(self.screen.get_display(), (255, 0, 0), self.route1_select_rect)
+                self.screen.get_display().blit(self.boxRoute_image, self.route1_select_rect)
+            elif i == 1:
+                self.route2_select_rect = pygame.Rect(463, 233+i*97, self.boxRoute_width, self.boxRoute_height)
+                routeNameText_rect = routeNameText.get_rect(bottomleft=(self.route2_select_rect.left+20, self.route2_select_rect.top))
+
+                self.screen.get_display().blit(self.boxRoute_image, self.route2_select_rect)
+            elif i == 2:
+                self.route3_select_rect = pygame.Rect(463, 233+i*97, self.boxRoute_width, self.boxRoute_height)
+                routeNameText_rect = routeNameText.get_rect(bottomleft=(self.route3_select_rect.left+20, self.route3_select_rect.top))
+
+                self.screen.get_display().blit(self.boxRoute_image, self.route3_select_rect)
+            elif i == 3:
+                self.route4_select_rect = pygame.Rect(463, 233+i*97, self.boxRoute_width, self.boxRoute_height)
+                routeNameText_rect = routeNameText.get_rect(bottomleft=(self.route4_select_rect.left+20, self.route4_select_rect.top))
+
+                self.screen.get_display().blit(self.boxRoute_image, self.route4_select_rect)
+
+            self.screen.get_display().blit(routeNameText, routeNameText_rect)
+
+    def routeAAfficher(self, routeList, page):
+        # si on a 7 routes 1/2/3/4/5/6/7, 
+        # page = 2 et nbRoute = 3, alors on retourne 2/3/4
+        # si page = 4 et nbRoute =3, alors on retourne 4/5/6
+        nbRoutes = len(routeList)
+        routes = []
+        nbRouteAReturn = self.numberOfRoutePerPage
+
+        startIndex = page-1
+        endIndex = min(startIndex+nbRouteAReturn, nbRoutes)
+
+        if startIndex < nbRoutes:
+            routes = routeList[startIndex:endIndex]
+
+        return routes
+    
+    
+
+    def showScrollBar(self):
+        
+        #pygame.draw.rect(self.screen.get_display(), (255, 0, 0), self.buttonIncreasePage)
+        #pygame.draw.rect(self.screen.get_display(), (255, 0, 0), self.buttonDecreasePage)
+
+        minPos = 230
+        maxPos = 521
+        pos = minPos
+        maxPage = self.maxPage
+
+        if self.isScrollButtonClicked:
+            pos = self.scrollIcon_rect.y  # on garde la position actuelle définie par moveScrollIcon
+        else:
+            pos = minPos + ((maxPos - minPos) * (self.page - 1)) / max(1, maxPage - 1)  # Position basée sur la page
+
+        # on affiche pas si on a pas plus de 1 page, car innutile et comme ca, l'utilisateur sait si il y en a plus ou pas
+        if self.maxPage > 1:
+            self.scrollIcon_rect = pygame.Rect(787, pos, self.scrollIcon_size, self.scrollIcon_size) 
+            self.screen.get_display().blit(self.scrollIcon_image, self.scrollIcon_rect)
+        else:
+            self.scrollIcon_rect = pygame.Rect(0,0,0,0)
+
+
+
+    def moveScrollIcon(self, mouse_pos):
+        minPos = 230
+        maxPos = 521
+        
+        pos = mouse_pos[1]
+        pos = min(max(minPos, pos), maxPos)
+        self.scrollIcon_rect = pygame.Rect(787, pos, self.scrollIcon_size, self.scrollIcon_size) 
+
+        page = 1 + (4 * (pos - minPos)) / (maxPos - minPos)
+        self.page = max(1, min(self.maxPage, round(page)))
 
 
     def handle_button(self, mouse_pos):
-        
-
         #if self.close_button_rect.collidepoint(mouse_pos): # si collision avec le bouton rouge
         #    self.show = False
         #    return True
+
+        self.isScrollButtonClicked = False
+
         if not self.backgroud_rect.collidepoint(mouse_pos): # si pas de collision avec le bg
             self.show = False
 
         elif self.btnPage1_rect.collidepoint(mouse_pos):
             self.bg_image = self.bg1_image
             self.onglet = 1
+            self.page = 1
 
         elif self.btnPage2_rect.collidepoint(mouse_pos):
             self.bg_image = self.bg2_image
@@ -240,6 +365,49 @@ class AirportMenu:
 
         elif self.upgradeButton_rect.collidepoint(mouse_pos):
             self.airport.upgrade()
+
+
+        elif self.buttonIncreasePage.collidepoint(mouse_pos):
+            self.increasePage()
+
+        elif self.buttonDecreasePage.collidepoint(mouse_pos):
+            self.decreasePage()
+
+
+
+        
+
+    def handle_button_press(self, mouse_pos):
+        if self.maxPage>1:
+            if self.scrollIcon_rect.collidepoint(mouse_pos):
+                self.isScrollButtonClicked = True
+            else:
+                self.isScrollButtonClicked = False
+
+
+
+    def draw(self):
+
+        self.screen.get_display().blit(self.bg_image, self.backgroud_rect)
+        #pygame.draw.rect(self.screen.get_display(), (255, 0, 0), self.btnPage1_rect)
+        #pygame.draw.rect(self.screen.get_display(), (255, 0, 0), self.btnPage2_rect)
+
+        self.showEmojiProportionRemplissage()
+
+        if self.onglet == 1:
+            self.showTitle(self.airport.name.replace("International", "").replace("Airport", ""))
+            self.showAttractivity(self.airport.attractivity)
+            self.showLevel(self.airport.level)
+            self.showDestination(self.airport.getXMostDestination(3))
+            self.showProportionRemplissage()
+
+            if self.airport.getLevel() < self.airport.getLevelMax():
+                self.showBuyData()
+
+        elif self.onglet == 2:
+            self.showRouteList()
+
+            self.showScrollBar()
 
 
     
