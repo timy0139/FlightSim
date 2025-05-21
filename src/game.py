@@ -192,9 +192,17 @@ class Game:
                     if self.airport_menu:
                         self.airport_menu.handle_button(mouse_pos)
                         if self.airport_menu.show == False:
-                            
+
+                            if self.airport_menu.getOnglet() == 2:
+                                if self.airport_menu.getShowRouteHUD() != None:
+                                    self.route_menu = RouteMenu(self.screen, self.map, self.airport_menu.getShowRouteHUD(), isShow=True, wasBuy=True)
+
                             self.airport_menu = None
-                            self.isHudShow = False
+
+                            if not self.route_menu: 
+                                self.isHudShow = False # pas a false a tous les coups dcp
+
+
 
                     elif self.route_menu and not self.plane_menu:
                         self.route_menu.handle_button(mouse_pos)

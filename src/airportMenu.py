@@ -19,6 +19,7 @@ class AirportMenu:
         self.numberOfRoutePerPage = 4
         self.maxPage = self.getNumberMaxOfPage()
 
+        self.showRouteHUD = None
 
         self.screen_size = self.screen.get_size()
 
@@ -37,14 +38,12 @@ class AirportMenu:
         self.star_image_size = 36
         self.star_image = pygame.transform.scale(self.star_image, (self.star_image_size, self.star_image_size))
 
-
         self.bg1_image = pygame.image.load("../assets/images/hud/designBoxAirport.png").convert_alpha()
         self.bg2_image = pygame.image.load("../assets/images/hud/designBoxAirport2.png").convert_alpha()
 
         self.backgroud_rect = pygame.Rect((self.screen_size[0] - self.width) // 2, (self.screen_size[1] - self.height) // 2, self.width, self.height)
         self.bg1_image = pygame.transform.scale(self.bg1_image, (self.width, self.height))
         self.bg2_image = pygame.transform.scale(self.bg2_image, (self.width, self.height))
-
 
         self.btnPage1_rect = pygame.Rect(445, 90, 100, 75)
         self.btnPage2_rect = pygame.Rect(575, 90, 100, 75)
@@ -58,7 +57,6 @@ class AirportMenu:
             img = pygame.image.load(f"../assets/images/progressbar_v_{i}.png").convert_alpha()
             self.progress_imageList.append(pygame.transform.scale(img, (self.progress_width, self.progress_height)))
 
-
         self.emoji_imageList = []
         emoji_name = ["smile_left", "medium_left", "angry_left"]
         self.emoji_size = 64
@@ -66,15 +64,15 @@ class AirportMenu:
             img = pygame.image.load(f"../assets/images/{i}.png").convert_alpha()
             self.emoji_imageList.append(pygame.transform.scale(img, (self.emoji_size, self.emoji_size)))
 
-
         self.isScrollButtonClicked = False
 
-
-
-
+        self.plane_imageList = []
+        self.plane_size = 55
+        for i in range(1,7):
+            img = pygame.image.load(f"../assets/images/planes/level{i}.png").convert_alpha()
+            self.plane_imageList.append(pygame.transform.scale(img, (self.plane_size, self.plane_size)))
 
         #Les textes
-
 
         #self.close_button_size = 32
         #self.close_button_rect = pygame.Rect((self.backgroud_rect.right-self.close_button_size), (self.backgroud_rect.top-self.close_button_size+32), self.close_button_size, self.close_button_size)
@@ -143,10 +141,11 @@ class AirportMenu:
     def getIsScrollButtonClicked(self):
         return self.isScrollButtonClicked
     
+    def getShowRouteHUD(self):
+        return self.showRouteHUD
+    
     def setIsScrollButtonClicked(self, val):
         self.isScrollButtonClicked = val
-
-    
 
     def showAttractivity(self, attractivity):
         for i in range(attractivity):
@@ -156,8 +155,6 @@ class AirportMenu:
         airportText = self.font_bold.render(title, True, (0,0,0))
         airportText_rect = airportText.get_rect(topleft=(530, 248))
         self.screen.get_display().blit(airportText, airportText_rect)
-
-    
 
     def showLevel(self, level):
         level = str(level)
@@ -178,9 +175,6 @@ class AirportMenu:
         self.screen.get_display().blit(priceText, priceText_rect)
         self.screen.get_display().blit(self.moneyIcon_image, self.moneyIcon_rect)
 
-
-
-
     def showDestination(self, destList):
         # destList est une liste de groupe de tourist
         for i in range(len(destList)):
@@ -194,22 +188,17 @@ class AirportMenu:
             grpDest_rect = grpDest.get_rect(topleft=(590, 320 + i*81))
             self.screen.get_display().blit(grpDest, grpDest_rect)
 
-
     def showEmojiProportionRemplissage(self):
         proportion = self.airport.getProportionRemplissage()
-
         emoji_image = self.emoji_imageList[0]
 
         if proportion > 10/12:
-           
             emoji_image = self.emoji_imageList[2]
 
         elif proportion > 7/12:
- 
             emoji_image = self.emoji_imageList[1]
  
         else :
-        
             emoji_image = self.emoji_imageList[0]
 
         emoji_image_rect = pygame.Rect(756, 100,self.emoji_size, self.emoji_size)
@@ -272,21 +261,51 @@ class AirportMenu:
                 routeNameText_rect = routeNameText.get_rect(bottomleft=(self.route1_select_rect.left+20, self.route1_select_rect.top))
                 #pygame.draw.rect(self.screen.get_display(), (255, 0, 0), self.route1_select_rect)
                 self.screen.get_display().blit(self.boxRoute_image, self.route1_select_rect)
+
+
+                planes = routes[i].getPlanes()
+                for j in range(len(planes)):
+                    plane_image_rect = pygame.Rect(490 + j*60, 242+i*97, self.plane_size, self.plane_size)
+                    planeLevel = planes[j].getLevel() # de 1 a 6
+                    self.screen.get_display().blit(self.plane_imageList[planeLevel-1], plane_image_rect)
+
             elif i == 1:
-                self.route2_select_rect = pygame.Rect(463, 233+i*97, self.boxRoute_width, self.boxRoute_height)
+                self.route2_select_rect = pygame.Rect(460, 233+i*97, self.boxRoute_width, self.boxRoute_height)
                 routeNameText_rect = routeNameText.get_rect(bottomleft=(self.route2_select_rect.left+20, self.route2_select_rect.top))
 
                 self.screen.get_display().blit(self.boxRoute_image, self.route2_select_rect)
+
+                planes = routes[i].getPlanes()
+                for j in range(len(planes)):
+                    plane_image_rect = pygame.Rect(490 + j*60, 242+i*97, self.plane_size, self.plane_size)
+                    planeLevel = planes[j].getLevel() # de 1 a 6
+                    self.screen.get_display().blit(self.plane_imageList[planeLevel-1], plane_image_rect)
+
             elif i == 2:
                 self.route3_select_rect = pygame.Rect(463, 233+i*97, self.boxRoute_width, self.boxRoute_height)
                 routeNameText_rect = routeNameText.get_rect(bottomleft=(self.route3_select_rect.left+20, self.route3_select_rect.top))
 
                 self.screen.get_display().blit(self.boxRoute_image, self.route3_select_rect)
+
+                planes = routes[i].getPlanes()
+                for j in range(len(planes)):
+                    plane_image_rect = pygame.Rect(490 + j*60, 242+i*97, self.plane_size, self.plane_size)
+                    planeLevel = planes[j].getLevel() # de 1 a 6
+                    self.screen.get_display().blit(self.plane_imageList[planeLevel-1], plane_image_rect)
+
+
             elif i == 3:
                 self.route4_select_rect = pygame.Rect(463, 233+i*97, self.boxRoute_width, self.boxRoute_height)
                 routeNameText_rect = routeNameText.get_rect(bottomleft=(self.route4_select_rect.left+20, self.route4_select_rect.top))
 
                 self.screen.get_display().blit(self.boxRoute_image, self.route4_select_rect)
+
+                planes = routes[i].getPlanes()
+                for j in range(len(planes)):
+                    plane_image_rect = pygame.Rect(490 + j*60, 242+i*97, self.plane_size, self.plane_size)
+                    planeLevel = planes[j].getLevel() # de 1 a 6
+                    self.screen.get_display().blit(self.plane_imageList[planeLevel-1], plane_image_rect)
+                    
 
             self.screen.get_display().blit(routeNameText, routeNameText_rect)
 
@@ -306,6 +325,19 @@ class AirportMenu:
 
         return routes
     
+
+    def getRouteFromPageAndBox(self, numeroRect):
+        # quand on clique sur une box de l'onglet 2, la route de cette box depend de la page donc on veut recupérer ca
+        routes = self.routeAAfficher(self.airport.getRoutes(), self.page)
+
+        return routes[numeroRect-1]
+
+    
+    def showRouteHUDAfterClickOnBox(self, numeroRect):
+        route = self.getRouteFromPageAndBox(numeroRect)
+
+        self.showRouteHUD = route
+        self.show = False
     
 
     def showScrollBar(self):
@@ -329,7 +361,6 @@ class AirportMenu:
             self.screen.get_display().blit(self.scrollIcon_image, self.scrollIcon_rect)
         else:
             self.scrollIcon_rect = pygame.Rect(0,0,0,0)
-
 
 
     def moveScrollIcon(self, mouse_pos):
@@ -366,16 +397,21 @@ class AirportMenu:
         elif self.upgradeButton_rect.collidepoint(mouse_pos):
             self.airport.upgrade()
 
-
         elif self.buttonIncreasePage.collidepoint(mouse_pos):
             self.increasePage()
 
         elif self.buttonDecreasePage.collidepoint(mouse_pos):
             self.decreasePage()
 
-
-
-        
+        elif self.route1_select_rect.collidepoint(mouse_pos) and mouse_pos[0] < self.route1_select_rect.right - 20: 
+            # on fait ca car il y a une petite super position entre la barre de scroll donc ca evite les probleme
+            self.showRouteHUDAfterClickOnBox(1)
+        elif self.route2_select_rect.collidepoint(mouse_pos) and mouse_pos[0] < self.route2_select_rect.right - 20:
+            self.showRouteHUDAfterClickOnBox(2)
+        elif self.route3_select_rect.collidepoint(mouse_pos) and mouse_pos[0] < self.route3_select_rect.right - 20:
+            self.showRouteHUDAfterClickOnBox(3)
+        elif self.route4_select_rect.collidepoint(mouse_pos) and mouse_pos[0] < self.route4_select_rect.right - 20:
+            self.showRouteHUDAfterClickOnBox(4)
 
     def handle_button_press(self, mouse_pos):
         if self.maxPage>1:
@@ -383,8 +419,6 @@ class AirportMenu:
                 self.isScrollButtonClicked = True
             else:
                 self.isScrollButtonClicked = False
-
-
 
     def draw(self):
 
@@ -408,8 +442,6 @@ class AirportMenu:
             self.showRouteList()
 
             self.showScrollBar()
-
-
     
     def update(self):
         if self.show:

@@ -216,8 +216,6 @@ class PlaneMenu:
         elif self.upgradeButton_rect.collidepoint(mouse_pos):
             self.plane.upgrade()
 
-        
-
     def update(self):
         if self.show:
             self.draw()
