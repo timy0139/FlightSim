@@ -12,11 +12,13 @@ class Plane(pygame.sprite.Sprite):
 
         self.startAirPort = route.start_airport
         self.endAirPort = route.end_airport
-        self.speed = speed*1000
+        self.speedIni = speed # garder en memoir la vitesse reel en km/h
+        self.speed = self.speedIni*1000
         self.routeLenght = self.route.length
         self.direction = dir
 
         self.level = 1
+        self.levelMax = 6
         
 
 
@@ -62,11 +64,42 @@ class Plane(pygame.sprite.Sprite):
         self.update()
         self.route.addPlane(self)
 
+
+
         #self.onPlaneArrivesToAirport(self.startAirPort)# pour que quand l'avion soit crée, on recupere directement des touristes à l'aeroport de base
         #fonctionne pas
 
     def getLevel(self):
         return self.level
+    
+    def getCapacity(self):
+        return self.capacity
+    
+    def getNbTourist(self):
+        return self.nbTourist
+    
+    def getDirection(self):
+        return self.direction
+
+    def getStartAirport(self):
+        return self.startAirPort   
+
+    def getEndAirport(self):
+        return self.endAirPort
+    
+    def getSpeed(self):
+        return self.speedIni
+    
+    def getLevelMax(self):
+        return self.levelMax
+    
+    def upgrade(self):
+        if self.level < self.levelMax:
+            self.level += 1
+
+    def getProportionRemplissage(self):
+        return self.nbTourist / self.capacity
+    
 
     def calculate_progress_per_second(self):
         """Progresse par seconde par rapport a la vitesse et la longueur de la route"""

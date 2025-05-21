@@ -57,7 +57,7 @@ class RouteMenu:
 
         self.plane_imageList = []
         self.plane_size = 75
-        for i in range(1,6):
+        for i in range(1,7):
             img = pygame.image.load(f"../assets/images/planes/level{i}.png").convert_alpha()
             self.plane_imageList.append(pygame.transform.scale(img, (self.plane_size, self.plane_size)))
 
