@@ -31,6 +31,7 @@ class AirportManager:
         return self.routes
     
     def addAirport(self, airport):
+
         self.airports.append(airport)
         self.updateDistanceMatrice(airport)
 
@@ -39,6 +40,11 @@ class AirportManager:
         # on remet les chemin deja calculé à 0 car on a mis a jour les routes
         self.pathList = {}
         self.updateMatriceRoute(route)
+
+        # on ajoute les routes dans les airports individuel aussi :
+        route.start_airport.addRoute(route)
+        route.end_airport.addRoute(route)
+        
         
 
 

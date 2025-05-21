@@ -12,6 +12,7 @@ class Airport(pygame.sprite.Sprite):
         self.rect = self.image.get_rect(center=(x, y))
         self.name:str = name
         self.level:int = 1
+        self.levelMax:int = 5
         self.attractivity: float=1
         self.capacity:int=100
         self.population:int = 0
@@ -53,9 +54,18 @@ class Airport(pygame.sprite.Sprite):
     def updateRoute(self, route):
         pass
 
-    def getRoute(self):
-        # a tester
+    def upgrade(self):
+        if self.level < self.levelMax:
+            self.level +=1
+
+    def getRoutes(self):
         return self.routeList
+    
+    def getLevel(self):
+        return self.level
+    
+    def getLevelMax(self):
+        return self.levelMax
     
     
     def getSpecialRoute(self, route):
@@ -65,6 +75,19 @@ class Airport(pygame.sprite.Sprite):
                 if (routeS.start_airport == route.start_airport and routeS.end_airport == route.end_airport):
                     return routeS
         return None
+    
+
+    def getXMostDestination(self, X):
+        copyList = list(self.tourists)
+        # j'ai trouvé sur google c'est trop pratique
+        # ca signifie que pour chaque element grp de la liste, on trie par rapport a grp.population et les e c'est des touristGroup
+        return sorted(copyList, key=lambda grp: grp.population, reverse=True)[:X]
+    
+
+    def getProportionRemplissage(self):
+        return self.population / self.capacity
+
+
     
 
     # on recupere tous les touristes
