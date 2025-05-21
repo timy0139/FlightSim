@@ -18,7 +18,7 @@ class Map:
 
         self.scroll_pos = [0, 0]
 
-        self.load_map("map0")
+        self.load_map("mapEurope")
 
 
 
