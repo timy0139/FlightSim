@@ -61,8 +61,6 @@ class PlaneMenu:
         self.moneyIcon_image = pygame.transform.scale(self.moneyIcon_image, (self.moneyIconSize, self.moneyIconSize))
         self.moneyIcon_rect = pygame.Rect(0, 0, self.moneyIconSize, self.moneyIconSize) 
 
-
-
         self.upgradeButton_image = pygame.image.load("../assets/images/enableButton.png").convert_alpha()
         self.upgradeButton_height = 55
         self.upgradeButton_width = self.upgradeButton_height*76/16
@@ -208,14 +206,14 @@ class PlaneMenu:
         self.showTitle()
         self.showDescription()
 
-        if self.plane.level < self.plane.levelMax:
+        if self.plane.getLevel() < self.plane.getLevelMax():
             self.showBuyData()
 
     def handle_button(self, mouse_pos):
         if not self.backgroud_rect.collidepoint(mouse_pos): # si pas de collision avec le bg
             self.show = False
 
-        if self.upgradeButton_rect.collidepoint(mouse_pos):
+        elif self.upgradeButton_rect.collidepoint(mouse_pos):
             self.plane.upgrade()
 
         

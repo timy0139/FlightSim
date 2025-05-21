@@ -1,10 +1,10 @@
 import pygame
 from button import Button
-
+from airport import Airport
 class AirportMenu:
     def __init__(self, screen, airport):
         self.screen = screen
-        self.airport = airport
+        self.airport:Airport|None = airport
         self.show = False
 
         self.width = 550
@@ -78,6 +78,20 @@ class AirportMenu:
         #except:
         #    self.close_button_image = pygame.Surface((self.close_button_size, self.close_button_size), pygame.SRCALPHA)
         #    self.close_button_image.fill(self.close_button_color)
+        self.moneyIcon_image = pygame.image.load("../assets/images/money2.png").convert_alpha()
+        self.moneyIconSize = 32
+        self.moneyIcon_image = pygame.transform.scale(self.moneyIcon_image, (self.moneyIconSize, self.moneyIconSize))
+        self.moneyIcon_rect = pygame.Rect(0, 0, self.moneyIconSize, self.moneyIconSize) 
+
+        self.upgradeButton_image = pygame.image.load("../assets/images/enableButton.png").convert_alpha()
+        self.upgradeButton_height = 55
+        self.upgradeButton_width = self.upgradeButton_height*76/16
+        self.upgradeButton_image = pygame.transform.scale(self.upgradeButton_image, (self.upgradeButton_width, self.upgradeButton_height))
+
+        self.upgradeButton_rect = pygame.Rect(0, 0, 0, 0)
+
+
+
         self.bg_image = self.bg1_image
 
     def draw(self):
@@ -95,6 +109,9 @@ class AirportMenu:
             self.showDestination(self.airport.getXMostDestination(3))
             self.showProportionRemplissage()
 
+            if self.airport.getLevel() < self.airport.getLevelMax():
+                self.showBuyData()
+
     def showAttractivity(self, attractivity):
         for i in range(attractivity):
             self.screen.get_display().blit(self.star_image, pygame.Rect(460+i*36,185,self.star_image_size, self.star_image_size))
@@ -104,11 +121,29 @@ class AirportMenu:
         airportText_rect = airportText.get_rect(topleft=(530, 248))
         self.screen.get_display().blit(airportText, airportText_rect)
 
+    
+
     def showLevel(self, level):
         level = str(level)
         levelText = self.fontBig_bold.render(level, True, (0,0,0))
         levelText_rect = levelText.get_rect(center=(803, 213))
         self.screen.get_display().blit(levelText, levelText_rect)
+
+    def showBuyData(self):
+        self.upgradeButton_rect = pygame.Rect(((self.screen_size[0] - self.upgradeButton_width) // 2)+self.upgradeButton_width//4+70, 610, self.upgradeButton_width, self.upgradeButton_height)
+
+        self.screen.get_display().blit(self.upgradeButton_image, self.upgradeButton_rect)
+        price = 4000
+        priceText = self.font.render(str(price), True, (0,0,0))
+        priceText_rect = priceText.get_rect(topleft=(self.upgradeButton_rect.centerx-65, self.upgradeButton_rect.centery-13))
+
+        self.moneyIcon_rect.center = (835, self.upgradeButton_rect.centery+1)
+
+        self.screen.get_display().blit(priceText, priceText_rect)
+        self.screen.get_display().blit(self.moneyIcon_image, self.moneyIcon_rect)
+
+
+
 
     def showDestination(self, destList):
         # destList est une liste de groupe de tourist
@@ -176,7 +211,7 @@ class AirportMenu:
         else :
             progress_image = self.progress_imageList[0]
     
-        progress_image_rect = pygame.Rect((self.screen_size[0] - self.progress_width) // 2, 530,self.progress_width, self.progress_height)
+        progress_image_rect = pygame.Rect((self.screen_size[0] - self.progress_width) // 2, 535,self.progress_width, self.progress_height)
         
         proportionText = self.font.render(f"{self.airport.population} / {self.airport.capacity}", True, (255,255,255))
         proportionText_rect = proportionText.get_rect(center=(progress_image_rect.centerx, progress_image_rect.centery - 4))
@@ -195,13 +230,16 @@ class AirportMenu:
         if not self.backgroud_rect.collidepoint(mouse_pos): # si pas de collision avec le bg
             self.show = False
 
-        if self.btnPage1_rect.collidepoint(mouse_pos):
+        elif self.btnPage1_rect.collidepoint(mouse_pos):
             self.bg_image = self.bg1_image
             self.onglet = 1
 
-        if self.btnPage2_rect.collidepoint(mouse_pos):
+        elif self.btnPage2_rect.collidepoint(mouse_pos):
             self.bg_image = self.bg2_image
             self.onglet = 2
+
+        elif self.upgradeButton_rect.collidepoint(mouse_pos):
+            self.airport.upgrade()
 
 
     

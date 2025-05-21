@@ -12,6 +12,7 @@ class Airport(pygame.sprite.Sprite):
         self.rect = self.image.get_rect(center=(x, y))
         self.name:str = name
         self.level:int = 1
+        self.levelMax:int = 5
         self.attractivity: float=1
         self.capacity:int=100
         self.population:int = 0
@@ -53,9 +54,16 @@ class Airport(pygame.sprite.Sprite):
     def updateRoute(self, route):
         pass
 
+    def upgrade(self):
+        if self.level < self.levelMax:
+            self.level +=1
+
     def getRoute(self):
-        # a tester
         return self.routeList
+    def getLevel(self):
+        return self.level
+    def getLevelMax(self):
+        return self.levelMax
     
     
     def getSpecialRoute(self, route):
