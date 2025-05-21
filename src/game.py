@@ -9,7 +9,8 @@ from plane import Plane
 from airportManager import AirportManager
 import utils
 from airportMenu import AirportMenu
-
+from routeMenu import RouteMenu
+from planeMenu import PlaneMenu
 class Game:
     def __init__(self):
         self.running = False
@@ -20,10 +21,6 @@ class Game:
 
         self.map = Map(self.screen, self.airportManager)
 
-
-        
-
-
         self.dragging = False
         self.last_mouse_pos = (0, 0)
 
@@ -31,13 +28,12 @@ class Game:
         self.selected_first_airport = None  
         self.temporary_route = None
 
-        self.airport_menu = None
+        self.airport_menu:AirportMenu|None = None
+        self.route_menu:RouteMenu|None = None
+        self.plane_menu:PlaneMenu|None = None
         self.isHudShow = False
 
         
-
-        
-
                             
 
     def get_width(self):
@@ -84,9 +80,16 @@ class Game:
                 if event.button == 1:
                     airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
 
-                    if airportSelected:
+                    if airportSelected and not self.isHudShow:
                         self.airport_menu = AirportMenu(self.screen, airportSelected)
                         self.airport_menu.show = True
+                        self.isHudShow = True
+
+                    routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos)
+                    if routeSelected and not self.isHudShow: #on peut pas selectionné une route
+                        self.route_menu = RouteMenu(self.screen, self.map, routeSelected, isShow=True, wasBuy=True)
+
+
                         self.isHudShow = True
                     
 
@@ -102,33 +105,23 @@ class Game:
                                 self.temporary_route = None
 
                                 if self.not_already_route_exist(self.selected_first_airport.name, airportSelected.name):
-                                    final_route = FlightRoute(self.selected_first_airport, airportSelected, None, is_temp=False)
-                                    self.map.group.add(final_route)
-                                    self.airportManager.addRoute(final_route)
-                                    self.selected_first_airport.addRoute(final_route)
-                                    airportSelected.addRoute(final_route)
+                                    self.routeASave = [FlightRoute(self.selected_first_airport, airportSelected, None, is_temp=False), airportSelected]
+                                    # on enregistre plus la route dès maintenant car il faut que le joueur achete la route
+                                    self.map.group.add(self.routeASave[0]) # pour la laisser afficher quand meme
 
-                                    plane = Plane(final_route, speed=900, screen=self.screen)
-                                    self.map.group.add(plane)
+                                    self.airport_menu = None # au moment ou on crée la route, on ne veut pas que la box de l'aeroport s'affiche
+                                    #
+                                    # A FAIRE
+                                    # CE TYPE DE MORCEAU DE CODE EST BEAUCOUP DUPLIQUER, IL FAUDRAIT LE METTRE SOUS FORME DE FONCTION
+                                    #
+                                    self.isHudShow = True
+                                    self.route_menu = RouteMenu(self.screen, self.map,self.routeASave[0], isShow=True, wasBuy=False)
+
 
 
                                 self.selected_first_airport = None
 
                         self.selected_first_airport = None
-
-
-            elif event.type == pygame.MOUSEBUTTONDOWN and self.isHudShow:
-                #if self.airport_menu and self.airport_menu.close(mouse_pos):
-                #    self.airport_menu = None
-                #    self.isHudShow = False
-                #    
-                pass
-
-            elif event.type == pygame.MOUSEBUTTONUP and self.isHudShow:
-                if self.airport_menu and self.airport_menu.close(mouse_pos):
-                    self.airport_menu = None
-                    self.isHudShow = False
-                    
 
             elif event.type == pygame.MOUSEBUTTONDOWN and not self.isHudShow:
                 if event.button == 3:
@@ -163,11 +156,110 @@ class Game:
                         self.run()
 
 
+
+            #
+            #
+            # SI ON A UN HUD D'AFFICHE
+            # 
+            #
+            elif event.type == pygame.MOUSEWHEEL and self.isHudShow:
+                if self.airport_menu:
+                    if self.airport_menu.getOnglet() == 2:
+                        if event.y > 0:  # Molette vers le haut
+                            self.airport_menu.decreasePage()
+                        elif event.y < 0:  # Molette vers le bas
+                            self.airport_menu.increasePage()
+
+            elif event.type == pygame.MOUSEBUTTONDOWN and self.isHudShow:
+                if self.airport_menu:
+                    if self.airport_menu.getOnglet() == 2:
+                        self.airport_menu.handle_button_press(mouse_pos)
+
+            elif event.type == pygame.MOUSEMOTION and self.isHudShow:
+        
+                #    
+                if self.airport_menu:
+                    if self.airport_menu.getOnglet() == 2 and self.airport_menu.getIsScrollButtonClicked():
+                        self.airport_menu.moveScrollIcon(mouse_pos)
+
+
+            elif event.type == pygame.MOUSEBUTTONUP and self.isHudShow:
+                #
+                # A FAIRE : 
+                # POSSIBLEMENT OPTIMISABLE AVEC UNE CLASSE PARENT / ENFANT
+                #
+                if event.button == 1:
+                    if self.airport_menu:
+                        self.airport_menu.handle_button(mouse_pos)
+                        if self.airport_menu.show == False:
+
+                            if self.airport_menu.getOnglet() == 2:
+                                if self.airport_menu.getShowRouteHUD() != None:
+                                    self.route_menu = RouteMenu(self.screen, self.map, self.airport_menu.getShowRouteHUD(), isShow=True, wasBuy=True)
+
+                            self.airport_menu = None
+
+                            if not self.route_menu: 
+                                self.isHudShow = False # pas a false a tous les coups dcp
+
+
+
+                    elif self.route_menu and not self.plane_menu:
+                        self.route_menu.handle_button(mouse_pos)
+                        
+
+                        if self.route_menu.wasBuy and self.route_menu.show == True and self.routeASave != None:
+                            self.save_route()
+
+                        if self.route_menu.show == False and self.route_menu.showPlaneHUD == None: # on veut que si on a un avion de selectionné, alors on cache juste l'interface et on la supprime pas pour une question d'UX
+                        
+                            self.isHudShow = False
+                            if not self.route_menu.wasBuy: # si on a un clique de detecté et donc que la route est toujours pas acheté, alors il faut la supprimer
+                                self.map.group.remove(self.routeASave[0])
+                                self.routeASave = None
+                            self.route_menu = None
+                        
+                        elif self.route_menu.showPlaneHUD:
+                            plane = self.route_menu.showPlaneHUD
+                            self.plane_menu = PlaneMenu(screen=self.screen, plane=plane, isShow=True)
+                            self.route_menu.showPlaneHUD = None
+
+                    elif self.plane_menu:
+                    
+                        self.plane_menu.handle_button(mouse_pos)
+
+                        if self.plane_menu.show == False:
+                            if self.route_menu.show == None: # ca ne devrait pas arrivé car si on affiche un avion, on veut que l'hud de la route soit caché en arriere plan pour etre ré affiché juste apres quand l'hud de l'avion disparaitra mais on sait jamais
+                                self.isHudShow = False 
+                                self.plane_menu = None
+                            else:
+                                self.plane_menu = None
+                                self.route_menu.setShow(True) # on r'affiche le menu de la route
+
+
+                            
+
+
         if not self.isHudShow:
             self.map.translate_map_with_mouse_pos(mouse_pos) # pour savoir si la souris est en haut/bas/gauche/droite
 
 
 
+    def save_route(self):
+        final_route = self.routeASave[0]
+        self.map.group.add(final_route)
+        self.airportManager.addRoute(final_route)
+        #routeASave = [route, airport]
+        self.routeASave[1].addRoute(final_route)
+
+
+        plane = Plane(final_route, speed=900, screen=self.screen)
+        #final_route.addPlane(plane) Pas besoin, s'ajoute automatiquement dans plane.py
+        self.map.group.add(plane)
+
+        self.routeASave = None
+
+        
     def check_if_airport_is_clicked(self, mouse_in_world_pos):
         """
         verifie si un aeroport a ete cliqué
@@ -213,6 +305,10 @@ class Game:
                 self.map.update()
                 if self.airport_menu:
                   self.airport_menu.update()
+                if self.route_menu:
+                    self.route_menu.update()
+                if self.plane_menu:
+                    self.plane_menu.update()
                 self.screen.update()
 
             else:

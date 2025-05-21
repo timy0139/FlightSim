@@ -1,0 +1,221 @@
+import pygame
+from plane import Plane
+
+class PlaneMenu:
+    def __init__(self, screen, plane, isShow=False):
+        self.screen = screen
+        self.plane:Plane = plane
+        self.show = isShow
+
+        self.height = 550
+        self.width = (self.height*112)/144
+
+        self.screen_size = self.screen.get_size()
+
+
+        self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 18)
+        self.font_bold = pygame.font.Font("../assets/fonts/PixelFont.ttf", 18)
+        self.font_bold.set_bold(True)
+
+        self.fontMedium = pygame.font.Font("../assets/fonts/PixelFont.ttf", 22)
+        self.fontBig = pygame.font.Font("../assets/fonts/PixelFont.ttf", 24)
+        self.fontBig_bold = pygame.font.Font("../assets/fonts/PixelFont.ttf", 24)
+        self.fontBig_bold.set_bold(True)
+
+        self.fontLittle = pygame.font.Font("../assets/fonts/PixelFont.ttf", 16)
+
+
+        self.bg_image = pygame.image.load("../assets/images/hud/designBoxPlane.png").convert_alpha()
+        self.backgroud_rect = pygame.Rect((self.screen_size[0] - self.width) // 2, ((self.screen_size[1] - self.height) // 2)-10, self.width, self.height)
+        self.bg_image = pygame.transform.scale(self.bg_image, (self.width, self.height))
+
+    
+        self.plane_imageList = []
+        self.plane_size = 145
+        for i in range(1,7):
+            img = pygame.image.load(f"../assets/images/planes/level{i}.png").convert_alpha()
+            self.plane_imageList.append(pygame.transform.scale(img, (self.plane_size, self.plane_size)))
+
+
+        self.progress_imageList = []
+        self.progress_height = 65
+        self.progress_width = (self.progress_height*80)//16
+        for i in range(1,13):
+            img = pygame.image.load(f"../assets/images/progressbar_v_{i}.png").convert_alpha()
+            self.progress_imageList.append(pygame.transform.scale(img, (self.progress_width, self.progress_height)))
+
+
+        self.iconPopulation_image = pygame.image.load("../assets/images/iconPopulation.png")
+        self.iconSpeed_image = pygame.image.load("../assets/images/iconSpeed.png")
+        self.iconSize = 56
+
+        self.iconPopulation_image = pygame.transform.scale(self.iconPopulation_image, (self.iconSize, self.iconSize))
+        self.iconSpeed_image = pygame.transform.scale(self.iconSpeed_image, (self.iconSize+2, self.iconSize+2))
+
+        self.iconPopulation_rect = pygame.Rect(530, 395, self.iconSize, self.iconSize)
+        self.iconSpeed_rect = pygame.Rect(530, 440, self.iconSize, self.iconSize)
+
+
+        self.moneyIcon_image = pygame.image.load("../assets/images/money2.png").convert_alpha()
+        self.moneyIconSize = 32
+        self.moneyIcon_image = pygame.transform.scale(self.moneyIcon_image, (self.moneyIconSize, self.moneyIconSize))
+        self.moneyIcon_rect = pygame.Rect(0, 0, self.moneyIconSize, self.moneyIconSize) 
+
+        self.upgradeButton_image = pygame.image.load("../assets/images/enableButton.png").convert_alpha()
+        self.upgradeButton_height = 55
+        self.upgradeButton_width = self.upgradeButton_height*76/16
+        self.upgradeButton_image = pygame.transform.scale(self.upgradeButton_image, (self.upgradeButton_width, self.upgradeButton_height))
+
+
+        self.upgradeButton_rect = pygame.Rect(0, 0, 0, 0)
+
+
+
+
+        
+
+
+
+
+    def showTitle(self):
+        dest = ""
+        if self.plane.getDirection() == 1:
+            dest = self.plane.getEndAirport()
+        else:
+            dest = self.plane.getStartAirport()
+        title = dest.name
+
+        airportText = self.font_bold.render(title, True, (0,0,0))
+        airportText_rect = airportText.get_rect(center=(self.backgroud_rect.centerx, 155))
+        self.screen.get_display().blit(airportText, airportText_rect)
+
+    def showDescription(self):
+        capacity = self.plane.getCapacity()
+        
+
+        speed = self.plane.getSpeed()
+        
+
+        capacityText = self.font.render(str(capacity), True, (0,0,0))
+        capacityText_rect = capacityText.get_rect(topleft=(583, 411))
+
+        speedText = self.font.render(str(speed), True, (0,0,0))
+        speedText_rect = speedText.get_rect(topleft=(583, 455))
+
+        self.screen.get_display().blit(capacityText, capacityText_rect)
+        self.screen.get_display().blit(speedText, speedText_rect)
+
+
+        if self.plane.getLevel() < self.plane.getLevelMax():
+            nextCapacity = str(30)
+            nextSpeed = str(300)
+
+            nextCapacityText = self.font.render(str(nextCapacity), True, (11,163,78))
+            nextCapacityText.set_alpha(180)
+            nextCapacityText_rect = nextCapacityText.get_rect(topright=(740, 411))
+
+            nextSpeedText = self.font.render(str(nextSpeed), True, (11,163,78))
+            nextSpeedText.set_alpha(180) # pour changer l'opacité
+            nextSpeedText_rect = nextSpeedText.get_rect(topright=(740, 455))
+
+            self.screen.get_display().blit(nextCapacityText, nextCapacityText_rect)
+            self.screen.get_display().blit(nextSpeedText, nextSpeedText_rect)
+        
+
+
+
+
+
+
+
+    def showPlaneImage(self):
+        niveau = self.plane.getLevel()
+        plane_rect = pygame.Rect(568, 248,self.plane_size,self.plane_size)
+        self.screen.get_display().blit(self.plane_imageList[niveau-1], plane_rect)
+
+    def showLevel(self):
+        level = str(self.plane.getLevel())
+        levelText = self.fontBig_bold.render(level, True, (0,0,0))
+        levelText_rect = levelText.get_rect(center=(748, 227))
+        self.screen.get_display().blit(levelText, levelText_rect)
+
+
+    def showProportionRemplissage(self):
+        proportion = self.plane.getProportionRemplissage()
+
+        progress_image = self.progress_imageList[0]
+
+        if proportion > 11/12:
+            progress_image = self.progress_imageList[11]
+        elif proportion > 10/12:
+            progress_image = self.progress_imageList[10]
+        elif proportion > 9/12:
+            progress_image = self.progress_imageList[9]
+        elif proportion > 8/12:
+            progress_image = self.progress_imageList[8]
+        elif proportion > 7/12:
+            progress_image = self.progress_imageList[7]
+        elif proportion > 6/12:
+            progress_image = self.progress_imageList[6]
+        elif proportion > 5/12:
+            progress_image = self.progress_imageList[5]
+        elif proportion > 4/12:
+            progress_image = self.progress_imageList[4]
+        elif proportion > 3/12:
+            progress_image = self.progress_imageList[3]
+        elif proportion > 2/12:
+            progress_image = self.progress_imageList[2]
+        elif proportion > 1/12:
+            progress_image = self.progress_imageList[1]
+        else :
+            progress_image = self.progress_imageList[0]
+    
+        progress_image_rect = pygame.Rect((self.screen_size[0] - self.progress_width) // 2, 490,self.progress_width, self.progress_height)
+        
+        proportionText = self.font.render(f"{self.plane.getNbTourist()} / {self.plane.getCapacity()}", True, (255,255,255))
+        proportionText_rect = proportionText.get_rect(center=(progress_image_rect.centerx, progress_image_rect.centery - 2))
+
+        self.screen.get_display().blit(progress_image, progress_image_rect)
+        self.screen.get_display().blit(proportionText, proportionText_rect)
+
+
+
+    
+    def showBuyData(self):
+        self.upgradeButton_rect = pygame.Rect(((self.screen_size[0] - self.upgradeButton_width) // 2)+self.upgradeButton_width//4+20, 555, self.upgradeButton_width, self.upgradeButton_height)
+
+        self.screen.get_display().blit(self.upgradeButton_image, self.upgradeButton_rect)
+        price = 4000
+        priceText = self.font.render(str(price), True, (0,0,0))
+        priceText_rect = priceText.get_rect(topleft=(self.upgradeButton_rect.centerx-70, self.upgradeButton_rect.centery-13))
+
+        self.moneyIcon_rect.center = (780, self.upgradeButton_rect.centery+1)
+
+        self.screen.get_display().blit(priceText, priceText_rect)
+        self.screen.get_display().blit(self.moneyIcon_image, self.moneyIcon_rect)
+
+
+
+    def draw(self):
+        self.screen.get_display().blit(self.bg_image, self.backgroud_rect)
+        self.screen.get_display().blit(self.iconPopulation_image, self.iconPopulation_rect)
+        self.screen.get_display().blit(self.iconSpeed_image, self.iconSpeed_rect)
+        self.showPlaneImage()
+        self.showLevel()
+        self.showProportionRemplissage()
+        self.showTitle()
+        self.showDescription()
+
+        if self.plane.getLevel() < self.plane.getLevelMax():
+            self.showBuyData()
+
+    def handle_button(self, mouse_pos):
+        if not self.backgroud_rect.collidepoint(mouse_pos): # si pas de collision avec le bg
+            self.show = False
+
+        elif self.upgradeButton_rect.collidepoint(mouse_pos):
+            self.plane.upgrade()
+
+    def update(self):
+        if self.show:
+            self.draw()
