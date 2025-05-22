@@ -242,6 +242,7 @@ class Game:
 
         if not self.isHudShow:
             self.map.translate_map_with_mouse_pos(mouse_pos) # pour savoir si la souris est en haut/bas/gauche/droite
+            self.map.shift_arrow_key()
 
 
 
