@@ -22,8 +22,12 @@
             }
         }
     },
-    "last.imagePath": "C:/ESIREM/S4/projet/assets/graphics",
+    "last.imagePath": "C:/ESIREM/S4/projet1/FlightSim/assets/graphics",
+    "map.height": 224,
     "map.lastUsedFormat": "tmx",
+    "map.tileHeight": 16,
+    "map.tileWidth": 16,
+    "map.width": 224,
     "openFiles": [
         "map/map0.tmx",
         "JeuDeTuile/FranceTest.tsx"
@@ -33,5 +37,9 @@
         "JeuDeTuile/FranceTest.tsx",
         "map/map0.tmx"
     ],
-    "tileset.lastUsedFormat": "tsx"
+    "tileset.lastUsedFormat": "tsx",
+    "tileset.tileSize": {
+        "height": 16,
+        "width": 16
+    }
 }

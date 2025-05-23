@@ -11,6 +11,9 @@ import utils
 from airportMenu import AirportMenu
 from routeMenu import RouteMenu
 from planeMenu import PlaneMenu
+
+from greatcircle import GreatCircle
+
 class Game:
     def __init__(self):
         self.running = False
@@ -78,6 +81,16 @@ class Game:
                     self.dragging = False
                 
                 if event.button == 1:
+                    """temportaire"""
+                    v= GreatCircle.cartesian_map_co_to_spherical_co(mouse_in_world_pos[0], mouse_in_world_pos[1])
+                    print(f"{v[1]};{v[0]}")
+                    ############
+
+
+
+
+
+
                     airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
 
                     if airportSelected and not self.isHudShow:

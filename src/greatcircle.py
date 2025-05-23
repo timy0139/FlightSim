@@ -5,14 +5,27 @@ import utils
 LON_MIN, LON_MAX = utils.LON_MIN, utils.LON_MAX
 LAT_MIN, LAT_MAX = utils.LAT_MIN, utils.LAT_MAX
 
+#LON_MIN, LON_MAX = -16.5454, 53.5906 
+#LAT_MIN, LAT_MAX = 29.365, 70.64
 
+LAT_MIN_RAD = math.radians(LAT_MIN)
+LAT_MAX_RAD = math.radians(LAT_MAX)
+Y_MERCATOR_MIN = math.log(math.tan(math.pi/4 + LAT_MIN_RAD/2))
+Y_MERCATOR_MAX = math.log(math.tan(math.pi/4 + LAT_MAX_RAD/2))
+
+# changement, refonte car la projection sur y de la carte n'etait pas bonne.
+# on utilise une projection mercator et non pas une simple projection spherique
 class GreatCircle:
 
     @staticmethod
     def cartesian_map_co_to_spherical_co(x, y):
+        # converstion Mercator vzrs spherical (lon, lat en deg)
         lon = LON_MIN + (x / utils.MAP_WIDTH) * (LON_MAX - LON_MIN)
-        lat = LAT_MAX - (y / utils.MAP_HEIGHT) * (LAT_MAX - LAT_MIN)
-
+        y_normalized = y / utils.MAP_HEIGHT
+        y_mercator = Y_MERCATOR_MAX - y_normalized * (Y_MERCATOR_MAX - Y_MERCATOR_MIN)
+        t = math.exp(y_mercator)
+        lat_rad = 2 * (math.atan(t) - math.pi/4)
+        lat = math.degrees(lat_rad)
         return (lon, lat)
     
 
@@ -40,14 +53,12 @@ class GreatCircle:
         return numpy.array([x, y, z]) # numpy car plus facile pour les calculs plus tard
     
 
-
-
-
     @staticmethod
     def spherical_to_cartesian_co_2d(lon, lat):
-        x = utils.MAP_WIDTH * (lon - LON_MIN)/(LON_MAX-LON_MIN)
-        y = utils.MAP_HEIGHT * (LAT_MAX - lat)/(LAT_MAX-LAT_MIN)
-
+        x = utils.MAP_WIDTH * (lon - LON_MIN) / (LON_MAX - LON_MIN)
+        lat_rad = math.radians(lat)
+        y_mercator = math.log(math.tan(math.pi/4 + lat_rad/2))
+        y = utils.MAP_HEIGHT * (Y_MERCATOR_MAX - y_mercator) / (Y_MERCATOR_MAX - Y_MERCATOR_MIN)
         return x, y
 
 
