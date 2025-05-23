@@ -11,14 +11,14 @@ import utils
 from airportMenu import AirportMenu
 from routeMenu import RouteMenu
 from planeMenu import PlaneMenu
-
+from player import Player
 from greatcircle import GreatCircle
 
 class Game:
     def __init__(self):
         self.running = False
         self.screen = Screen()
-
+        self.player:Player = Player()
         self.menu = Menu(self.screen)
         self.airportManager = AirportManager()
 

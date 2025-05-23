@@ -19,6 +19,8 @@ class Plane(pygame.sprite.Sprite):
 
         self.level = 1
         self.levelMax = 6
+
+        self.prix_amelioration = {2: 800000,3:1200000,4:1800000,5:2500000,6:3500000}
         
 
 
@@ -69,6 +71,9 @@ class Plane(pygame.sprite.Sprite):
         #self.onPlaneArrivesToAirport(self.startAirPort)# pour que quand l'avion soit crée, on recupere directement des touristes à l'aeroport de base
         #fonctionne pas
 
+    def get_upgrade_price(self,new_level):
+        return self.prix_amelioration[new_level]
+    
     def getLevel(self):
         return self.level
     

@@ -1,11 +1,11 @@
 import pygame
 from button import Button
 from plane import Plane
-
+from flightroute import FlightRoute
 class RouteMenu:
     def __init__(self, screen, map, route, isShow=False, wasBuy=None):
         self.screen = screen
-        self.route = route
+        self.route :FlightRoute= route
         self.show = isShow
         self.map = map
 
@@ -105,7 +105,7 @@ class RouteMenu:
 
     def showLockedPlanePrice(self, numberOfLockedPlane):
         #PRIX A DEFINIR
-        price = 500
+        price = 500000
         textPos = 495+(4-numberOfLockedPlane)*112
         priceText = self.fontSm.render(str(price), True, (0,0,0))
         priceText_rect = priceText.get_rect(topleft=(textPos, 388))
@@ -155,9 +155,10 @@ class RouteMenu:
         self.screen.get_display().blit(self.bg_image, self.backgroud_rect)
 
         self.showBuyPlane()
+        price = int(self.route.getLength()) *500
         
         if not self.wasBuy:
-            self.showBuyData("2000", "Acheter la ligne")
+            self.showBuyData(str(price), "Acheter la ligne")
             self.showLockedPlane(4)
         else:
             if 5-self.route.getNumberOfPlanes() > 0:
@@ -167,7 +168,7 @@ class RouteMenu:
 
         if self.wasBuy and self.wantBuyNewPlane:
             if 5-self.route.getNumberOfPlanes()>0:
-                self.showBuyData("2000", "Acheter un avion")
+                self.showBuyData("500000", "Acheter un avion")
                 self.showLockedPlane(5-self.route.getNumberOfPlanes())  
         if self.wasBuy and not self.wantBuyNewPlane:
             self.showTitle()

@@ -35,6 +35,10 @@ class FlightRoute(pygame.sprite.Sprite):
 
         self.draw()
 
+
+    def getLength(self):
+        return self.length
+    
     def update_final_point(self, new_final_point):
         """Permet de generer les datas de la route pour l'affichage"""
         self.end_point = new_final_point
