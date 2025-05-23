@@ -60,7 +60,7 @@ class Map:
         Zoom arriere sur la map tiled
         """
 
-        self.zoom_level = max(1.5, self.zoom_level - 0.1)
+        self.zoom_level = max(0.4, self.zoom_level - 0.1)
         self.map_layer.zoom = self.zoom_level
         self.group.center(self.scroll_pos)  # Recentrer après zoom
 
