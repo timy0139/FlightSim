@@ -234,7 +234,7 @@ class Game:
                         
                         elif self.route_menu.showPlaneHUD:
                             plane = self.route_menu.showPlaneHUD
-                            self.plane_menu = PlaneMenu(screen=self.screen, plane=plane, isShow=True)
+                            self.plane_menu = PlaneMenu(screen=self.screen, plane=plane, isShow=True, player=self.player)
                             self.route_menu.showPlaneHUD = None
 
                     elif self.plane_menu:

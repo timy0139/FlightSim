@@ -3,11 +3,11 @@ from plane import Plane
 from player import Player
 
 class PlaneMenu:
-    def __init__(self, screen, plane, isShow=False):
+    def __init__(self, screen, plane, player, isShow=False):
         self.screen = screen
         self.plane:Plane = plane
         self.show = isShow
-
+        self.player:Player = player
         self.height = 550
         self.width = (self.height*112)/144
 
@@ -210,8 +210,17 @@ class PlaneMenu:
             self.show = False
 
         elif self.upgradeButton_rect.collidepoint(mouse_pos):
+  
+            if self.plane.getLevel() < self.plane.getLevelMax():
+                price = self.plane.get_upgrade_price(self.plane.getLevel()+1)
+
+                print("solde avant achat :"+str(self.player.get_argent()))
+                print("montant achat :"+str(price))
+                self.player.depense(price)
+                self.plane.upgrade()
+
+                print("solde après achat :"+str(self.player.get_argent()))
             
-            self.plane.upgrade()
 
     def update(self):
         if self.show:
