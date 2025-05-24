@@ -52,6 +52,7 @@ class Country(pygame.sprite.Sprite):
 
     def updateAirportApparition(self):
         if self.isBuy:
+            
             for airport in self.airports:
                 airport.setShow(True)
 
