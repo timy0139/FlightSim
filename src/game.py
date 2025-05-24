@@ -11,6 +11,8 @@ import utils
 from airportMenu import AirportMenu
 from routeMenu import RouteMenu
 from planeMenu import PlaneMenu
+from countryMenu import CountryMenu
+from country import Country
 
 from greatcircle import GreatCircle
 
@@ -37,6 +39,7 @@ class Game:
         self.airport_menu:AirportMenu|None = None
         self.route_menu:RouteMenu|None = None
         self.plane_menu:PlaneMenu|None = None
+        self.country_menu:CountryMenu|None = None
         self.isHudShow = False
 
         
@@ -56,7 +59,8 @@ class Game:
         mouse_pos = pygame.mouse.get_pos()
         mouse_in_world_pos = self.map.screen_co_to_map_co(mouse_pos)
 
-        self.check_if_country_is_hover(mouse_in_world_pos)
+        if not self.isHudShow:
+            self.check_if_country_is_hover(mouse_in_world_pos)
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -91,9 +95,12 @@ class Game:
                     # print(f"{v[1]};{v[0]}")
                     ############
 
-
-
-
+                    country = self.check_if_country_is_clicked(mouse_in_world_pos)
+                    if country and not self.isHudShow:
+                        if country.getIsBuy() == False:
+                            self.country_menu = CountryMenu(self.screen, country)
+                            self.isHudShow = True
+                            self.country_menu.setShow(True)
 
 
                     airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
@@ -125,7 +132,7 @@ class Game:
                                 if self.not_already_route_exist(self.selected_first_airport.name, airportSelected.name):
                                     self.routeASave = [FlightRoute(self.selected_first_airport, airportSelected, None, is_temp=False), airportSelected]
                                     # on enregistre plus la route dès maintenant car il faut que le joueur achete la route
-                                    self.map.group.add(self.routeASave[0]) # pour la laisser afficher quand meme
+                                    self.map.group.add(self.routeASave[0], layer=3) # pour la laisser afficher quand meme
 
                                     self.airport_menu = None # au moment ou on crée la route, on ne veut pas que la box de l'aeroport s'affiche
                                     #
@@ -154,15 +161,13 @@ class Game:
 
 
                 if event.button == 1:
-                    self.check_if_country_is_clicked(mouse_in_world_pos)
-
                     airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
                     if airportSelected:
                         if not self.selected_first_airport: 
                             self.selected_first_airport = airportSelected
 
                             self.temporary_route = FlightRoute(self.selected_first_airport,None, mouse_in_world_pos, is_temp=True)
-                            self.map.group.add(self.temporary_route)
+                            self.map.group.add(self.temporary_route, layer=3)
 
                     routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos)
                     if routeSelected and not self.temporary_route: #on peut pas selectionné une route
@@ -222,6 +227,12 @@ class Game:
                             if not self.route_menu: 
                                 self.isHudShow = False # pas a false a tous les coups dcp
 
+                    elif self.country_menu:
+                        self.country_menu.handle_button(mouse_pos)
+                        if self.country_menu.getShow() == False:
+                            self.country_menu = None
+                            self.isHudShow = False
+
 
 
                     elif self.route_menu and not self.plane_menu:
@@ -267,7 +278,7 @@ class Game:
 
     def save_route(self):
         final_route = self.routeASave[0]
-        self.map.group.add(final_route)
+        self.map.group.add(final_route, layer=3)
         self.airportManager.addRoute(final_route)
         #routeASave = [route, airport]
         self.routeASave[1].addRoute(final_route)
@@ -275,7 +286,7 @@ class Game:
 
         plane = Plane(final_route, speed=900, screen=self.screen)
         #final_route.addPlane(plane) Pas besoin, s'ajoute automatiquement dans plane.py
-        self.map.group.add(plane)
+        self.map.group.add(plane, layer=3)
 
         self.routeASave = None
 
@@ -309,8 +320,8 @@ class Game:
             polygon = country.getPolygon()
            
             if self.point_in_polygon(map_x, map_y, polygon): # peux etre faudrait il mettre cette fonction en interne dans polygon
-                print(country.getName())
-                return country.getName()
+                #print(country.getName())
+                return country
 
         return None
     
@@ -322,9 +333,7 @@ class Game:
                 country.setIsHover(True)
             else:
                 country.setIsHover(False)
-               
-
-    
+            
     
     def point_in_polygon(self, x, y, polygon):
         # on a trouvé cet algorithme sur internet
@@ -383,6 +392,9 @@ class Game:
                     self.route_menu.update()
                 if self.plane_menu:
                     self.plane_menu.update()
+                if self.country_menu:
+                    self.country_menu.update()
+
                 self.screen.update()
 
             else:

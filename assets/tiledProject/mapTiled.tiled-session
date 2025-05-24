@@ -3,12 +3,14 @@
         "height": 4300,
         "width": 2
     },
-    "activeFile": "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tmx/entree_stjo.tmx",
+    "activeFile": "map/mapEurope.tmx",
     "expandedProjectPaths": [
-        "JeuDeTuile",
         ".",
-        "map"
+        "JeuDeTuile",
+        "map",
+        "JeuDeTuile/TempPays"
     ],
+    "file.lastUsedOpenFilter": "Tous les Fichiers (*)",
     "fileStates": {
         "C:/ESIREM/S4/europe design map.tsx": {
             "scaleInDock": 1
@@ -116,11 +118,11 @@
             "expandedObjectLayers": [
                 2
             ],
-            "scale": 1.5,
+            "scale": 1,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 1006.9999999999999,
-                "y": 2189.6666666666665
+                "x": 1758.5,
+                "y": 448.5
             }
         }
     },
@@ -133,18 +135,16 @@
     "map.width": 224,
     "openFiles": [
         "map/map0.tmx",
-        "map/mapEurope.tmx",
-        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tmx/administratif.tmx",
-        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tmx/entree_stjo.tmx"
+        "map/mapEurope.tmx"
     ],
     "project": "mapTiled.tiled-project",
     "recentFiles": [
+        "map/map0.tmx",
+        "map/mapEurope.tmx",
         "JeuDeTuile/TempPays/Belgique.tsx",
         "map/Belgique.tsx",
         "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tmx/administratif.tmx",
         "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tmx/entree_stjo.tmx",
-        "map/map0.tmx",
-        "map/mapEurope.tmx",
         "JeuDeTuile/FranceTest.tsx"
     ],
     "tileset.lastUsedFormat": "tsx",

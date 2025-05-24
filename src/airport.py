@@ -7,9 +7,9 @@ from touristGestion import TouristGestion
 class Airport(pygame.sprite.Sprite):
     def __init__(self, x, y, screen, name="Airport1", airport_manager=None):
         super().__init__()
-        self.image:pygame.Surface = pygame.Surface((20, 20), pygame.SRCALPHA)
-        
-        self.rect = self.image.get_rect(center=(x, y))
+        self.x = x
+        self.y = y
+       
         self.name:str = name
         self.level:int = 1
         self.levelMax:int = 5
@@ -35,7 +35,18 @@ class Airport(pygame.sprite.Sprite):
 
         self.routeList = []
 
+        self.show = True # si le pays a été acheté, alors on affiche l'aeroport
+
+        self.image:pygame.Surface = pygame.Surface((20, 20), pygame.SRCALPHA)
+
+        self.rect = pygame.Rect(0,0,0,0) # mis a jour dans update
+
         self.draw()
+
+
+    def setShow(self, val):
+        self.show = val
+
 
     def draw(self):
         """"
@@ -45,6 +56,8 @@ class Airport(pygame.sprite.Sprite):
 
     def addRoute(self, route):
         self.routeList.append(route)
+
+    
 
     def removeRoute(self,route):
         # a tester
@@ -205,10 +218,16 @@ class Airport(pygame.sprite.Sprite):
 
 
     def update(self):
-        self.update_time()
-        self.update_population()
-        self.update_color()
-        self.draw()
+        if self.show :
+            self.rect = self.image.get_rect(center=(self.x, self.y))
+        else:
+            self.rect = pygame.Rect(0,0,0,0)
+
+        if self.show:
+            self.update_time()
+            self.update_population()
+            self.update_color()
+            self.draw()
 
         
 

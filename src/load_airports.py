@@ -36,7 +36,7 @@ filename = "../data/large_airports.csv"
 def load_airports(screen, group, airportManager):
     airports = get_airport_triplets(filename)
     for airport in airports:
-                                # x             y      screen   name   
-            aeroport = Airport(airport[0], airport[1], screen, airport[2], airportManager)
-            group.add(aeroport)
-            airportManager.addAirport(aeroport)
+                            # x             y      screen   name   
+        aeroport = Airport(airport[0], airport[1], screen, airport[2], airportManager)
+        group.add(aeroport)
+        airportManager.addAirport(aeroport)
