@@ -5,7 +5,7 @@ from screen import Screen
 from airport import Airport
 from load_airports import load_airports
 import utils
-
+from country import Country
 class Map:
     def __init__(self, screen: Screen, airportManager):
         self.screen = screen
@@ -15,6 +15,7 @@ class Map:
         self.zoom_level = 2
 
         self.airportManager = airportManager
+        self.countries = []
 
         self.scroll_pos = [0, 0]
 
@@ -46,6 +47,7 @@ class Map:
         utils.setMapHeight(self.tmx_data.height * self.tmx_data.tileheight)
 
         load_airports(self.screen, self.group, self.airportManager)
+        self.load_all_countries()
 
     def zoom_in(self):
         """
@@ -90,6 +92,27 @@ class Map:
             self.translation_move_map(0, -10)
         if mouse_pos[1] > self.screen.display.get_height()*0.95:
             self.translation_move_map(0, +10) 
+
+
+    def load_all_countries(self):
+        for obj in self.tmx_data.objects:
+            if "pin_pays_" in obj.name:
+                country_name = obj.name.replace("pin_pays_", "")
+                polygonObj = None
+
+                for tmx_obj in self.tmx_data.objects: # on cherche la hitbox correspondante dans les objs
+                    if tmx_obj.name == f"pays_{country_name}" and hasattr(tmx_obj, 'points'):
+                        polygonObj = tmx_obj
+                        break
+
+
+                if hasattr(polygonObj, 'points'):
+                    pays = Country(self, name=country_name, co=(obj.x, obj.y), polygon=[(p.x, p.y) for p in polygonObj.points])
+                    self.countries.append(pays)
+                    self.group.add(pays)
+                #pays.loadImage()
+
+
 
 
     #def load_all_airport(self):

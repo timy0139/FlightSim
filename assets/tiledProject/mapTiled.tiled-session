@@ -3,26 +3,129 @@
         "height": 4300,
         "width": 2
     },
-    "activeFile": "map/map0.tmx",
+    "activeFile": "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tmx/entree_stjo.tmx",
     "expandedProjectPaths": [
+        "JeuDeTuile",
         ".",
         "map"
     ],
     "fileStates": {
+        "C:/ESIREM/S4/europe design map.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tmx/administratif.tmx": {
+            "scale": 1.6436079545454545,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 176.13689395903552,
+                "y": 176.13689395903552
+            }
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tmx/entree_stjo.tmx": {
+            "scale": 1.5,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 573,
+                "y": 461
+            }
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/18_Jail_16x16.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/19_Hospital_16x16.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/1_Generic_16x16.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/5_Classroom_and_library_16x16.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/Interiors_free_16x16.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/Modern_Exteriors_Complete_Tileset.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/Room_Builder_16x16.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/TX Struct.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/TX Tileset Stone Ground.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/TX Tileset Wall.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/TX_Props.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/atlas_16x.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/fenetre.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/house.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/nature.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/outdoors.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/panneau stjo.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/porte_vitrée-removebg-preview.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/vehicles.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tsx/velo.tsx": {
+            "scaleInDock": 1
+        },
         "JeuDeTuile/FranceTest.tsx": {
             "scaleInDock": 0.125,
+            "scaleInEditor": 1
+        },
+        "JeuDeTuile/TempPays/Belgique.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 0.75
+        },
+        "JeuDeTuile/monde.tsx": {
+            "scaleInDock": 1
+        },
+        "map/Belgique.tsx": {
+            "scaleInDock": 1,
             "scaleInEditor": 1
         },
         "map/map0.tmx": {
             "scale": 0.5,
             "selectedLayer": 1,
             "viewCenter": {
-                "x": 867,
-                "y": 497
+                "x": 1065,
+                "y": 555
+            }
+        },
+        "map/mapEurope.tmx": {
+            "expandedObjectLayers": [
+                2
+            ],
+            "scale": 1.5,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 1006.9999999999999,
+                "y": 2189.6666666666665
             }
         }
     },
-    "last.imagePath": "C:/ESIREM/S4/projet1/FlightSim/assets/graphics",
+    "last.externalTilesetPath": "C:/ESIREM/S4/projet1/FlightSim/assets/tiledProject/JeuDeTuile",
+    "last.imagePath": "C:/ESIREM/S4/projet1/FlightSim/assets/images/paysImage",
     "map.height": 224,
     "map.lastUsedFormat": "tmx",
     "map.tileHeight": 16,
@@ -30,12 +133,19 @@
     "map.width": 224,
     "openFiles": [
         "map/map0.tmx",
-        "JeuDeTuile/FranceTest.tsx"
+        "map/mapEurope.tmx",
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tmx/administratif.tmx",
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tmx/entree_stjo.tmx"
     ],
     "project": "mapTiled.tiled-project",
     "recentFiles": [
-        "JeuDeTuile/FranceTest.tsx",
-        "map/map0.tmx"
+        "JeuDeTuile/TempPays/Belgique.tsx",
+        "map/Belgique.tsx",
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tmx/administratif.tmx",
+        "C:/Users/thoma/Downloads/School-Life-main/School-Life-main/jeu_16_09_22_19h00_Pierre/jeu_16_09_22_19h00_Pierre/map/map_tmx/entree_stjo.tmx",
+        "map/map0.tmx",
+        "map/mapEurope.tmx",
+        "JeuDeTuile/FranceTest.tsx"
     ],
     "tileset.lastUsedFormat": "tsx",
     "tileset.tileSize": {

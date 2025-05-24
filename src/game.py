@@ -20,6 +20,9 @@ class Game:
         self.screen = Screen()
 
         self.menu = Menu(self.screen)
+
+        self.countries = [] # la liste des pays
+
         self.airportManager = AirportManager()
 
         self.map = Map(self.screen, self.airportManager)
@@ -53,6 +56,8 @@ class Game:
         mouse_pos = pygame.mouse.get_pos()
         mouse_in_world_pos = self.map.screen_co_to_map_co(mouse_pos)
 
+        self.check_if_country_is_hover(mouse_in_world_pos)
+
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
@@ -82,8 +87,8 @@ class Game:
                 
                 if event.button == 1:
                     """temportaire"""
-                    v= GreatCircle.cartesian_map_co_to_spherical_co(mouse_in_world_pos[0], mouse_in_world_pos[1])
-                    print(f"{v[1]};{v[0]}")
+                    # v= GreatCircle.cartesian_map_co_to_spherical_co(mouse_in_world_pos[0], mouse_in_world_pos[1])
+                    # print(f"{v[1]};{v[0]}")
                     ############
 
 
@@ -149,6 +154,8 @@ class Game:
 
 
                 if event.button == 1:
+                    self.check_if_country_is_clicked(mouse_in_world_pos)
+
                     airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
                     if airportSelected:
                         if not self.selected_first_airport: 
@@ -295,6 +302,60 @@ class Game:
                 
         return False
     
+    def check_if_country_is_clicked(self, mouse_in_world_pos):
+        map_x, map_y = mouse_in_world_pos
+
+        for country in self.map.countries:
+            polygon = country.getPolygon()
+           
+            if self.point_in_polygon(map_x, map_y, polygon): # peux etre faudrait il mettre cette fonction en interne dans polygon
+                print(country.getName())
+                return country.getName()
+
+        return None
+    
+    def check_if_country_is_hover(self, mouse_in_world_pos):
+        map_x, map_y = mouse_in_world_pos
+        for country in self.map.countries:
+            polygon = country.getPolygon()
+            if self.point_in_polygon(map_x, map_y, polygon): # peux etre faudrait il mettre cette fonction en interne dans polygon
+                country.setIsHover(True)
+            else:
+                country.setIsHover(False)
+               
+
+    
+    
+    def point_in_polygon(self, x, y, polygon):
+        # on a trouvé cet algorithme sur internet
+        n = len(polygon)
+        inside = False
+        p1x, p1y = polygon[0] # coordonné du premier point
+        for i in range(n + 1): # n arrete au total mais n+1 car on veut boucler
+
+            p2x, p2y = polygon[i % n]  # on utilise %n pour boucler au premier point quand on arrive au bout, pour bouclle
+            if y > min(p1y, p2y):
+                if y <= max(p1y, p2y):
+                    # avec ces deux if, on verifie si notre souris se situe entre les deux points dans les x
+                    if x <= max(p1x, p2x):
+                        # Le rayon part de (x, y) vers la droite (c'est-à-dire vers x croissant). Une intersection ne peut se produire que si l'arête est à droite du point (ou inclut le point en x). Cette condition élimine les arêtes qui sont entièrement à gauche de x
+                        
+                        if p1y != p2y:  # Éviter la division par zéro
+                            # calcul la co x (xinters) ou le rayon horizontal a Y croise l'arête
+                            # on calcul simplement le point d'intersection
+                            # pente  arête = (p2x - p1x) / (p2y - p1y)
+                            # eq de la droite = x = p1x + (y - p1y) * (p2x - p1x) / (p2y - p1y)
+                            #pn substitue y pour obtenir xinters
+                            xinters = (y - p1y) * (p2x - p1x) / (p2y - p1y) + p1x
+
+                        if p1x == p2x or x <= xinters:
+                            #si p1x == p2x, l'arête est verticale, et le rayon croise l'arête si y est dans l'intervalle (déjà vérifié). Une arête verticale est un cas spécial où xinters n'est pas défini, mais l'intersection est garantie à p1x.
+                            #si x <= xinters, le point est à gauche ou sur le point d'intersection, donc le rayon croise l'arête.
+                            inside = not inside
+                            #chaque intersection change l'état du point (de l'intérieur à l'extérieur ou vice-versa). C'est le fonctionnement de l'algo ray-casting.
+            p1x, p1y = p2x, p2y
+        return inside
+
     def not_already_route_exist(self, airport1="", airport2=""):
         for obj in self.map.group.sprites():
             if isinstance(obj, FlightRoute):

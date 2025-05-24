@@ -1,0 +1,45 @@
+# comme les kinders
+import pygame
+
+class Country(pygame.sprite.Sprite):
+    def __init__(self, map, name, co, polygon):
+        super().__init__()
+
+        self.map = map
+        self.name = name # nom de l'aeroport
+        self.price = 5 # prix d'achat du pays
+        self.isBuy = False # si le pays a déjà été acheté
+        self.airport = [] # liste des aeroports
+        # image du pays
+        self.imageClassique = pygame.image.load(f"../assets/images/paysImage/{self.name}.png").convert_alpha()
+        self.imageHover = pygame.image.load(f"../assets/images/paysImage/{self.name}Hover.png").convert_alpha()
+        self.image=self.imageClassique
+
+        self.co = co # position de l'image (x, y)
+
+        self.polygon = polygon # correspond a tous les points formant le polygon
+
+        self.rect = self.image.get_rect()
+        self.rect.topleft = self.co
+
+        self.isHover = False # si la souris est sur l'image alors = true
+
+
+    def update(self):
+        if self.isHover:
+            self.image = self.imageHover
+        else:
+            self.image=self.imageClassique
+
+    def getPolygon(self):
+        return self.polygon
+    
+    def getName(self):
+        return self.name
+
+    def setIsHover(self, val):
+        self.isHover=val
+
+
+    def loadImage(self):
+        self.map.group.add(self)
