@@ -22,7 +22,6 @@ class AirportManager:
         # pour optimiser la memoire, on enregistrera que les chemins une fois, c'est dire : si on a 
         # paris newyork et newyork paris, 
         # on n'enregistrera que paris newyork et si on a besoin de newyork paris, on retournera la jamais paris newyork[::-1]
-        
 
     def getAirports(self):
         return self.airports

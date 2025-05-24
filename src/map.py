@@ -95,6 +95,7 @@ class Map:
 
 
     def load_all_countries(self):
+        
         for obj in self.tmx_data.objects:
             if "pin_pays_" in obj.name:
                 country_name = obj.name.replace("pin_pays_", "")
@@ -110,6 +111,15 @@ class Map:
                     pays = Country(self, name=country_name, co=(obj.x, obj.y), polygon=[(p.x, p.y) for p in polygonObj.points])
                     self.countries.append(pays)
                     self.group.add(pays)
+                    
+                    for airport in self.airportManager.getAirports():
+                        #print(airport.getCountryName(), country_name)
+                        if airport.getCountryName() == country_name: # on recup les airports du meme pays
+                            # on les enregistre dans country
+                            pays.addAiport(airport)
+                            # on les affiches pas
+                            airport.setShow(False)
+
                 #pays.loadImage()
 
 

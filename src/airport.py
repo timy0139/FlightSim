@@ -5,12 +5,13 @@ from touristGestion import TouristGestion
 
 
 class Airport(pygame.sprite.Sprite):
-    def __init__(self, x, y, screen, name="Airport1", airport_manager=None):
+    def __init__(self, x, y, screen, name="Airport1",country_name="France", airport_manager=None):
         super().__init__()
         self.x = x
         self.y = y
        
         self.name:str = name
+        self.country_name=country_name
         self.level:int = 1
         self.levelMax:int = 5
         self.attractivity: float=1
@@ -79,6 +80,13 @@ class Airport(pygame.sprite.Sprite):
     
     def getLevelMax(self):
         return self.levelMax
+    
+    def getName(self):
+        return self.name
+    
+    def getCountryName(self):
+        return self.country_name
+
     
     
     def getSpecialRoute(self, route):

@@ -96,7 +96,8 @@ class Game:
                     ############
 
                     country = self.check_if_country_is_clicked(mouse_in_world_pos)
-                    if country and not self.isHudShow:
+                    if country and not self.isHudShow and not self.temporary_route: 
+                        # si on a une rotue temporaire et qu'on la relache sur un pays, ca nous ouvre le menu, il ne faut pas
                         if country.getIsBuy() == False:
                             self.country_menu = CountryMenu(self.screen, country)
                             self.isHudShow = True
@@ -104,7 +105,6 @@ class Game:
 
 
                     airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
-
                     if airportSelected and not self.isHudShow:
                         self.airport_menu = AirportMenu(self.screen, airportSelected)
                         self.airport_menu.show = True

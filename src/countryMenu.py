@@ -45,7 +45,7 @@ class CountryMenu:
     def setShow(self, val):
         self.show = val
 
-    def showBuyButton(self):
+    def showData(self):
         titre = self.country.getName()
 
         buyTitleText = self.fontBig_bold.render(titre, True, (0,0,0))
@@ -63,6 +63,12 @@ class CountryMenu:
         self.screen.get_display().blit(self.moneyIcon_image, self.moneyIcon_rect)
         self.screen.get_display().blit(priceText, priceText_rect)
 
+    def onBuy(self): # toutes les actions a faire quand on achete le pays
+        self.show = False # on affiche plus le menu
+        self.country.setIsBuy(True) # on change l'etat d'achat du pays selectionné
+
+        #for airport in self.country.getAirports(): finalement non, gestion en interne
+        #    airport.setShow(True)
 
 
     def handle_button(self, mouse_pos):
@@ -70,14 +76,13 @@ class CountryMenu:
             self.show = False
 
         elif self.buyButton_rect.collidepoint(mouse_pos): # si on appuie sur le bouton d'achat
-            self.show = False # on affiche plus le menu
-            self.country.setIsBuy(True) # on change l'etat d'achat du pays selectionné
+            self.onBuy()
 
     def draw(self):
         self.screen.get_display().blit(self.bg_image, self.backgroud_rect)
 
         if not self.country.getIsBuy():
-            self.showBuyButton()
+            self.showData()
 
 
     def update(self):

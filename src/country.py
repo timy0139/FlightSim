@@ -36,6 +36,9 @@ class Country(pygame.sprite.Sprite):
     def getPolygon(self):
         return self.polygon
     
+    def getAirports(self):
+        return self.airports
+    
     def getName(self):
         return self.name
     def getPrice(self):
@@ -55,6 +58,18 @@ class Country(pygame.sprite.Sprite):
     def setIsHover(self, val):
         self.isHover=val
 
+    def addAiport(self, airport):
+        self.airports.append(airport)
+
 
     def loadImage(self):
         self.map.group.add(self, layer=1)
+
+    def gestionApparitionAirport(self):
+        # 
+        # A FAIRE
+        # FAIRE APPARAITRE LES AEROPORTS AU FUR ET A MESURE
+        #
+        if self.isBuy:
+            for airport in self.airports:
+                airport.setShow(True)
