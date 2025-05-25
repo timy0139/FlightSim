@@ -48,11 +48,13 @@ class CountryMenu:
     def showData(self):
         titre = self.country.getName()
 
+        # nom du pays
         buyTitleText = self.fontBig_bold.render(titre, True, (0,0,0))
-        buyTitleText_rect = buyTitleText.get_rect(center=(645, 271))
+        buyTitleText_rect = buyTitleText.get_rect(center=(640, 271))
         
         self.screen.get_display().blit(buyTitleText, buyTitleText_rect)
 
+        #prix du pays
         price = self.country.getPrice()
         priceText = self.fontMedium.render(str(price), True, (0,0,0))
         priceText_rect = buyTitleText.get_rect(topleft=(564, 315))

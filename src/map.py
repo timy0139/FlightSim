@@ -96,24 +96,28 @@ class Map:
 
     def load_all_countries(self):
         
-        for obj in self.tmx_data.objects:
+        for obj in self.tmx_data.get_layer_by_name("pinImage"):
             if "pin_pays_" in obj.name:
                 country_name = obj.name.replace("pin_pays_", "")
                 polygonObj = None
+                textObj=None
 
-                for tmx_obj in self.tmx_data.objects: # on cherche la hitbox correspondante dans les objs
+                for tmx_obj in self.tmx_data.get_layer_by_name("delimitationPays"): # on cherche la hitbox correspondante dans les objs
                     if tmx_obj.name == f"pays_{country_name}" and hasattr(tmx_obj, 'points'):
                         polygonObj = tmx_obj
                         break
+                
+                for text_tmx_obj in self.tmx_data.get_layer_by_name("textPays"):
+                    if text_tmx_obj.name == f"text_{country_name}":
+                        textObj=text_tmx_obj
 
 
                 if hasattr(polygonObj, 'points'):
-                    pays = Country(self, name=country_name, co=(obj.x, obj.y), polygon=[(p.x, p.y) for p in polygonObj.points])
+                    pays = Country(self, name=country_name, co=(obj.x, obj.y), coText=(textObj.x, textObj.y, textObj.textRotation) ,polygon=[(p.x, p.y) for p in polygonObj.points])
                     self.countries.append(pays)
                     self.group.add(pays)
                     
                     for airport in self.airportManager.getAirports():
-                        #print(airport.getCountryName(), country_name)
                         if airport.getCountryName() == country_name: # on recup les airports du meme pays
                             # on les enregistre dans country
                             pays.addAiport(airport)

@@ -5,10 +5,10 @@
     },
     "activeFile": "map/mapEurope.tmx",
     "expandedProjectPaths": [
-        ".",
         "JeuDeTuile",
-        "map",
-        "JeuDeTuile/TempPays"
+        "JeuDeTuile/TempPays",
+        ".",
+        "map"
     ],
     "file.lastUsedOpenFilter": "Tous les Fichiers (*)",
     "fileStates": {
@@ -99,6 +99,22 @@
             "scaleInDock": 1,
             "scaleInEditor": 0.75
         },
+        "JeuDeTuile/TempPays/Espagne.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "JeuDeTuile/TempPays/Italie.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "JeuDeTuile/TempPays/Portugal.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "JeuDeTuile/TempPays/Suisse.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
         "JeuDeTuile/monde.tsx": {
             "scaleInDock": 1
         },
@@ -110,19 +126,20 @@
             "scale": 0.5,
             "selectedLayer": 1,
             "viewCenter": {
-                "x": 1065,
-                "y": 555
+                "x": 590,
+                "y": 319
             }
         },
         "map/mapEurope.tmx": {
             "expandedObjectLayers": [
+                3,
                 2
             ],
-            "scale": 1,
-            "selectedLayer": 0,
+            "scale": 0.5,
+            "selectedLayer": 1,
             "viewCenter": {
-                "x": 1758.5,
-                "y": 448.5
+                "x": 925,
+                "y": 2177
             }
         }
     },
@@ -135,11 +152,20 @@
     "map.width": 224,
     "openFiles": [
         "map/map0.tmx",
-        "map/mapEurope.tmx"
+        "map/mapEurope.tmx",
+        "JeuDeTuile/TempPays/Italie.tsx",
+        "JeuDeTuile/TempPays/Suisse.tsx",
+        "JeuDeTuile/TempPays/Espagne.tsx",
+        "JeuDeTuile/TempPays/Portugal.tsx"
     ],
     "project": "mapTiled.tiled-project",
+    "property.type": "int",
     "recentFiles": [
         "map/map0.tmx",
+        "JeuDeTuile/TempPays/Portugal.tsx",
+        "JeuDeTuile/TempPays/Espagne.tsx",
+        "JeuDeTuile/TempPays/Suisse.tsx",
+        "JeuDeTuile/TempPays/Italie.tsx",
         "map/mapEurope.tmx",
         "JeuDeTuile/TempPays/Belgique.tsx",
         "map/Belgique.tsx",
