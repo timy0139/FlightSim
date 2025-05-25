@@ -135,6 +135,9 @@ class AirportMenu:
 
         self.page = max(1, self.page-1)
 
+    def setOnglet(self, value):
+        self.onglet = max(0, value)
+
     def getOnglet(self):
         return self.onglet
     

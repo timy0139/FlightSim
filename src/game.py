@@ -153,20 +153,25 @@ class Game:
                     result = self.menu.pause_menu()
                     if result == "menu":
                         self.running = False
-                        self.run()   
-
+                        self.run()
                 if event.key == pygame.K_ESCAPE:
-                    if self.airport_menu:
-                        self.airport_menu = None
-                        if not self.plane_menu and not self.route_menu:
-                            self.isHudShow = False
-                    if self.route_menu:
-                        self.route_menu = None
-                        if not self.plane_menu and not self.airport_menu:
-                            self.isHudShow = False
+                    # Gestion de plane_menu
                     if self.plane_menu:
                         self.plane_menu = None
-                        if not self.airport_menu and not self.route_menu:
+                        if self.route_menu:
+                            self.route_menu.setShow(True)  # On réaffiche le menu route
+                    # Gestion de route_menu
+                    elif self.route_menu:
+                        self.route_menu.setShow(False)
+                        self.route_menu = None
+                        self.isHudShow = False
+                    # Gestion de airport_menu
+                    elif self.airport_menu:
+                        onglet = self.airport_menu.getOnglet()
+                        if onglet > 1:
+                            self.airport_menu.setOnglet(onglet - 1)
+                        else:
+                            self.airport_menu = None
                             self.isHudShow = False
 
             #
