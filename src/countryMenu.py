@@ -65,6 +65,7 @@ class CountryMenu:
         self.screen.get_display().blit(priceText, priceText_rect)
 
     def onBuy(self): # toutes les actions a faire quand on achete le pays
+
         if self.price < self.player.get_argent():
             self.player.depense(self.price)
             self.show = False # on affiche plus le menu
@@ -72,8 +73,9 @@ class CountryMenu:
 
             #for airport in self.country.getAirports(): finalement non, gestion en interne
             #    airport.setShow(True)
-            self.country.gestionApparitionAirport()
+            #self.country.gestionApparitionAirport()
             self.player.new_country()
+
 
 
     def handle_button(self, mouse_pos):

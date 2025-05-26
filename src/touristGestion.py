@@ -10,9 +10,10 @@ class TouristGestion:
     @staticmethod
     def getRandomAirportDest(airportOrigin, airport_manager):
         
-        airportDestList = airport_manager.getAirports()
+        airportDestList = airport_manager.getUnloackedAirports()
 
         if not airportDestList or len(airportDestList) <= 1:
+            #print("TouristGestion -> pas d'aeroport")
             return None # si pas de airport manager ou un seul aeroport sur la carte -> soucis
         
         airport = airportOrigin
@@ -44,7 +45,9 @@ class TouristGestion:
     @staticmethod
     def shortedPathBtwTwoAirport(initAirport, finalAirport, airport_manager):
         
-      
+        if not initAirport or not finalAirport:
+            return []
+        
         # verifier si initAiport = finalAirport ici ou directeme,nt dans dijkstza
         if initAirport.name == finalAirport.name :
             return []

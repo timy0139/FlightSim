@@ -234,8 +234,6 @@ class Plane(pygame.sprite.Sprite):
         # X A FAIRE X : FAIT
         # QUAND L'AVION CHARGE, IL FAUT LE FAIRE S'ARRETER, 1SEC SI CHARGE A 100%, 0.5 SI A 50% ET PROPORTIONNALITE
         #
-
-
         touristFromAirport = airport.getTouristListByNextConnection(dest)
 
         for touristGrp in touristFromAirport:

@@ -63,7 +63,7 @@ class Map:
         Zoom arriere sur la map tiled
         """
 
-        self.zoom_level = max(0.4, self.zoom_level - 0.1)
+        self.zoom_level = max(1, self.zoom_level - 0.1)
         self.map_layer.zoom = self.zoom_level
         self.group.center(self.scroll_pos)  # Recentrer après zoom
 
@@ -138,7 +138,7 @@ class Map:
                     if hasattr(textObj, "personalizedTextSize"):
                         personalizedTextSize = textObj.personalizedTextSize
                         
-                    pays = Country(self, name=country_name, co=(obj.x, obj.y), coText=(textObj.x, textObj.y, textObj.textRotation) ,polygon=[(p.x, p.y) for p in polygonObj.points], showFullText=showFullText, personalizedText=personalizedText, personalizedTextSize=personalizedTextSize)
+                    pays = Country(self, name=country_name, co=(obj.x, obj.y), coText=(textObj.x, textObj.y, textObj.textRotation) ,polygon=[(p.x, p.y) for p in polygonObj.points], showFullText=showFullText, personalizedText=personalizedText, personalizedTextSize=personalizedTextSize, airportManager=self.airportManager)
                     self.countries.append(pays)
                     self.group.add(pays)
                     
@@ -148,9 +148,7 @@ class Map:
                             pays.addAiport(airport)
                             # on les affiches pas
                             airport.setShow(False)
-
                 #pays.loadImage()
-
 
 
 
@@ -176,6 +174,10 @@ class Map:
         world_co_y = camera_pos[1] + (mouse_pos[1]/self.zoom_level)
 
         return (world_co_x, world_co_y)
+    
+
+    def getScreen(self):
+        return self.screen
 
 
     def update(self):

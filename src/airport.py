@@ -48,7 +48,7 @@ class Airport(pygame.sprite.Sprite):
         self.color = self.colorPalette[0]
 
         self.routeList = []
-
+        
         self.show = True # si le pays a été acheté, alors on affiche l'aeroport
 
         self.image:pygame.Surface = pygame.Surface((20, 20), pygame.SRCALPHA)
