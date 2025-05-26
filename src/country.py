@@ -7,7 +7,6 @@ class Country(pygame.sprite.Sprite):
 
         self.map = map
         self.name = name # nom de l'aeroport
-        self.price = 5000 # prix d'achat du pays
         self.isBuy = isBuy # si le pays a déjà été acheté
         self.airports = [] # liste des aeroports
         # image du pays

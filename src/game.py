@@ -22,7 +22,6 @@ class Game:
         self.screen = Screen()
         self.player:Player = Player(self.screen)
         self.menu = Menu(self.screen)
-
         self.countries = [] # la liste des pays
 
         self.airportManager = AirportManager()
@@ -99,7 +98,7 @@ class Game:
                     if country and not self.isHudShow and not self.temporary_route: 
                         # si on a une rotue temporaire et qu'on la relache sur un pays, ca nous ouvre le menu, il ne faut pas
                         if country.getIsBuy() == False:
-                            self.country_menu = CountryMenu(self.screen, country)
+                            self.country_menu = CountryMenu(self.screen, country, self.player)
                             self.isHudShow = True
                             self.country_menu.setShow(True)
 

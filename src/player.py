@@ -5,10 +5,15 @@ class Player:
         self.argent = 10000000
         self.gemme = 0
         self.screen:Screen = screen
-
+        self.nb_country_unlock = 0
         self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 18)
 
-
+    def get_nb_country_unlock(self):
+        return self.nb_country_unlock
+    
+    def new_country(self):
+        self.nb_country_unlock +=1
+    
     def get_argent(self):
         return self.argent
 
