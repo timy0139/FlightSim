@@ -266,7 +266,7 @@ class Game:
         self.routeASave[1].addRoute(final_route)
 
 
-        plane = Plane(final_route, speed=900, screen=self.screen)
+        plane = Plane(final_route, speed=900, screen=self.screen, player=self.player)
         #final_route.addPlane(plane) Pas besoin, s'ajoute automatiquement dans plane.py
         self.map.group.add(plane)
 

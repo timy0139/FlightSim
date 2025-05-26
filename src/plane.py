@@ -2,11 +2,12 @@ import pygame
 from flightroute import FlightRoute
 from greatcircle import GreatCircle
 from touristGroup import TouristGroup
+from player import Player
 import math
 class Plane(pygame.sprite.Sprite):
-    def __init__(self, route:FlightRoute, speed, screen, dir=1):
+    def __init__(self, route:FlightRoute, speed, screen, player,dir=1):
         super().__init__()
-
+        self.player:Player = player
         self.route = route
         self.screen = screen
 
@@ -20,9 +21,20 @@ class Plane(pygame.sprite.Sprite):
         self.level = 1
         self.levelMax = 6
 
-        self.prix_amelioration = {2: 800000,3:1200000,4:1800000,5:2500000,6:3500000}
+        self.prix_amelioration = {2 : 800000,
+                                  3 : 1200000,
+                                  4 : 1800000,
+                                  5 : 2500000,
+                                  6 : 3500000
+                                 }
         
-
+        self.cout_operationel = {1 : 30,
+                                 2 : 35,
+                                 3 : 40,
+                                 4 : 50,
+                                 5 : 60,
+                                 6 : 75
+                                }
 
         self.imageInit = pygame.Surface((10, 10), pygame.SRCALPHA)
         pygame.draw.polygon(self.imageInit, (255, 0, 0), [(5, 0), (0, 10), (10, 10)])  # Triangle pointant vers le haut
@@ -105,7 +117,16 @@ class Plane(pygame.sprite.Sprite):
     def getProportionRemplissage(self):
         return self.nbTourist / self.capacity
     
-
+    def win_revenu(self):
+        gain = self.nbTourist * int(self.routeLenght) * 1.5 * (1+(0.2*self.level))
+        depense =int(self.routeLenght)*self.cout_operationel[self.level]
+        if gain-depense < 1000:
+            revenu = 1000
+        else:
+            revenu = gain-depense
+        self.player.gain(revenu)
+        print("vous avez gagné :",revenu)
+        
     def calculate_progress_per_second(self):
         """Progresse par seconde par rapport a la vitesse et la longueur de la route"""
         dureeTrajet = (self.routeLenght/self.speed)*3600
@@ -126,10 +147,12 @@ class Plane(pygame.sprite.Sprite):
         if self.progress>= 1.0:
             self.progress = 1.0
             self.direction = -1
+            self.win_revenu()
             self.onPlaneArrivesToAirport(self.endAirPort)
         elif self.progress <= 0.0:
             self.progress = 0.0
             self.direction = 1
+            self.win_revenu()
             self.onPlaneArrivesToAirport(self.startAirPort)
 
     def updateProgress(self):
@@ -160,6 +183,7 @@ class Plane(pygame.sprite.Sprite):
 
 
     def onPlaneArrivesToAirport(self, airport):
+
         # detection de l'aeroport où on est et le suivant afin de savoir qu'elle touriste recuperer
         currentAirport = airport
         nextAirport = airport # juste pour eviter d'etre a None
