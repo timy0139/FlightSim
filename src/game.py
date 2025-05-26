@@ -18,7 +18,7 @@ class Game:
     def __init__(self):
         self.running = False
         self.screen = Screen()
-        self.player:Player = Player()
+        self.player:Player = Player(self.screen)
         self.menu = Menu(self.screen)
         self.airportManager = AirportManager()
 
@@ -316,6 +316,7 @@ class Game:
             if self.running:
                 self.handle_events()
                 self.map.update()
+                self.player.update()
                 if self.airport_menu:
                   self.airport_menu.update()
                 if self.route_menu:
