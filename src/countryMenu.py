@@ -69,7 +69,12 @@ class CountryMenu:
 
         #for airport in self.country.getAirports(): finalement non, gestion en interne
         #    airport.setShow(True)
-        self.country.gestionApparitionAirport()
+
+        #
+        # A FAIRE
+        # # on le gere directement dans le pays
+        #
+        self.country.gestionApparitionAirport() 
 
 
     def handle_button(self, mouse_pos):

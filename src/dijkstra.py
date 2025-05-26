@@ -16,18 +16,18 @@ def dijkstra(initAirport, finalAirport, airport_manager):
     # ca fonctionnait pas a cause d'une erreur d'indentation...
 
     #permet de stocker la distance minimum vers chaque aeroport
-    distances = {aeroport: float('inf') for aeroport in airport_manager.airports}
+    distances = {aeroport: float('inf') for aeroport in airport_manager.getUnloackedAirports()}
     distances[initAirport] = 0
 
     #memorise l'aeroport precedant dans le chemin le plus court vers chaque aeroport
-    predecesseurs = {aeroport: None for aeroport in airport_manager.airports} # la ligne d'avant
+    predecesseurs = {aeroport: None for aeroport in airport_manager.getUnloackedAirports()} # la ligne d'avant
 
     visites = [] # les aeroports qu'on a deja visité
     
     # File de priorité : (distance, aeroport)
     file_priorite = [(0, initAirport)]
 
-    aeroport_vers_indice = {aeroport: i for i, aeroport in enumerate(airport_manager.airports)}
+    aeroport_vers_indice = {aeroport: i for i, aeroport in enumerate(airport_manager.getUnloackedAirports())}
 
 
     while file_priorite:
@@ -43,13 +43,13 @@ def dijkstra(initAirport, finalAirport, airport_manager):
 
         indice_actuel = aeroport_vers_indice[aeroport_actuel] # indice de l'aeroport
 
-        for indice_voisin in range(len(airport_manager.airports)): # on regarde chaque indice de la ligne pour trouver les voisins
+        for indice_voisin in range(len(airport_manager.getUnloackedAirports())): # on regarde chaque indice de la ligne pour trouver les voisins
             # distance entre l'aeroport actuel et le voisin dans la matrice
             distance = airport_manager.matriceRoutes[indice_actuel][indice_voisin]
 
             if distance != float('inf'): # on verifiei que la route existe bien et donc que ce soit un voisin
                 
-                voisin = airport_manager.airports[indice_voisin]
+                voisin = airport_manager.getUnloackedAirports()[indice_voisin]
 
                 if voisin not in visites: # si on a jamais visité 
                     #on calculul la distance totale pour atteindre le voisin via l'aéroport actuel

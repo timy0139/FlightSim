@@ -2,7 +2,7 @@
 import pygame
 
 class Country(pygame.sprite.Sprite):
-    def __init__(self, map, name, co, coText, polygon, isBuy=False, showFullText=True, personalizedText="", personalizedTextSize=36):
+    def __init__(self, map, name, co, coText, polygon, isBuy=False, showFullText=True, personalizedText="", personalizedTextSize=36, airportManager=None):
         super().__init__()
 
         self.map = map
@@ -32,8 +32,14 @@ class Country(pygame.sprite.Sprite):
         self.isHover = False # si la souris est sur l'image alors = true
 
 
+        self.airportManager = airportManager # airport manager pour ajouter les aeroports
+
+
         #affichage du nom du pays
         self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", self.personalizedTextSize)
+
+
+        self.lastIsHoverState = self.isHover # on a besoin de variables afin d'avoir les etats precedents car on draw a chaque fois alors qu'on veut update le draw seulement si necessaire
 
 
     def drawCountryName(self):
@@ -42,7 +48,6 @@ class Country(pygame.sprite.Sprite):
         co_textx, co_texty =self.coText[0]-self.co[0], self.coText[1]-self.co[1]
 
         rotation = self.coText[2]
-
         name = self.name
         if not self.showFullText:
             name = self.personalizedText
@@ -65,6 +70,11 @@ class Country(pygame.sprite.Sprite):
                 self.image=self.imageClassique
         else:
             self.rect = pygame.Rect(0,0,0,0)
+
+        if self.isHover != self.lastIsHoverState:
+            print("bojnout")
+
+        self.lastIsHoverState = self.isHover
 
     def getPolygon(self):
         return self.polygon
@@ -107,3 +117,4 @@ class Country(pygame.sprite.Sprite):
         if self.isBuy:
             for airport in self.airports:
                 airport.setShow(True)
+                self.airportManager.addUnloackedAirports(airport)

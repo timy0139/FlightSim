@@ -5,7 +5,9 @@ class AirportManager:
     ici seront regroupé tous les aeroports et routes existantes et dans cette class seront present des static method utilise pour le tourisme
     Par exemple, trouver le chemin entre 2 aeroports"""
     def __init__(self):
-        self.airports = [] #paris, Lyon, dijon
+        self.airports = [] #paris, Lyon, dijon # absolument tous les aeroports
+        self.unloackedAirports = [] # la liste de tous les aeroports où le pays a été debloqué
+
         self.matriceDistance = [] # distance entre les aeroports ##à faire##
         """     Paris   Lyon   Dijon
                ______________________
@@ -16,7 +18,6 @@ class AirportManager:
         self.routes = []
         self.matriceRoutes= []
 
-
         # chemin deja calculé :
         self.pathList = {} # {(init, final): [aero1, aero2, ...], (init2, final2): [aero3, aero4, ...]} 
         # pour optimiser la memoire, on enregistrera que les chemins une fois, c'est dire : si on a 
@@ -26,12 +27,17 @@ class AirportManager:
     def getAirports(self):
         return self.airports
     
+    def getUnloackedAirports(self):
+        return self.unloackedAirports
+    
     def getRoutes(self):
         return self.routes
     
     def addAirport(self, airport):
-
         self.airports.append(airport)
+
+    def addUnloackedAirports(self, airport):
+        self.unloackedAirports.append(airport)
         self.updateDistanceMatrice(airport)
 
     def addRoute(self, route):
@@ -70,7 +76,7 @@ class AirportManager:
 
             for i in range(len(self.matriceDistance)):
                 
-                final_airport = self.airports[i]
+                final_airport = self.unloackedAirports[i]
 
                 if final_airport == airport:
                     distance = 0
@@ -98,11 +104,11 @@ class AirportManager:
     def updateMatriceRoute(self, route): 
         # on recreer tout a chaque fois car c'est plus facile 
         # mais on peut ne pas faire comme ca, peut contre c'est un peu plus difficle
-        n = len(self.airports)
+        n = len(self.unloackedAirports)
         self.matriceRoutes = [[float('inf')] * n for aiport in range(n)]
         #j'ai decouvert ca, c'est trop pratique, c'est des listes et des dictionnaires en compréhension
         # en gros "a" c'est chaque aeroport qui est enumeré de self.airports et ca met la value i un peu comme une boucle for
-        airport_to_index = {a: i for i, a in enumerate(self.airports)}
+        airport_to_index = {a: i for i, a in enumerate(self.unloackedAirports)}
 
         for i in range(n):
             self.matriceRoutes[i][i] = 0
@@ -124,5 +130,9 @@ class AirportManager:
                 if (path[i].name, path[j].name) not in self.pathList.keys():
                     if (path[j].name, path[i].name) not in self.pathList.keys():
 
-                        if len(path[i:j+1])<=4 and len(path[i:j+1])>1:
+                        #
+                        # A FAIRE : 
+                        # 10 CORRESPOND AU NOMBRE MAX D'ESCALE DONC IL FAUT LE MODIFIER
+                        #
+                        if len(path[i:j+1])<=10 and len(path[i:j+1])>1:
                             self.pathList[(path[i].name, path[j].name)] = path[i:j+1]
