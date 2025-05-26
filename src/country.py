@@ -90,6 +90,8 @@ class Country(pygame.sprite.Sprite):
         if self.lastBuyStatus != self.isBuy and self.isBuy == True:
             self.startTimer = True
             self.gestionApparitionAirport()
+            self.gestionApparitionAirport()#si possible apparition de dux aeroports au débloquage
+
 
 
         if self.isBuy:
