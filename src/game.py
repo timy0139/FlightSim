@@ -177,9 +177,33 @@ class Game:
                     if result == "menu":
                         self.running = False
                         self.run()
+                if event.key == pygame.K_ESCAPE:
+                    # Gestion de plane_menu
+                    if self.plane_menu:
+                        self.plane_menu = None
+                        if self.route_menu:
+                            self.route_menu.setShow(True)  # On réaffiche le menu route
+                    # Gestion de route_menu
+                    elif self.route_menu:
+                        self.route_menu.setShow(False)
+                        self.route_menu = None
+                        self.isHudShow = False
+                    # Gestion de airport_menu
+                    elif self.airport_menu:
+                        self.airport_menu = None
+                        self.isHudShow = False
 
+                if event.key == pygame.K_RETURN and self.route_menu and self.route_menu.show == True:
+                    if not self.route_menu.wasBuy:
+                        self.route_menu.wasBuy = True
+                    if self.route_menu.wasBuy and not self.route_menu.wantBuyNewPlane and self.route_menu.route.getNumberOfPlanes()<5:
+                        self.route_menu.wantBuyNewPlane = True
+                    if self.route_menu.wasBuy and self.route_menu.wantBuyNewPlane:
+                        plane = Plane(self.route_menu.route, speed=900, screen=self.screen)
+                        self.map.group.add(plane)
+                        self.route_menu.wantBuyNewPlane = False
 
-
+                                    
             #
             #
             # SI ON A UN HUD D'AFFICHE
@@ -215,7 +239,7 @@ class Game:
                     if self.airport_menu:
                         self.airport_menu.handle_button(mouse_pos)
                         if self.airport_menu.show == False:
-
+                            
                             if self.airport_menu.getOnglet() == 2:
                                 if self.airport_menu.getShowRouteHUD() != None:
                                     self.route_menu = RouteMenu(self.screen, self.map, self.airport_menu.getShowRouteHUD(), isShow=True, wasBuy=True, player = self.player)
@@ -271,6 +295,7 @@ class Game:
 
         if not self.isHudShow:
             self.map.translate_map_with_mouse_pos(mouse_pos) # pour savoir si la souris est en haut/bas/gauche/droite
+            self.map.shift_arrow_key()
 
 
 
