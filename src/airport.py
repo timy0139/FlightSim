@@ -19,6 +19,14 @@ class Airport(pygame.sprite.Sprite):
         self.population:int = 0
         self.tourists = []
 
+        self.upgrade_price = {
+            1:0,
+            2:300000,
+            3:600000,
+            4:900000,
+            5:1200000,
+            6:1500000,
+        }
         self.airport_manager = airport_manager
 
         self.screen = screen

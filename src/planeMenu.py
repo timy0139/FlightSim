@@ -1,12 +1,13 @@
 import pygame
 from plane import Plane
+from player import Player
 
 class PlaneMenu:
-    def __init__(self, screen, plane, isShow=False):
+    def __init__(self, screen, plane, player, isShow=False):
         self.screen = screen
         self.plane:Plane = plane
         self.show = isShow
-
+        self.player:Player = player
         self.height = 550
         self.width = (self.height*112)/144
 
@@ -68,11 +69,6 @@ class PlaneMenu:
 
 
         self.upgradeButton_rect = pygame.Rect(0, 0, 0, 0)
-
-
-
-
-        
 
 
 
@@ -185,7 +181,7 @@ class PlaneMenu:
         self.upgradeButton_rect = pygame.Rect(((self.screen_size[0] - self.upgradeButton_width) // 2)+self.upgradeButton_width//4+20, 555, self.upgradeButton_width, self.upgradeButton_height)
 
         self.screen.get_display().blit(self.upgradeButton_image, self.upgradeButton_rect)
-        price = 4000
+        price = self.plane.get_upgrade_price(self.plane.getLevel()+1)
         priceText = self.font.render(str(price), True, (0,0,0))
         priceText_rect = priceText.get_rect(topleft=(self.upgradeButton_rect.centerx-70, self.upgradeButton_rect.centery-13))
 
@@ -214,7 +210,15 @@ class PlaneMenu:
             self.show = False
 
         elif self.upgradeButton_rect.collidepoint(mouse_pos):
-            self.plane.upgrade()
+  
+            if self.plane.getLevel() < self.plane.getLevelMax():
+                price = self.plane.get_upgrade_price(self.plane.getLevel()+1)
+
+                valid = self.player.depense(price)
+                if valid:
+                    self.plane.upgrade()
+
+            
 
     def update(self):
         if self.show:
