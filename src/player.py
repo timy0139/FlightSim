@@ -2,7 +2,7 @@ import pygame
 from screen import Screen
 class Player:
     def __init__(self,screen):
-        self.argent = 10000000
+        self.argent = 2000000000
         self.gemme = 0
         self.screen:Screen = screen
         self.nb_country_unlock = 0
