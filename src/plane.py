@@ -2,27 +2,50 @@ import pygame
 from flightroute import FlightRoute
 from greatcircle import GreatCircle
 from touristGroup import TouristGroup
+from player import Player
 import math
 class Plane(pygame.sprite.Sprite):
-    def __init__(self, route:FlightRoute, speed, screen, dir=1):
+    def __init__(self, route:FlightRoute, screen, player,dir=1):
         super().__init__()
-
+        self.player:Player = player
         self.route = route
         self.screen = screen
 
         self.startAirPort = route.start_airport
+        self.level = 1
+        self.levelMax = 6
         self.endAirPort = route.end_airport
-        self.speedIni = speed # garder en memoir la vitesse reel en km/h
-        self.speed = self.speedIni*1000
+        self.speedIni = {1 : 400,
+                         2 : 500,
+                         3 : 600,
+                         4 : 700,
+                         5 : 800,
+                         6 : 1000}
+        self.speed ={1 : 400000,
+                    2 : 500000,
+                    3 : 600000,
+                    4 : 700000,
+                    5 : 800000,
+                    6 : 1000000}
         self.routeLenght = self.route.length
         self.direction = dir
 
-        self.level = 1
-        self.levelMax = 6
-
-        self.prix_amelioration = {2: 800000,3:1200000,4:1800000,5:2500000,6:3500000}
         
 
+        self.prix_amelioration = {2 : 800000,
+                                  3 : 1200000,
+                                  4 : 1800000,
+                                  5 : 2500000,
+                                  6 : 3500000
+                                 }
+        
+        self.cout_operationel = {1 : 30,
+                                 2 : 35,
+                                 3 : 40,
+                                 4 : 50,
+                                 5 : 60,
+                                 6 : 75
+                                }
 
         self.imageInit = pygame.Surface((10, 10), pygame.SRCALPHA)
         pygame.draw.polygon(self.imageInit, (255, 0, 0), [(5, 0), (0, 10), (10, 10)])  # Triangle pointant vers le haut
@@ -59,7 +82,13 @@ class Plane(pygame.sprite.Sprite):
         self.isLoadingTourists = False
         self.stopTimeRemaining = 0.0
 
-        self.capacity = 10
+        self.capacity = {1 : 20,
+                         2 : 40,
+                         3 : 75,
+                         4 : 120,
+                         5 : 160,
+                         6 : 220
+                         }
         self.listeTouristes = []
         self.nbTourist = 0
 
@@ -78,7 +107,7 @@ class Plane(pygame.sprite.Sprite):
         return self.level
     
     def getCapacity(self):
-        return self.capacity
+        return self.capacity[self.level]
     
     def getNbTourist(self):
         return self.nbTourist
@@ -93,22 +122,33 @@ class Plane(pygame.sprite.Sprite):
         return self.endAirPort
     
     def getSpeed(self):
-        return self.speedIni
+        return self.speedIni[self.level]
     
     def getLevelMax(self):
         return self.levelMax
     
+    def setprogress_per_second(self,val):
+        self.progress_per_second = val
+        
     def upgrade(self):
         if self.level < self.levelMax:
             self.level += 1
 
     def getProportionRemplissage(self):
-        return self.nbTourist / self.capacity
+        return self.nbTourist / self.capacity[self.level]
     
-
+    def win_revenu(self):
+        gain = self.nbTourist * int(self.routeLenght) * 1.5 * (1+(0.2*self.level))
+        depense =int(self.routeLenght)*self.cout_operationel[self.level]
+        if gain-depense < 1000:
+            revenu = 1000
+        else:
+            revenu = gain-depense
+        self.player.gain(revenu)
+        
     def calculate_progress_per_second(self):
         """Progresse par seconde par rapport a la vitesse et la longueur de la route"""
-        dureeTrajet = (self.routeLenght/self.speed)*3600
+        dureeTrajet = (self.routeLenght/self.speed[self.level])*3600
         progress_per_sec = 1.0/dureeTrajet
         return progress_per_sec
     
@@ -126,10 +166,13 @@ class Plane(pygame.sprite.Sprite):
         if self.progress>= 1.0:
             self.progress = 1.0
             self.direction = -1
+            self.win_revenu()
+            print("vitesse",self.progress_per_second)
             self.onPlaneArrivesToAirport(self.endAirPort)
         elif self.progress <= 0.0:
             self.progress = 0.0
             self.direction = 1
+            self.win_revenu()
             self.onPlaneArrivesToAirport(self.startAirPort)
 
     def updateProgress(self):
@@ -160,6 +203,7 @@ class Plane(pygame.sprite.Sprite):
 
 
     def onPlaneArrivesToAirport(self, airport):
+
         # detection de l'aeroport où on est et le suivant afin de savoir qu'elle touriste recuperer
         currentAirport = airport
         nextAirport = airport # juste pour eviter d'etre a None
@@ -195,20 +239,20 @@ class Plane(pygame.sprite.Sprite):
         touristFromAirport = airport.getTouristListByNextConnection(dest)
 
         for touristGrp in touristFromAirport:
-            if touristGrp.getPopulation() + self.nbTourist <= self.capacity:
+            if touristGrp.getPopulation() + self.nbTourist <= self.capacity[self.level]:
                 self.listeTouristes.append(TouristGroup(touristGrp.getPopulation(), touristGrp.getDestination(), touristGrp.getNextConnection()))
                 self.nbTourist += touristGrp.getPopulation()
-            elif touristGrp.getPopulation() + self.nbTourist >= self.capacity:
-                self.listeTouristes.append(TouristGroup(self.capacity-self.nbTourist, touristGrp.getDestination(), dest))
-                self.nbTourist = self.capacity
+            elif touristGrp.getPopulation() + self.nbTourist >= self.capacity[self.level]:
+                self.listeTouristes.append(TouristGroup(self.capacity[self.level]-self.nbTourist, touristGrp.getDestination(), dest))
+                self.nbTourist = self.capacity[self.level]
 
-            if self.nbTourist == self.capacity:
+            if self.nbTourist == self.capacity[self.level]:
                 #print(f"{airport.name} : {[str(tourist) for tourist in self.listeTouristes]}")
                 airport.removeTourist(self.listeTouristes.copy()) # le copy est necessaire, sinon, je sais pas pourquoi mais dans la fonction ca modifie directement listeTouristes
                 return self.listeTouristes
         
         if self.nbTourist > 0:
-            ratio = self.nbTourist / self.capacity
+            ratio = self.nbTourist / self.capacity[self.level]
             self.stopTimeRemaining = ratio * 1.0 # si jamais on veut changer apres
             self.isLoadingTourists = True
 

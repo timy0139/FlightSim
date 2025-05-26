@@ -3,11 +3,11 @@ from plane import Plane
 from player import Player
 
 class PlaneMenu:
-    def __init__(self, screen, plane, isShow=False):
+    def __init__(self, screen, plane, player, isShow=False):
         self.screen = screen
         self.plane:Plane = plane
         self.show = isShow
-
+        self.player:Player = player
         self.height = 550
         self.width = (self.height*112)/144
 
@@ -103,8 +103,8 @@ class PlaneMenu:
 
 
         if self.plane.getLevel() < self.plane.getLevelMax():
-            nextCapacity = str(30)
-            nextSpeed = str(300)
+            nextCapacity = self.plane.capacity[self.plane.getLevel()+1]
+            nextSpeed = self.plane.speedIni[self.plane.getLevel()+1]
 
             nextCapacityText = self.font.render(str(nextCapacity), True, (11,163,78))
             nextCapacityText.set_alpha(180)
@@ -210,8 +210,16 @@ class PlaneMenu:
             self.show = False
 
         elif self.upgradeButton_rect.collidepoint(mouse_pos):
+  
+            if self.plane.getLevel() < self.plane.getLevelMax():
+                price = self.plane.get_upgrade_price(self.plane.getLevel()+1)
+
+                valid = self.player.depense(price)
+                if valid:
+                    self.plane.upgrade()
+                    self.plane.setprogress_per_second(self.plane.calculate_progress_per_second())
+
             
-            self.plane.upgrade()
 
     def update(self):
         if self.show:

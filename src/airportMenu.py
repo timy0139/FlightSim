@@ -1,10 +1,12 @@
 import pygame
 from button import Button
 from airport import Airport
+from player import Player
 class AirportMenu:
-    def __init__(self, screen, airport):
+    def __init__(self, screen, airport, player):
         self.screen = screen
         self.airport:Airport|None = airport
+        self.player:Player = player
         self.show = False
 
         self.width = 550
@@ -166,7 +168,7 @@ class AirportMenu:
         self.upgradeButton_rect = pygame.Rect(((self.screen_size[0] - self.upgradeButton_width) // 2)+self.upgradeButton_width//4+70, 610, self.upgradeButton_width, self.upgradeButton_height)
 
         self.screen.get_display().blit(self.upgradeButton_image, self.upgradeButton_rect)
-        price = 4000
+        price = self.airport.upgrade_price[self.airport.getLevel()+1]
         priceText = self.font.render(str(price), True, (0,0,0))
         priceText_rect = priceText.get_rect(topleft=(self.upgradeButton_rect.centerx-65, self.upgradeButton_rect.centery-13))
 
@@ -238,7 +240,7 @@ class AirportMenu:
     
         progress_image_rect = pygame.Rect((self.screen_size[0] - self.progress_width) // 2, 535,self.progress_width, self.progress_height)
         
-        proportionText = self.font.render(f"{self.airport.population} / {self.airport.capacity}", True, (255,255,255))
+        proportionText = self.font.render(f"{self.airport.population} / {self.airport.capacity[self.airport.getLevel()]}", True, (255,255,255))
         proportionText_rect = proportionText.get_rect(center=(progress_image_rect.centerx, progress_image_rect.centery - 4))
 
         self.screen.get_display().blit(progress_image, progress_image_rect)
@@ -395,7 +397,11 @@ class AirportMenu:
             self.onglet = 2
 
         elif self.upgradeButton_rect.collidepoint(mouse_pos):
-            self.airport.upgrade()
+            if self.airport.getLevel() < self.airport.getLevelMax():
+                price = self.airport.upgrade_price[self.airport.getLevel()+1]
+                valid = self.player.depense(price)
+                if valid:
+                    self.airport.upgrade()
 
         elif self.buttonIncreasePage.collidepoint(mouse_pos):
             self.increasePage()

@@ -5,19 +5,33 @@ from touristGestion import TouristGestion
 
 
 class Airport(pygame.sprite.Sprite):
-    def __init__(self, x, y, screen, name="Airport1", airport_manager=None):
+    def __init__(self, x, y, screen, name="Airport1",country_name="France", airport_manager=None):
         super().__init__()
-        self.image:pygame.Surface = pygame.Surface((20, 20), pygame.SRCALPHA)
-        
-        self.rect = self.image.get_rect(center=(x, y))
+        self.x = x
+        self.y = y
+       
         self.name:str = name
+        self.country_name=country_name
         self.level:int = 1
         self.levelMax:int = 5
         self.attractivity: float=1
-        self.capacity:int=100
+        self.capacity= {1 : 100,
+                            2 : 300,
+                            3 : 800,
+                            4 : 2000,
+                            5 : 5000
+                            }
         self.population:int = 0
         self.tourists = []
 
+        self.upgrade_price = {
+            1:0,
+            2:300000,
+            3:600000,
+            4:900000,
+            5:1200000,
+            6:1500000,
+        }
         self.airport_manager = airport_manager
 
         self.screen = screen
@@ -35,7 +49,18 @@ class Airport(pygame.sprite.Sprite):
 
         self.routeList = []
 
+        self.show = True # si le pays a été acheté, alors on affiche l'aeroport
+
+        self.image:pygame.Surface = pygame.Surface((20, 20), pygame.SRCALPHA)
+
+        self.rect = pygame.Rect(0,0,0,0) # mis a jour dans update
+
         self.draw()
+
+
+    def setShow(self, val):
+        self.show = val
+
 
     def draw(self):
         """"
@@ -45,6 +70,8 @@ class Airport(pygame.sprite.Sprite):
 
     def addRoute(self, route):
         self.routeList.append(route)
+
+    
 
     def removeRoute(self,route):
         # a tester
@@ -67,6 +94,13 @@ class Airport(pygame.sprite.Sprite):
     def getLevelMax(self):
         return self.levelMax
     
+    def getName(self):
+        return self.name
+    
+    def getCountryName(self):
+        return self.country_name
+
+    
     
     def getSpecialRoute(self, route):
         # a tester
@@ -85,7 +119,7 @@ class Airport(pygame.sprite.Sprite):
     
 
     def getProportionRemplissage(self):
-        return self.population / self.capacity
+        return self.population / self.capacity[self.level]
 
 
     
@@ -143,7 +177,7 @@ class Airport(pygame.sprite.Sprite):
 
     
     def update_color(self):
-        proportion_of_capacity:float = self.population/self.capacity
+        proportion_of_capacity:float = self.population/self.capacity[self.level]
         if proportion_of_capacity >= 0.3 and proportion_of_capacity < 0.55:
             self.color = self.colorPalette[1]
         elif proportion_of_capacity >= 0.55 and proportion_of_capacity < 0.75:
@@ -205,10 +239,16 @@ class Airport(pygame.sprite.Sprite):
 
 
     def update(self):
-        self.update_time()
-        self.update_population()
-        self.update_color()
-        self.draw()
+        if self.show :
+            self.rect = self.image.get_rect(center=(self.x, self.y))
+        else:
+            self.rect = pygame.Rect(0,0,0,0)
+
+        if self.show:
+            self.update_time()
+            self.update_population()
+            self.update_color()
+            self.draw()
 
         
 
