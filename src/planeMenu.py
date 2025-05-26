@@ -62,6 +62,11 @@ class PlaneMenu:
         self.moneyIcon_image = pygame.transform.scale(self.moneyIcon_image, (self.moneyIconSize, self.moneyIconSize))
         self.moneyIcon_rect = pygame.Rect(0, 0, self.moneyIconSize, self.moneyIconSize) 
 
+        self.gemmeIcon_image = pygame.image.load("../assets/images/gemme.png")
+        self.gemmeIconSize = 32
+        self.gemmeIcon_image = pygame.transform.scale(self.gemmeIcon_image,(self.gemmeIconSize, self.gemmeIconSize))
+        self.gemmeIcon_rect = pygame.Rect(0, 0, self.gemmeIconSize, self.gemmeIconSize)
+
         self.upgradeButton_image = pygame.image.load("../assets/images/enableButton.png").convert_alpha()
         self.upgradeButton_height = 55
         self.upgradeButton_width = self.upgradeButton_height*76/16
@@ -179,17 +184,21 @@ class PlaneMenu:
     
     def showBuyData(self):
         self.upgradeButton_rect = pygame.Rect(((self.screen_size[0] - self.upgradeButton_width) // 2)+self.upgradeButton_width//4+20, 555, self.upgradeButton_width, self.upgradeButton_height)
+        self.screen.get_display().blit(self.upgradeButton_image, self.upgradeButton_rect)   
 
-        self.screen.get_display().blit(self.upgradeButton_image, self.upgradeButton_rect)
-        price = self.plane.get_upgrade_price(self.plane.getLevel()+1)
+        if self.plane.getLevel() < 5:
+            self.moneyIcon_rect.center = (780, self.upgradeButton_rect.centery+1)
+            self.screen.get_display().blit(self.moneyIcon_image, self.moneyIcon_rect)
+            price = self.plane.get_upgrade_price(self.plane.getLevel()+1)
+        else :
+            self.gemmeIcon_rect.center = (780, self.upgradeButton_rect.centery+1)
+            self.screen.get_display().blit(self.gemmeIcon_image,self.gemmeIcon_rect)
+            price = 100
+
+        
         priceText = self.font.render(str(price), True, (0,0,0))
         priceText_rect = priceText.get_rect(topleft=(self.upgradeButton_rect.centerx-70, self.upgradeButton_rect.centery-13))
-
-        self.moneyIcon_rect.center = (780, self.upgradeButton_rect.centery+1)
-
         self.screen.get_display().blit(priceText, priceText_rect)
-        self.screen.get_display().blit(self.moneyIcon_image, self.moneyIcon_rect)
-
 
 
     def draw(self):
@@ -212,12 +221,21 @@ class PlaneMenu:
         elif self.upgradeButton_rect.collidepoint(mouse_pos):
   
             if self.plane.getLevel() < self.plane.getLevelMax():
-                price = self.plane.get_upgrade_price(self.plane.getLevel()+1)
+                if self.plane.getLevel()<5:
+                    price = self.plane.get_upgrade_price(self.plane.getLevel()+1)
+                    valid = self.player.depense(price)
+                    if valid:
+                        self.plane.upgrade()
+                        self.plane.setprogress_per_second(self.plane.calculate_progress_per_second())
 
-                valid = self.player.depense(price)
-                if valid:
-                    self.plane.upgrade()
-                    self.plane.setprogress_per_second(self.plane.calculate_progress_per_second())
+                        if self.plane.getLevel() == 5:
+                            self.player.win_gemme(5)
+                if self.plane.getLevel() == 5:
+                    valid = self.player.loose_gemme(100)
+                    if valid: 
+                        self.plane.upgrade()
+                        self.plane.setprogress_per_second(self.plane.calculate_progress_per_second())
+
 
             
 

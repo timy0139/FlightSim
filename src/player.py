@@ -3,7 +3,7 @@ from screen import Screen
 class Player:
     def __init__(self,screen):
         self.argent = 2000000000
-        self.gemme = 0
+        self.gemme = 200
         self.screen:Screen = screen
         self.nb_country_unlock = 0
         self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 18)
@@ -38,7 +38,7 @@ class Player:
         self.gemme += gain
 
     def loose_gemme(self, cout):
-        if self.cout <= self.gemme:
+        if cout <= self.gemme:
             self.gemme -= cout
             print("achat effectué")
             return True
