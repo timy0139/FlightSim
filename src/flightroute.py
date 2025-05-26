@@ -33,6 +33,8 @@ class FlightRoute(pygame.sprite.Sprite):
 
         self.font = pygame.font.SysFont(None, 18)
 
+
+
         self.draw()
 
     def update_final_point(self, new_final_point):
@@ -93,11 +95,11 @@ class FlightRoute(pygame.sprite.Sprite):
         """
         Dessine la ligne si elle existe"""
         if len(self.path)>1:
-            color = (0, 0, 0)
+            color = (64, 64, 64)
             if self.is_temp:
-                color = (64, 64, 64)
+                color = (0,0,0)
 
-            pygame.draw.lines(self.image, color, False, self.path, 1)
+            pygame.draw.aalines(self.image, color, False, self.path, 1)
 
     def draw_text(self):
         """
@@ -105,7 +107,6 @@ class FlightRoute(pygame.sprite.Sprite):
         le posy_text - 10 sert a ce que le texte ne soit pas confondu avec la route mais un peu au dessus 
         """
         if self.length:
-
             text:str = f"{round(self.length)} km"
             text_surface = self.font.render(text, True, (0, 0, 0))
             #text, antialias, color, background(pas obligé)
@@ -137,5 +138,6 @@ class FlightRoute(pygame.sprite.Sprite):
         self.draw_text()
             
     def update(self):
-        self.image.fill((0, 0, 0, 0))
-        self.draw()
+        if self.is_temp: # fait une petite optimisation
+            self.image.fill((0, 0, 0, 0))
+            self.draw()

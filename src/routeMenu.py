@@ -189,6 +189,7 @@ class RouteMenu:
             # ON PEUX FAIRE EN SORTE DE FAIRE LE GROUP ET LA CREATION DE L'AVION ETC TOUT CA DANS ROUTE.ADDPLANE 
             #
             if self.wantBuyNewPlane:
+                
                 plane = Plane(self.route, speed=900, screen=self.screen)
                 self.map.group.add(plane)
                 self.btnBuyPlaneLock_rect = pygame.Rect(0, 0, 0, 0)

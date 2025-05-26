@@ -6,9 +6,9 @@
     "activeFile": "map/mapEurope.tmx",
     "expandedProjectPaths": [
         "JeuDeTuile",
-        "JeuDeTuile/TempPays",
+        "map",
         ".",
-        "map"
+        "JeuDeTuile/TempPays"
     ],
     "file.lastUsedOpenFilter": "Tous les Fichiers (*)",
     "fileStates": {
@@ -115,6 +115,10 @@
             "scaleInDock": 1,
             "scaleInEditor": 1
         },
+        "JeuDeTuile/europe.tsx": {
+            "scaleInDock": 0.33,
+            "scaleInEditor": 1
+        },
         "JeuDeTuile/monde.tsx": {
             "scaleInDock": 1
         },
@@ -136,15 +140,15 @@
                 2
             ],
             "scale": 0.5,
-            "selectedLayer": 1,
+            "selectedLayer": 3,
             "viewCenter": {
-                "x": 925,
-                "y": 2177
+                "x": 1445,
+                "y": 617
             }
         }
     },
     "last.externalTilesetPath": "C:/ESIREM/S4/projet1/FlightSim/assets/tiledProject/JeuDeTuile",
-    "last.imagePath": "C:/ESIREM/S4/projet1/FlightSim/assets/images/paysImage",
+    "last.imagePath": "C:/ESIREM/S4/projet1/FlightSim/assets/graphics",
     "map.height": 224,
     "map.lastUsedFormat": "tmx",
     "map.tileHeight": 16,
@@ -156,12 +160,14 @@
         "JeuDeTuile/TempPays/Italie.tsx",
         "JeuDeTuile/TempPays/Suisse.tsx",
         "JeuDeTuile/TempPays/Espagne.tsx",
-        "JeuDeTuile/TempPays/Portugal.tsx"
+        "JeuDeTuile/TempPays/Portugal.tsx",
+        "JeuDeTuile/europe.tsx"
     ],
     "project": "mapTiled.tiled-project",
     "property.type": "int",
     "recentFiles": [
         "map/map0.tmx",
+        "JeuDeTuile/europe.tsx",
         "JeuDeTuile/TempPays/Portugal.tsx",
         "JeuDeTuile/TempPays/Espagne.tsx",
         "JeuDeTuile/TempPays/Suisse.tsx",

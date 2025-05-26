@@ -59,8 +59,6 @@ class CountryMenu:
         priceText = self.fontMedium.render(str(price), True, (0,0,0))
         priceText_rect = buyTitleText.get_rect(topleft=(564, 315))
 
-
-
         self.screen.get_display().blit(self.buyButton_image, self.buyButton_rect)
         self.screen.get_display().blit(self.moneyIcon_image, self.moneyIcon_rect)
         self.screen.get_display().blit(priceText, priceText_rect)

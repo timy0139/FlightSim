@@ -113,7 +113,18 @@ class Map:
 
 
                 if hasattr(polygonObj, 'points'):
-                    pays = Country(self, name=country_name, co=(obj.x, obj.y), coText=(textObj.x, textObj.y, textObj.textRotation) ,polygon=[(p.x, p.y) for p in polygonObj.points])
+
+                    showFullText = True
+                    personalizedText=country_name
+                    personalizedTextSize=36
+                    if hasattr(textObj, "showFullText"):
+                        showFullText = textObj.showFullText
+                    if hasattr(textObj, "personalizedText"):
+                        personalizedText = textObj.personalizedText
+                    if hasattr(textObj, "personalizedTextSize"):
+                        personalizedTextSize = textObj.personalizedTextSize
+                        
+                    pays = Country(self, name=country_name, co=(obj.x, obj.y), coText=(textObj.x, textObj.y, textObj.textRotation) ,polygon=[(p.x, p.y) for p in polygonObj.points], showFullText=showFullText, personalizedText=personalizedText, personalizedTextSize=personalizedTextSize)
                     self.countries.append(pays)
                     self.group.add(pays)
                     

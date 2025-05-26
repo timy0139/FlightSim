@@ -91,8 +91,8 @@ class Game:
                 
                 if event.button == 1:
                     """temportaire"""
-                    # v= GreatCircle.cartesian_map_co_to_spherical_co(mouse_in_world_pos[0], mouse_in_world_pos[1])
-                    # print(f"{v[1]};{v[0]}")
+                    v= GreatCircle.cartesian_map_co_to_spherical_co(mouse_in_world_pos[0], mouse_in_world_pos[1])
+                    print(f"{v[1]};{v[0]}")
                     ############
 
                     country = self.check_if_country_is_clicked(mouse_in_world_pos)
@@ -113,8 +113,6 @@ class Game:
                     routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos)
                     if routeSelected and not self.isHudShow: #on peut pas selectionné une route
                         self.route_menu = RouteMenu(self.screen, self.map, routeSelected, isShow=True, wasBuy=True)
-
-
                         self.isHudShow = True
                     
 

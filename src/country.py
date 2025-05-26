@@ -2,7 +2,7 @@
 import pygame
 
 class Country(pygame.sprite.Sprite):
-    def __init__(self, map, name, co, coText ,polygon, isBuy=False):
+    def __init__(self, map, name, co, coText, polygon, isBuy=False, showFullText=True, personalizedText="", personalizedTextSize=36):
         super().__init__()
 
         self.map = map
@@ -19,6 +19,11 @@ class Country(pygame.sprite.Sprite):
         self.coText = coText # position du text 
         # x # y # angle en degre
 
+        self.showFullText= showFullText # pour certain pays, on affiche pas forcement son nom si il est trop petit
+        self.personalizedText=personalizedText # pour certain pays, on affiche pas forcement le texte en entier, par exemple pour le luxembourg : Lux
+        self.personalizedTextSize = personalizedTextSize # pour certain pays, on affiche un text plus petit
+
+
         self.polygon = polygon # correspond a tous les points formant le polygon
 
         self.rect = self.image.get_rect()
@@ -28,7 +33,7 @@ class Country(pygame.sprite.Sprite):
 
 
         #affichage du nom du pays
-        self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 36)
+        self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", self.personalizedTextSize)
 
 
     def drawCountryName(self):
@@ -38,7 +43,11 @@ class Country(pygame.sprite.Sprite):
 
         rotation = self.coText[2]
 
-        countryNameText = self.font.render(self.name, True, (0, 0, 0))
+        name = self.name
+        if not self.showFullText:
+            name = self.personalizedText
+
+        countryNameText = self.font.render(name, True, (0, 0, 0))
         countryNameText = pygame.transform.rotate(countryNameText, rotation)
         countryNameText_rect = countryNameText.get_rect(topleft=(co_textx, co_texty)) 
         # les coordonné relative, c'est a dire que si je mets 0,0, alors ce sera pile en haut a gauche du rect de l'image du pays
