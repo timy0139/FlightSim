@@ -22,7 +22,7 @@ class Screen:
 
         # on affiche les FPS
         fps = self.clock.get_fps()
-        #print(fps)
+        print(fps)
 
     def get_delta_time(self):
         return self.deltatime

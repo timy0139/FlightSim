@@ -41,6 +41,9 @@ class Game:
         self.country_menu:CountryMenu|None = None
         self.isHudShow = False
 
+
+        self.indexUpdate=0 # cet index sert quand on ne veut pas que certaine fonction s'execute a chaque frame
+
         
                             
 
@@ -58,8 +61,11 @@ class Game:
         mouse_pos = pygame.mouse.get_pos()
         mouse_in_world_pos = self.map.screen_co_to_map_co(mouse_pos)
 
-        if not self.isHudShow:
+        if not self.isHudShow and self.indexUpdate%5==0: # s'execute toutes les 6 Frames
+            self.indexUpdate = 1
             self.check_if_country_is_hover(mouse_in_world_pos)
+        else:
+            self.indexUpdate +=1
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:

@@ -12,7 +12,7 @@ class Map:
         self.tmx_data = None
         self.map_layer = None
         self.group = None 
-        self.zoom_level = 0.7
+        self.zoom_level = 1
 
         self.airportManager = airportManager
         self.countries = []
