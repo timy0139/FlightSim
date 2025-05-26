@@ -163,6 +163,10 @@ class Map:
         world_co_y = camera_pos[1] + (mouse_pos[1]/self.zoom_level)
 
         return (world_co_x, world_co_y)
+    
+
+    def getScreen(self):
+        return self.screen
 
 
     def update(self):

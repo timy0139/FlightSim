@@ -8,7 +8,10 @@ class Country(pygame.sprite.Sprite):
         self.map = map
         self.name = name # nom de l'aeroport
         self.price = 5000 # prix d'achat du pays
+        
         self.isBuy = isBuy # si le pays a déjà été acheté
+        self.lastBuyStatus = self.isBuy # pour detecter le moment pile où le pays sera acheter afin de lancer une fonction une seule fois
+
         self.airports = [] # liste des aeroports
         # image du pays
         self.imageClassique = pygame.image.load(f"../assets/images/paysImage/{self.name}.png").convert_alpha()
@@ -34,47 +37,74 @@ class Country(pygame.sprite.Sprite):
 
         self.airportManager = airportManager # airport manager pour ajouter les aeroports
 
+        self.screen = self.map.getScreen()
+
+        self.startTimer = self.isBuy # le timer sera a faire apparaitre les avions au fur et a mesure
+        self.deltatime = 0 # utile pour faire apparaitre les avions. a partir du moment où le pays est acheté, alors on increment le delta time et toutes les X sec, on fait apparaitre un nouvel aeroport
+        self.indexAirport = 0 # cet index sert a savoir quelle sera le prochain aeroport a faire apparaitre
 
         #affichage du nom du pays
         self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", self.personalizedTextSize)
 
 
         self.lastIsHoverState = self.isHover # on a besoin de variables afin d'avoir les etats precedents car on draw a chaque fois alors qu'on veut update le draw seulement si necessaire
+        self.setUpCountryText()
+
+        self.drawCountryName()
 
 
-    def drawCountryName(self):
-        #affiche le nom du pays
-
+    def setUpCountryText(self):
         co_textx, co_texty =self.coText[0]-self.co[0], self.coText[1]-self.co[1]
-
         rotation = self.coText[2]
         name = self.name
         if not self.showFullText:
             name = self.personalizedText
 
-        countryNameText = self.font.render(name, True, (0, 0, 0))
-        countryNameText = pygame.transform.rotate(countryNameText, rotation)
-        countryNameText_rect = countryNameText.get_rect(topleft=(co_textx, co_texty)) 
         # les coordonné relative, c'est a dire que si je mets 0,0, alors ce sera pile en haut a gauche du rect de l'image du pays
         # car self.image.blit
-        self.image.blit(countryNameText, countryNameText_rect)
+        countryNameText = self.font.render(name, True, (0, 0, 0))
+        self.countryNameText = pygame.transform.rotate(countryNameText, rotation)
+        self.countryNameText_rect = countryNameText.get_rect(topleft=(co_textx, co_texty)) 
+
+        
+
+    def drawCountryName(self):
+        #affiche le nom du pays
+
+        self.image.blit(self.countryNameText, self.countryNameText_rect)
 
 
 
     def update(self):
         self.drawCountryName()
-        if not self.isBuy:
-            if self.isHover:
-                self.image = self.imageHover
+
+        if (self.isHover != self.lastIsHoverState) or (self.isBuy != self.lastBuyStatus) :
+            if not self.isBuy:
+                if self.isHover:
+                    self.image = self.imageHover
+                else:
+                    self.image=self.imageClassique
             else:
-                self.image=self.imageClassique
-        else:
-            self.rect = pygame.Rect(0,0,0,0)
+                self.rect = pygame.Rect(0,0,0,0)
 
-        if self.isHover != self.lastIsHoverState:
-            print("bojnout")
 
+        if self.lastBuyStatus != self.isBuy and self.isBuy == True:
+            self.startTimer = True
+            self.gestionApparitionAirport()
+
+
+        if self.isBuy:
+            if self.indexAirport < len(self.airports) and self.startTimer: # si il y a toujours des pays a afficher
+                self.deltatime += self.screen.get_delta_time()
+
+            if self.deltatime > 3000: # = 3 sec
+                self.gestionApparitionAirport()
+
+
+        self.lastBuyStatus = self.isBuy
         self.lastIsHoverState = self.isHover
+
+
 
     def getPolygon(self):
         return self.polygon
@@ -109,12 +139,18 @@ class Country(pygame.sprite.Sprite):
     def loadImage(self):
         self.map.group.add(self, layer=1)
 
+
+    
+
     def gestionApparitionAirport(self):
         # 
         # A FAIRE
         # FAIRE APPARAITRE LES AEROPORTS AU FUR ET A MESURE
         #
         if self.isBuy:
-            for airport in self.airports:
+            if self.indexAirport < len(self.airports):
+                airport = self.airports[self.indexAirport]
                 airport.setShow(True)
                 self.airportManager.addUnloackedAirports(airport)
+                self.indexAirport += 1
+                self.deltatime = 0

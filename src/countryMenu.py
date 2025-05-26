@@ -74,7 +74,7 @@ class CountryMenu:
         # A FAIRE
         # # on le gere directement dans le pays
         #
-        self.country.gestionApparitionAirport() 
+        #self.country.gestionApparitionAirport() 
 
 
     def handle_button(self, mouse_pos):
