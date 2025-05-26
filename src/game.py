@@ -94,7 +94,7 @@ class Game:
                     airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
 
                     if airportSelected and not self.isHudShow:
-                        self.airport_menu = AirportMenu(self.screen, airportSelected)
+                        self.airport_menu = AirportMenu(self.screen, airportSelected, self.player)
                         self.airport_menu.show = True
                         self.isHudShow = True
 
