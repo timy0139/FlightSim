@@ -39,6 +39,8 @@ class AirportManager:
     def addUnloackedAirports(self, airport):
         self.unloackedAirports.append(airport)
         self.updateDistanceMatrice(airport)
+        self.updateMatriceRoute()
+
 
     def addRoute(self, route):
         self.routes.append(route) #petite erreur d'inattention, avant c'etait self.airport
@@ -101,7 +103,7 @@ class AirportManager:
     # ALORS ON FAIT UN PEU COMME LA FONCTION D'AVANT POUR AGRANDIR LA MATRICE
     #######################################
     #
-    def updateMatriceRoute(self, route): 
+    def updateMatriceRoute(self, route=None): 
         # on recreer tout a chaque fois car c'est plus facile 
         # mais on peut ne pas faire comme ca, peut contre c'est un peu plus difficle
         n = len(self.unloackedAirports)
@@ -112,7 +114,15 @@ class AirportManager:
 
         for i in range(n):
             self.matriceRoutes[i][i] = 0
+
         for route in self.routes:
+            i = airport_to_index[route.start_airport]
+            j = airport_to_index[route.end_airport]
+            self.matriceRoutes[i][j] = route.length
+            self.matriceRoutes[j][i] = route.length
+
+        # on ajoute la nouvelle route
+        if route:
             i = airport_to_index[route.start_airport]
             j = airport_to_index[route.end_airport]
             self.matriceRoutes[i][j] = route.length

@@ -20,11 +20,11 @@ class Player:
     def depense(self,cout):
         if cout <= self.argent:
             self.argent -= cout
-            print("achat effectué")
+            #print("achat effectué")
             return True
         
         else:
-            print("argent insuffisant")
+            #print("argent insuffisant")
             return False
 
     def gain(self, revenu):
@@ -40,10 +40,10 @@ class Player:
     def loose_gemme(self, cout):
         if self.cout <= self.gemme:
             self.gemme -= cout
-            print("achat effectué")
+            #print("achat effectué")
             return True
         else:
-            print("argent insuffisant")
+            #print("argent insuffisant")
             return False
         
     

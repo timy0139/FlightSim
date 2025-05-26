@@ -167,7 +167,7 @@ class Plane(pygame.sprite.Sprite):
             self.progress = 1.0
             self.direction = -1
             self.win_revenu()
-            print("vitesse",self.progress_per_second)
+            #print("vitesse",self.progress_per_second)
             self.onPlaneArrivesToAirport(self.endAirPort)
         elif self.progress <= 0.0:
             self.progress = 0.0
@@ -270,4 +270,4 @@ class Plane(pygame.sprite.Sprite):
         if not self.isLoadingTourists:
             self.update_pos()
             self.updateRotation()
-        self.draw()
+            self.draw()
