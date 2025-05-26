@@ -36,7 +36,7 @@ class Menu:
                 if event.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
-                if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.type == pygame.MOUSEBUTTONUP:
                     if event.button == 1 :
                         if PLAY_BUTTON.checkForInput(MENU_MOUSE_POS):
                             return "play"
