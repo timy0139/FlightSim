@@ -2,13 +2,14 @@ import pygame
 from button import Button
 from plane import Plane
 from flightroute import FlightRoute
+from player import Player
 class RouteMenu:
-    def __init__(self, screen, map, route, isShow=False, wasBuy=None):
+    def __init__(self, screen, map, route, player, isShow=False, wasBuy=None):
         self.screen = screen
         self.route :FlightRoute= route
         self.show = isShow
         self.map = map
-
+        self.player:Player = player
 
         self.height = 350
         self.width = (self.height*208)/100
@@ -57,6 +58,14 @@ class RouteMenu:
 
         self.plane_imageList = []
         self.plane_size = 75
+
+        self.plane_price = {1 : 0,
+                            2 : 600000,
+                            3 : 750000,
+                            4 : 1000000,
+                            5 : 1400000,
+                            6: 0}
+        self.price = int(self.route.getLength()) *500
         for i in range(1,7):
             img = pygame.image.load(f"../assets/images/planes/level{i}.png").convert_alpha()
             self.plane_imageList.append(pygame.transform.scale(img, (self.plane_size, self.plane_size)))
@@ -105,7 +114,7 @@ class RouteMenu:
 
     def showLockedPlanePrice(self, numberOfLockedPlane):
         #PRIX A DEFINIR
-        price = 500000
+        price = self.plane_price[self.route.getNumberOfPlanes()+1]
         textPos = 495+(4-numberOfLockedPlane)*112
         priceText = self.fontSm.render(str(price), True, (0,0,0))
         priceText_rect = priceText.get_rect(topleft=(textPos, 388))
@@ -155,10 +164,9 @@ class RouteMenu:
         self.screen.get_display().blit(self.bg_image, self.backgroud_rect)
 
         self.showBuyPlane()
-        price = int(self.route.getLength()) *500
         
         if not self.wasBuy:
-            self.showBuyData(str(price), "Acheter la ligne")
+            self.showBuyData(str(self.price), "Acheter la ligne")
             self.showLockedPlane(4)
         else:
             if 5-self.route.getNumberOfPlanes() > 0:
@@ -168,7 +176,8 @@ class RouteMenu:
 
         if self.wasBuy and self.wantBuyNewPlane:
             if 5-self.route.getNumberOfPlanes()>0:
-                self.showBuyData("500000", "Acheter un avion")
+                price = self.plane_price[self.route.getNumberOfPlanes()+1]
+                self.showBuyData(str(price), "Acheter un avion")
                 self.showLockedPlane(5-self.route.getNumberOfPlanes())  
         if self.wasBuy and not self.wantBuyNewPlane:
             self.showTitle()
@@ -180,7 +189,9 @@ class RouteMenu:
             self.show = False
 
         if not self.wasBuy and self.btnBuy_rect.collidepoint(mouse_pos) and not self.btnBuyPlaneLock_rect:
-            self.wasBuy = True
+            valid = self.player.depense(self.price)
+            if valid:       
+                self.wasBuy = True
 
         if self.wasBuy and self.btnBuy_rect.collidepoint(mouse_pos) and self.btnBuyPlaneLock_rect: # si on veut acheter un avion :
              # deja on remet a false pour pas en acheté a l'infini
@@ -190,10 +201,13 @@ class RouteMenu:
             # ON PEUX FAIRE EN SORTE DE FAIRE LE GROUP ET LA CREATION DE L'AVION ETC TOUT CA DANS ROUTE.ADDPLANE 
             #
             if self.wantBuyNewPlane:
-                plane = Plane(self.route, speed=900, screen=self.screen)
-                self.map.group.add(plane)
-                self.btnBuyPlaneLock_rect = pygame.Rect(0, 0, 0, 0)
-                self.wantBuyNewPlane = False
+                price = self.plane_price[self.route.getNumberOfPlanes()+1]
+                valid = self.player.depense(price)
+                if valid:
+                    plane = Plane(self.route, speed=900, screen=self.screen)
+                    self.map.group.add(plane)
+                    self.btnBuyPlaneLock_rect = pygame.Rect(0, 0, 0, 0)
+                    self.wantBuyNewPlane = False
         
 
         if self.wasBuy and self.btnBuyPlaneLock_rect.collidepoint(mouse_pos):

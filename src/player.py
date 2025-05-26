@@ -15,8 +15,11 @@ class Player:
     def depense(self,cout):
         if cout <= self.argent:
             self.argent -= cout
+            print("achat effectué")
             return True
+        
         else:
+            print("argent insuffisant")
             return False
 
     def gain(self, revenu):
@@ -32,8 +35,10 @@ class Player:
     def loose_gemme(self, cout):
         if self.cout <= self.gemme:
             self.gemme -= cout
+            print("achat effectué")
             return True
         else:
+            print("argent insuffisant")
             return False
         
     
@@ -41,7 +46,8 @@ class Player:
         self.money_draw()
 
     def money_draw(self):
-        moneyText = self.font.render(str(self.argent), True, (0,0,0))
+        text = "Argent : "+str(self.argent) + "  Gemme:" + str(self.gemme)
+        moneyText = self.font.render(text, True, (0,0,0))
         moneyText_rect = moneyText.get_rect(topleft=(10, 10))
         self.screen.get_display().blit(moneyText, moneyText_rect)
 

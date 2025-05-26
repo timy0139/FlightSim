@@ -100,7 +100,7 @@ class Game:
 
                     routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos)
                     if routeSelected and not self.isHudShow: #on peut pas selectionné une route
-                        self.route_menu = RouteMenu(self.screen, self.map, routeSelected, isShow=True, wasBuy=True)
+                        self.route_menu = RouteMenu(self.screen, self.map, routeSelected, isShow=True, wasBuy=True, player=self.player)
 
 
                         self.isHudShow = True
@@ -128,7 +128,7 @@ class Game:
                                     # CE TYPE DE MORCEAU DE CODE EST BEAUCOUP DUPLIQUER, IL FAUDRAIT LE METTRE SOUS FORME DE FONCTION
                                     #
                                     self.isHudShow = True
-                                    self.route_menu = RouteMenu(self.screen, self.map,self.routeASave[0], isShow=True, wasBuy=False)
+                                    self.route_menu = RouteMenu(self.screen, self.map,self.routeASave[0], isShow=True, wasBuy=False, player=self.player)
 
 
 
@@ -208,7 +208,7 @@ class Game:
 
                             if self.airport_menu.getOnglet() == 2:
                                 if self.airport_menu.getShowRouteHUD() != None:
-                                    self.route_menu = RouteMenu(self.screen, self.map, self.airport_menu.getShowRouteHUD(), isShow=True, wasBuy=True)
+                                    self.route_menu = RouteMenu(self.screen, self.map, self.airport_menu.getShowRouteHUD(), isShow=True, wasBuy=True, player = self.player)
 
                             self.airport_menu = None
 

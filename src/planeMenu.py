@@ -214,12 +214,10 @@ class PlaneMenu:
             if self.plane.getLevel() < self.plane.getLevelMax():
                 price = self.plane.get_upgrade_price(self.plane.getLevel()+1)
 
-                print("solde avant achat :"+str(self.player.get_argent()))
-                print("montant achat :"+str(price))
-                self.player.depense(price)
-                self.plane.upgrade()
+                valid = self.player.depense(price)
+                if valid:
+                    self.plane.upgrade()
 
-                print("solde après achat :"+str(self.player.get_argent()))
             
 
     def update(self):
