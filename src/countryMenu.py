@@ -1,0 +1,93 @@
+import pygame
+from country import Country
+class CountryMenu:
+    def __init__(self, screen, country):
+        self.screen = screen
+        self.country:Country|None = country # data du pays a afficher
+        self.show = False # si l'hud est affiché ou pas
+
+        self.width = 400
+        self.height = 170 # regle de 3
+
+        self.screen_size = self.screen.get_size()
+
+        self.fontMedium = pygame.font.Font("../assets/fonts/PixelFont.ttf", 20)
+
+        self.fontBig_bold = pygame.font.Font("../assets/fonts/PixelFont.ttf", 36)
+        self.fontBig_bold.set_bold(True)
+
+        # toute les fonts
+
+
+        #UI HUD
+        self.bg_image = pygame.image.load("../assets/images/hud/designBoxCountry.png").convert_alpha()
+        self.bg_image = pygame.transform.scale(self.bg_image, (self.width, self.height))
+
+        # on centre au milieu de l'ecran
+        self.backgroud_rect = pygame.Rect((self.screen_size[0] - self.width) // 2, ((self.screen_size[1] - self.height) // 2)-87, self.width, self.height)
+
+
+        # icon et bouton necessaire
+        self.moneyIcon_image = pygame.image.load("../assets/images/money2.png").convert_alpha()
+        self.moneyIconSize = 34
+        self.moneyIcon_image = pygame.transform.scale(self.moneyIcon_image, (self.moneyIconSize, self.moneyIconSize))
+        self.moneyIcon_rect = pygame.Rect(683, 313, self.moneyIconSize, self.moneyIconSize) 
+
+        self.buyButton_image = pygame.image.load("../assets/images/enableButton.png").convert_alpha()
+        self.buyButton_height = 60
+        self.buyButton_width = self.buyButton_height*76/16
+        self.buyButton_image = pygame.transform.scale(self.buyButton_image, (self.buyButton_width, self.buyButton_height))
+        self.buyButton_rect = pygame.Rect(((self.screen_size[0] - self.buyButton_width) // 2),300, self.buyButton_width, self.buyButton_height)
+
+    def getShow(self):
+        return self.show
+    
+    def setShow(self, val):
+        self.show = val
+
+    def showData(self):
+        titre = self.country.getName()
+
+        # nom du pays
+        buyTitleText = self.fontBig_bold.render(titre, True, (0,0,0))
+        buyTitleText_rect = buyTitleText.get_rect(center=(640, 271))
+        
+        self.screen.get_display().blit(buyTitleText, buyTitleText_rect)
+
+        #prix du pays
+        price = self.country.getPrice()
+        priceText = self.fontMedium.render(str(price), True, (0,0,0))
+        priceText_rect = buyTitleText.get_rect(topleft=(564, 315))
+
+        self.screen.get_display().blit(self.buyButton_image, self.buyButton_rect)
+        self.screen.get_display().blit(self.moneyIcon_image, self.moneyIcon_rect)
+        self.screen.get_display().blit(priceText, priceText_rect)
+
+    def onBuy(self): # toutes les actions a faire quand on achete le pays
+        self.show = False # on affiche plus le menu
+        self.country.setIsBuy(True) # on change l'etat d'achat du pays selectionné
+
+        #for airport in self.country.getAirports(): finalement non, gestion en interne
+        #    airport.setShow(True)
+        self.country.gestionApparitionAirport()
+
+
+    def handle_button(self, mouse_pos):
+        if not self.backgroud_rect.collidepoint(mouse_pos): # si pas de collision avec le bg
+            self.show = False
+
+        elif self.buyButton_rect.collidepoint(mouse_pos): # si on appuie sur le bouton d'achat
+            self.onBuy()
+
+    def draw(self):
+        self.screen.get_display().blit(self.bg_image, self.backgroud_rect)
+
+        if not self.country.getIsBuy():
+            self.showData()
+
+
+    def update(self):
+        if self.show:
+            self.draw()
+
+
