@@ -67,6 +67,7 @@ class CountryMenu:
     def onBuy(self): # toutes les actions a faire quand on achete le pays
         if self.price < self.player.get_argent():
             self.player.depense(self.price)
+            self.player.win_gemme(1)
             self.show = False # on affiche plus le menu
             self.country.setIsBuy(True) # on change l'etat d'achat du pays selectionné
 

@@ -402,6 +402,8 @@ class AirportMenu:
                 valid = self.player.depense(price)
                 if valid:
                     self.airport.upgrade()
+                    if self.airport.getLevel() == 5:
+                        self.player.win_gemme(5)
 
         elif self.buttonIncreasePage.collidepoint(mouse_pos):
             self.increasePage()
