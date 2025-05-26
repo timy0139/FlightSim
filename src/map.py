@@ -12,7 +12,7 @@ class Map:
         self.tmx_data = None
         self.map_layer = None
         self.group = None 
-        self.zoom_level = 2
+        self.zoom_level = 0.7
 
         self.airportManager = airportManager
         self.countries = []
@@ -49,6 +49,7 @@ class Map:
         load_airports(self.screen, self.group, self.airportManager)
         self.load_all_countries()
 
+
     def zoom_in(self):
         """
         Zoom avant sur la map tiled
@@ -65,6 +66,8 @@ class Map:
         self.zoom_level = max(1, self.zoom_level - 0.1)
         self.map_layer.zoom = self.zoom_level
         self.group.center(self.scroll_pos)  # Recentrer après zoom
+
+
 
     def translation_move_map(self, dx:int, dy:int):
         """

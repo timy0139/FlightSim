@@ -13,14 +13,14 @@ from routeMenu import RouteMenu
 from planeMenu import PlaneMenu
 from countryMenu import CountryMenu
 from country import Country
-
+from player import Player
 from greatcircle import GreatCircle
 
 class Game:
     def __init__(self):
         self.running = False
         self.screen = Screen()
-
+        self.player:Player = Player(self.screen)
         self.menu = Menu(self.screen)
 
         self.countries = [] # la liste des pays
@@ -106,13 +106,14 @@ class Game:
 
                     airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
                     if airportSelected and not self.isHudShow:
-                        self.airport_menu = AirportMenu(self.screen, airportSelected)
+                        self.airport_menu = AirportMenu(self.screen, airportSelected, self.player)
                         self.airport_menu.show = True
                         self.isHudShow = True
 
                     routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos)
                     if routeSelected and not self.isHudShow: #on peut pas selectionné une route
-                        self.route_menu = RouteMenu(self.screen, self.map, routeSelected, isShow=True, wasBuy=True)
+
+                        self.route_menu = RouteMenu(self.screen, self.map, routeSelected, isShow=True, wasBuy=True, player=self.player)
                         self.isHudShow = True
                     
 
@@ -138,7 +139,7 @@ class Game:
                                     # CE TYPE DE MORCEAU DE CODE EST BEAUCOUP DUPLIQUER, IL FAUDRAIT LE METTRE SOUS FORME DE FONCTION
                                     #
                                     self.isHudShow = True
-                                    self.route_menu = RouteMenu(self.screen, self.map,self.routeASave[0], isShow=True, wasBuy=False)
+                                    self.route_menu = RouteMenu(self.screen, self.map,self.routeASave[0], isShow=True, wasBuy=False, player=self.player)
 
 
 
@@ -218,7 +219,7 @@ class Game:
 
                             if self.airport_menu.getOnglet() == 2:
                                 if self.airport_menu.getShowRouteHUD() != None:
-                                    self.route_menu = RouteMenu(self.screen, self.map, self.airport_menu.getShowRouteHUD(), isShow=True, wasBuy=True)
+                                    self.route_menu = RouteMenu(self.screen, self.map, self.airport_menu.getShowRouteHUD(), isShow=True, wasBuy=True, player = self.player)
 
                             self.airport_menu = None
 
@@ -250,7 +251,7 @@ class Game:
                         
                         elif self.route_menu.showPlaneHUD:
                             plane = self.route_menu.showPlaneHUD
-                            self.plane_menu = PlaneMenu(screen=self.screen, plane=plane, isShow=True)
+                            self.plane_menu = PlaneMenu(screen=self.screen, plane=plane, isShow=True, player=self.player)
                             self.route_menu.showPlaneHUD = None
 
                     elif self.plane_menu:
@@ -282,7 +283,7 @@ class Game:
         self.routeASave[1].addRoute(final_route)
 
 
-        plane = Plane(final_route, speed=900, screen=self.screen)
+        plane = Plane(final_route, speed=900, screen=self.screen, player=self.player)
         #final_route.addPlane(plane) Pas besoin, s'ajoute automatiquement dans plane.py
         self.map.group.add(plane, layer=3)
 
@@ -384,6 +385,7 @@ class Game:
             if self.running:
                 self.handle_events()
                 self.map.update()
+                self.player.update()
                 if self.airport_menu:
                   self.airport_menu.update()
                 if self.route_menu:
