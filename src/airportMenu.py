@@ -137,6 +137,9 @@ class AirportMenu:
 
         self.page = max(1, self.page-1)
 
+    def setOnglet(self, value):
+        self.onglet = max(0, value)
+
     def getOnglet(self):
         return self.onglet
     
@@ -240,7 +243,7 @@ class AirportMenu:
     
         progress_image_rect = pygame.Rect((self.screen_size[0] - self.progress_width) // 2, 535,self.progress_width, self.progress_height)
         
-        proportionText = self.font.render(f"{self.airport.population} / {self.airport.capacity}", True, (255,255,255))
+        proportionText = self.font.render(f"{self.airport.population} / {self.airport.capacity[self.airport.getLevel()]}", True, (255,255,255))
         proportionText_rect = proportionText.get_rect(center=(progress_image_rect.centerx, progress_image_rect.centery - 4))
 
         self.screen.get_display().blit(progress_image, progress_image_rect)

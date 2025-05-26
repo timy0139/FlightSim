@@ -103,8 +103,8 @@ class PlaneMenu:
 
 
         if self.plane.getLevel() < self.plane.getLevelMax():
-            nextCapacity = str(30)
-            nextSpeed = str(300)
+            nextCapacity = self.plane.capacity[self.plane.getLevel()+1]
+            nextSpeed = self.plane.speedIni[self.plane.getLevel()+1]
 
             nextCapacityText = self.font.render(str(nextCapacity), True, (11,163,78))
             nextCapacityText.set_alpha(180)
@@ -217,6 +217,7 @@ class PlaneMenu:
                 valid = self.player.depense(price)
                 if valid:
                     self.plane.upgrade()
+                    self.plane.setprogress_per_second(self.plane.calculate_progress_per_second())
 
             
 

@@ -15,7 +15,12 @@ class Airport(pygame.sprite.Sprite):
         self.level:int = 1
         self.levelMax:int = 5
         self.attractivity: float=1
-        self.capacity:int=100
+        self.capacity= {1 : 100,
+                            2 : 300,
+                            3 : 800,
+                            4 : 2000,
+                            5 : 5000
+                            }
         self.population:int = 0
         self.tourists = []
 
@@ -114,7 +119,7 @@ class Airport(pygame.sprite.Sprite):
     
 
     def getProportionRemplissage(self):
-        return self.population / self.capacity
+        return self.population / self.capacity[self.level]
 
 
     
@@ -172,7 +177,7 @@ class Airport(pygame.sprite.Sprite):
 
     
     def update_color(self):
-        proportion_of_capacity:float = self.population/self.capacity
+        proportion_of_capacity:float = self.population/self.capacity[self.level]
         if proportion_of_capacity >= 0.3 and proportion_of_capacity < 0.55:
             self.color = self.colorPalette[1]
         elif proportion_of_capacity >= 0.55 and proportion_of_capacity < 0.75:

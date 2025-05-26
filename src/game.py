@@ -22,7 +22,6 @@ class Game:
         self.screen = Screen()
         self.player:Player = Player(self.screen)
         self.menu = Menu(self.screen)
-
         self.countries = [] # la liste des pays
 
         self.airportManager = AirportManager()
@@ -99,7 +98,7 @@ class Game:
                     if country and not self.isHudShow and not self.temporary_route: 
                         # si on a une rotue temporaire et qu'on la relache sur un pays, ca nous ouvre le menu, il ne faut pas
                         if country.getIsBuy() == False:
-                            self.country_menu = CountryMenu(self.screen, country)
+                            self.country_menu = CountryMenu(self.screen, country, self.player)
                             self.isHudShow = True
                             self.country_menu.setShow(True)
 
@@ -178,9 +177,33 @@ class Game:
                     if result == "menu":
                         self.running = False
                         self.run()
+                if event.key == pygame.K_ESCAPE:
+                    # Gestion de plane_menu
+                    if self.plane_menu:
+                        self.plane_menu = None
+                        if self.route_menu:
+                            self.route_menu.setShow(True)  # On réaffiche le menu route
+                    # Gestion de route_menu
+                    elif self.route_menu:
+                        self.route_menu.setShow(False)
+                        self.route_menu = None
+                        self.isHudShow = False
+                    # Gestion de airport_menu
+                    elif self.airport_menu:
+                        self.airport_menu = None
+                        self.isHudShow = False
 
+                if event.key == pygame.K_RETURN and self.route_menu and self.route_menu.show == True:
+                    if not self.route_menu.wasBuy:
+                        self.route_menu.wasBuy = True
+                    if self.route_menu.wasBuy and not self.route_menu.wantBuyNewPlane and self.route_menu.route.getNumberOfPlanes()<5:
+                        self.route_menu.wantBuyNewPlane = True
+                    if self.route_menu.wasBuy and self.route_menu.wantBuyNewPlane:
+                        plane = Plane(self.route_menu.route, speed=900, screen=self.screen)
+                        self.map.group.add(plane)
+                        self.route_menu.wantBuyNewPlane = False
 
-
+                                    
             #
             #
             # SI ON A UN HUD D'AFFICHE
@@ -216,7 +239,7 @@ class Game:
                     if self.airport_menu:
                         self.airport_menu.handle_button(mouse_pos)
                         if self.airport_menu.show == False:
-
+                            
                             if self.airport_menu.getOnglet() == 2:
                                 if self.airport_menu.getShowRouteHUD() != None:
                                     self.route_menu = RouteMenu(self.screen, self.map, self.airport_menu.getShowRouteHUD(), isShow=True, wasBuy=True, player = self.player)
@@ -272,6 +295,7 @@ class Game:
 
         if not self.isHudShow:
             self.map.translate_map_with_mouse_pos(mouse_pos) # pour savoir si la souris est en haut/bas/gauche/droite
+            self.map.shift_arrow_key()
 
 
 
@@ -283,7 +307,7 @@ class Game:
         self.routeASave[1].addRoute(final_route)
 
 
-        plane = Plane(final_route, speed=900, screen=self.screen, player=self.player)
+        plane = Plane(final_route, screen=self.screen, player=self.player)
         #final_route.addPlane(plane) Pas besoin, s'ajoute automatiquement dans plane.py
         self.map.group.add(plane, layer=3)
 

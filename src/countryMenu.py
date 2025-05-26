@@ -1,14 +1,15 @@
 import pygame
 from country import Country
+from player import Player
 class CountryMenu:
-    def __init__(self, screen, country):
+    def __init__(self, screen, country,player):
         self.screen = screen
         self.country:Country|None = country # data du pays a afficher
+        self.player:Player = player
         self.show = False # si l'hud est affiché ou pas
-
         self.width = 400
         self.height = 170 # regle de 3
-
+        self.price = 100000
         self.screen_size = self.screen.get_size()
 
         self.fontMedium = pygame.font.Font("../assets/fonts/PixelFont.ttf", 20)
@@ -55,8 +56,8 @@ class CountryMenu:
         self.screen.get_display().blit(buyTitleText, buyTitleText_rect)
 
         #prix du pays
-        price = self.country.getPrice()
-        priceText = self.fontMedium.render(str(price), True, (0,0,0))
+        self.price = int(100000*(1.5**self.player.get_nb_country_unlock()))
+        priceText = self.fontMedium.render(str(self.price), True, (0,0,0))
         priceText_rect = buyTitleText.get_rect(topleft=(564, 315))
 
         self.screen.get_display().blit(self.buyButton_image, self.buyButton_rect)
@@ -64,17 +65,17 @@ class CountryMenu:
         self.screen.get_display().blit(priceText, priceText_rect)
 
     def onBuy(self): # toutes les actions a faire quand on achete le pays
-        self.show = False # on affiche plus le menu
-        self.country.setIsBuy(True) # on change l'etat d'achat du pays selectionné
 
-        #for airport in self.country.getAirports(): finalement non, gestion en interne
-        #    airport.setShow(True)
+        if self.price < self.player.get_argent():
+            self.player.depense(self.price)
+            self.show = False # on affiche plus le menu
+            self.country.setIsBuy(True) # on change l'etat d'achat du pays selectionné
 
-        #
-        # A FAIRE
-        # # on le gere directement dans le pays
-        #
-        #self.country.gestionApparitionAirport() 
+            #for airport in self.country.getAirports(): finalement non, gestion en interne
+            #    airport.setShow(True)
+            #self.country.gestionApparitionAirport()
+            self.player.new_country()
+
 
 
     def handle_button(self, mouse_pos):

@@ -96,6 +96,17 @@ class Map:
         if mouse_pos[1] > self.screen.display.get_height()*0.95:
             self.translation_move_map(0, +10) 
 
+    def shift_arrow_key(self):
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_LEFT]:
+            self.translation_move_map(-10, 0)
+        if keys[pygame.K_RIGHT]:
+            self.translation_move_map(+10, 0)
+        if keys[pygame.K_UP]:
+            self.translation_move_map(0, -10)
+        if keys[pygame.K_DOWN]:
+            self.translation_move_map(0, +10)
+
 
     def load_all_countries(self):
         
