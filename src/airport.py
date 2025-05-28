@@ -51,10 +51,11 @@ class Airport(pygame.sprite.Sprite):
         
         self.show = True # si le pays a été acheté, alors on affiche l'aeroport
 
-        self.image:pygame.Surface = pygame.Surface((20, 20), pygame.SRCALPHA)
+        self.image:pygame.Surface = pygame.Surface((100, 60), pygame.SRCALPHA)
 
         self.rect = pygame.Rect(0,0,0,0) # mis a jour dans update
-
+        self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 15)
+        self.afficheName()
         self.draw()
 
 
@@ -66,7 +67,7 @@ class Airport(pygame.sprite.Sprite):
         """"
         affiche les aeroports (symbolisé par un rond)
         """
-        pygame.draw.circle(self.image, self.color, (10, 10), 10)
+        pygame.draw.circle(self.image, self.color, (50, 30), 10)
 
     def addRoute(self, route):
         self.routeList.append(route)
@@ -100,7 +101,8 @@ class Airport(pygame.sprite.Sprite):
     def getCountryName(self):
         return self.country_name
 
-    
+    def getCo(self):
+        return self.x, self.y
     
     def getSpecialRoute(self, route):
         # a tester
@@ -167,7 +169,17 @@ class Airport(pygame.sprite.Sprite):
 
         #print(f" un avion est arrivé a {self.name} {[str(tourist) for tourist in self.tourists]}")
 
+    def afficheName(self):
+
+        self.airportNameText = self.font.render(self.name, True, (0, 0, 0))
+        self.airportNameText_rect = self.airportNameText.get_rect(topleft=(25, 0))
         
+
+    def drawAfficheName(self):
+
+        self.image.blit(self.airportNameText, self.airportNameText_rect)
+        
+
     def updatePopulationQuantity(self): 
         self.population = 0
         for tourist in self.tourists:
