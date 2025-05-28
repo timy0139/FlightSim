@@ -30,7 +30,7 @@ class Map:
         """
         self.tmx_data = pytmx.load_pygame(f"../assets/tiledProject/map/{map}.tmx")
         map_data = pyscroll.data.TiledMapData(self.tmx_data)
-        self.map_layer = pyscroll.BufferedRenderer(map_data, self.screen.get_size())
+        self.map_layer = pyscroll.BufferedRenderer(map_data, self.screen.get_size(), clamp_camera=True) # clamp camera sert a charger que ce qu'on voit
         self.map_layer.zoom = self.zoom_level
         self.group = pyscroll.PyscrollGroup(map_layer=self.map_layer, default_layer=2)
 

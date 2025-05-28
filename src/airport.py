@@ -58,7 +58,9 @@ class Airport(pygame.sprite.Sprite):
 
         self.draw()
 
-
+    def getRect(self):
+        return self.rect
+    
     def setShow(self, val):
         self.show = val
 

@@ -75,16 +75,23 @@ class Country(pygame.sprite.Sprite):
 
 
     def update(self):
-        self.drawCountryName()
+        
 
         if (self.isHover != self.lastIsHoverState) or (self.isBuy != self.lastBuyStatus) :
             if not self.isBuy:
+                
+
                 if self.isHover:
                     self.image = self.imageHover
                 else:
                     self.image=self.imageClassique
+
+                # a la fin car on veut mettre par dessus l'image
+                self.drawCountryName()
+
             else:
                 self.rect = pygame.Rect(0,0,0,0)
+
 
 
         if self.lastBuyStatus != self.isBuy and self.isBuy == True:

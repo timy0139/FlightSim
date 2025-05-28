@@ -41,6 +41,8 @@ class Game:
         self.country_menu:CountryMenu|None = None
         self.isHudShow = False
 
+        self.hoverCountry = None # le pays qui est hover actuellement
+
 
         self.indexUpdate=0 # cet index sert quand on ne veut pas que certaine fonction s'execute a chaque frame
 
@@ -324,6 +326,13 @@ class Game:
         """
         verifie si un aeroport a ete cliqué
         """
+        for airport in self.hoverCountry.getAirports():
+            if airport.getRect().collidepoint(mouse_in_world_pos):
+                return airport
+            
+        # on garde quand meme la deuxieme comme mesure de secours car certains aeroports sont frontaliers avec d'autres
+        # par exemple geneve, un bout est en france donc on peut cliquer sur geneve, le tout en etant sur hoverCountry = france
+        # de plus, les detourages ne sont pas parfais donc on sait jamais
         for obj in self.map.group.sprites():
             if isinstance(obj, Airport):
                 if obj.rect.collidepoint(mouse_in_world_pos):
@@ -360,6 +369,7 @@ class Game:
             polygon = country.getPolygon()
             if self.point_in_polygon(map_x, map_y, polygon): # peux etre faudrait il mettre cette fonction en interne dans polygon
                 country.setIsHover(True)
+                self.hoverCountry = country
             else:
                 country.setIsHover(False)
             
