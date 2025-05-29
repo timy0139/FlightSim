@@ -118,7 +118,6 @@ class FlightRoute(pygame.sprite.Sprite):
         le posy_text - 10 sert a ce que le texte ne soit pas confondu avec la route mais un peu au dessus 
         """
         if self.price and self.is_temp:
-            print(11111)
             text:str = f"{round(self.price)}"
             text_surface = self.FONT.render(text, True, (0, 0, 0)).convert_alpha()
             #text, antialias, color, background(pas obligé)

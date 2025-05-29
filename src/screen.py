@@ -12,8 +12,9 @@ class Screen:
 
     def update(self):
         # on update la fenetre
-        pygame.display.flip()
-        pygame.display.update()
+        pygame.display.flip() # update toute la fenetre
+        #pygame.display.update() # update que certaine region
+
 
         # on limite le nombre de fps
         self.clock.tick(self.framerate)
