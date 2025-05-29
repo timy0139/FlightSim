@@ -39,7 +39,6 @@ class TouristGestion:
             else:
                 liste[dest] = group
 
-
         return list(liste.values())
     
     @staticmethod

@@ -1,4 +1,5 @@
 from greatcircle import GreatCircle
+import utils
 
 class AirportManager:
     """cette class a pour objectif de generer les aeroports dans le globalité
@@ -43,14 +44,16 @@ class AirportManager:
 
 
     def addRoute(self, route):
-        self.routes.append(route) #petite erreur d'inattention, avant c'etait self.airport
-        # on remet les chemin deja calculé à 0 car on a mis a jour les routes
-        self.pathList = {}
-        self.updateMatriceRoute(route)
+        if route not in self.routes:
 
-        # on ajoute les routes dans les airports individuel aussi :
-        route.start_airport.addRoute(route)
-        route.end_airport.addRoute(route)
+            self.routes.append(route) #petite erreur d'inattention, avant c'etait self.airport
+            route.start_airport.addRoute(route)
+            route.end_airport.addRoute(route)
+            # on remet les chemin deja calculé à 0 car on a mis a jour les routes
+            self.pathList = {}
+            self.updateMatriceRoute(route)
+            # on ajoute les routes dans les airports individuel aussi :
+            
         
         
 
@@ -136,13 +139,7 @@ class AirportManager:
         # londres new york, londres paris, londres brest, paris brest, paris new york, brest new york
         for i in range(len(path)):
             for j in range(i+1, len(path)):
-
                 if (path[i].name, path[j].name) not in self.pathList.keys():
                     if (path[j].name, path[i].name) not in self.pathList.keys():
-
-                        #
-                        # A FAIRE : 
-                        # 10 CORRESPOND AU NOMBRE MAX D'ESCALE DONC IL FAUT LE MODIFIER
-                        #
-                        if len(path[i:j+1])<=10 and len(path[i:j+1])>1:
+                        if len(path[i:j+1])<=utils.NOMBRE_MAXIMUM_ESCALE and len(path[i:j+1])>1:
                             self.pathList[(path[i].name, path[j].name)] = path[i:j+1]

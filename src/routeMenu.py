@@ -206,7 +206,7 @@ class RouteMenu:
                 valid = self.player.depense(price)
                 if valid:
                     plane = Plane(self.route, screen=self.screen, player=self.player)
-                    self.map.group.add(plane)
+                    self.map.group.add(plane, layer=4)
                     self.btnBuyPlaneLock_rect = pygame.Rect(0, 0, 0, 0)
                     self.wantBuyNewPlane = False
         

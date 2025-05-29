@@ -142,12 +142,6 @@ class Country(pygame.sprite.Sprite):
         self.airports.append(airport)
 
 
-    def loadImage(self):
-        self.map.group.add(self, layer=1)
-
-
-    
-
     def gestionApparitionAirport(self):
         # 
         # A FAIRE

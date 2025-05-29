@@ -12,7 +12,7 @@ class Map:
         self.tmx_data = None
         self.map_layer = None
         self.group = None 
-        self.zoom_level = 1
+        self.zoom_level = utils.INIT_ZOOM
 
         self.airportManager = airportManager
         self.countries = []
@@ -34,14 +34,14 @@ class Map:
         self.map_layer.zoom = self.zoom_level
         self.group = pyscroll.PyscrollGroup(map_layer=self.map_layer, default_layer=2)
 
-        self.scroll_pos = [
-            self.tmx_data.width * self.tmx_data.tilewidth // 2,
-            self.tmx_data.height * self.tmx_data.tileheight // 2
-        ]
+        #self.scroll_pos = [ # au centre de la carte
+        #    self.tmx_data.width * self.tmx_data.tilewidth // 2,
+        #    self.tmx_data.height * self.tmx_data.tileheight // 2
+        #]
+        self.scroll_pos = [1000, 2300] # coordonnées initial d'apparition
         self.map_widht = self.tmx_data.width * self.tmx_data.tilewidth // 2
-        self.map_height=   self.tmx_data.height * self.tmx_data.tileheight // 2
+        self.map_height=  self.tmx_data.height * self.tmx_data.tileheight // 2
         self.group.center(self.scroll_pos)
-
 
         utils.setMapWidth(self.tmx_data.width * self.tmx_data.tilewidth)
         utils.setMapHeight(self.tmx_data.height * self.tmx_data.tileheight)
@@ -54,7 +54,7 @@ class Map:
         """
         Zoom avant sur la map tiled
         """
-        self.zoom_level = min(5, self.zoom_level + 0.1)
+        self.zoom_level = min(utils.MAX_ZOOM, self.zoom_level + 0.1)
         self.map_layer.zoom = self.zoom_level
         self.group.center(self.scroll_pos)  # Recentrer après zoom
 
@@ -63,7 +63,7 @@ class Map:
         Zoom arriere sur la map tiled
         """
 
-        self.zoom_level = max(1, self.zoom_level - 0.1)
+        self.zoom_level = max(utils.MIN_ZOOM, self.zoom_level - 0.1)
         self.map_layer.zoom = self.zoom_level
         self.group.center(self.scroll_pos)  # Recentrer après zoom
 
@@ -125,7 +125,7 @@ class Map:
 
                 pays = Country(self, name=country_name, co=(pin_obj.x, pin_obj.y), coText=(textObj.x, textObj.y, textObj.textRotation) ,polygon=[(p.x, p.y) for p in delimitation_obj.points], showFullText=showFullText, personalizedText=personalizedText, personalizedTextSize=personalizedTextSize, airportManager=self.airportManager)
                 self.countries.append(pays)
-                self.group.add(pays)
+                self.group.add(pays, layer=1)
 
                 for airport in self.airportManager.getAirports():
                     if airport.getCountryName() == country_name: # on recup les airports du meme pays

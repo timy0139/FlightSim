@@ -16,16 +16,15 @@ from country import Country
 from player import Player
 from greatcircle import GreatCircle
 
+
+
 class Game:
     def __init__(self):
         self.running = False
         self.screen = Screen()
         self.player:Player = Player(self.screen)
         self.menu = Menu(self.screen)
-        self.countries = [] # la liste des pays
-
         self.airportManager = AirportManager()
-
         self.map = Map(self.screen, self.airportManager)
 
         self.dragging = False
@@ -34,6 +33,8 @@ class Game:
 
         self.selected_first_airport = None  
         self.temporary_route = None
+        self.routeASave = None
+
 
         self.airport_menu:AirportMenu|None = None
         self.route_menu:RouteMenu|None = None
@@ -42,18 +43,14 @@ class Game:
         self.isHudShow = False
 
         self.hoverCountry = None # le pays qui est hover actuellement
-
-
-        self.indexUpdate=0 # cet index sert quand on ne veut pas que certaine fonction s'execute a chaque frame
-
-        
-                            
+        self.last_hover_check = 0.0 # temps de la derniere fois où on a fait le check du hover
+   
 
     def get_width(self):
-        return self.map_width
+        return utils.MAP_WIDTH
     
     def get_height(self):
-        return self.map_height
+        return utils.MAP_HEIGHT
     
     
     def handle_events(self):
@@ -63,11 +60,12 @@ class Game:
         mouse_pos = pygame.mouse.get_pos()
         mouse_in_world_pos = self.map.screen_co_to_map_co(mouse_pos)
 
-        if not self.isHudShow and self.indexUpdate%5==0: # s'execute toutes les 6 Frames
-            self.indexUpdate = 1
+        if not self.isHudShow and self.last_hover_check >= utils.HOVER_CHECK_DELAY: # s'execute toutes les 6 Frames
+            
             self.check_if_country_is_hover(mouse_in_world_pos)
+            self.last_hover_check=0
         else:
-            self.indexUpdate +=1
+            self.last_hover_check+= self.screen.get_delta_time()
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -138,7 +136,7 @@ class Game:
                                 if self.not_already_route_exist(self.selected_first_airport.name, airportSelected.name):
                                     self.routeASave = [FlightRoute(self.selected_first_airport, airportSelected, None, is_temp=False), airportSelected]
                                     # on enregistre plus la route dès maintenant car il faut que le joueur achete la route
-                                    self.map.group.add(self.routeASave[0], layer=3) # pour la laisser afficher quand meme
+                                    self.map.group.add(self.routeASave[0], layer=2) # pour la laisser afficher quand meme
 
                                     self.airport_menu = None # au moment ou on crée la route, on ne veut pas que la box de l'aeroport s'affiche
                                     #
@@ -173,7 +171,7 @@ class Game:
                             self.selected_first_airport = airportSelected
 
                             self.temporary_route = FlightRoute(self.selected_first_airport,None, mouse_in_world_pos, is_temp=True)
-                            self.map.group.add(self.temporary_route, layer=3)
+                            self.map.group.add(self.temporary_route, layer=2)
 
                     routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos)
                     if routeSelected and not self.temporary_route: #on peut pas selectionné une route
@@ -207,8 +205,8 @@ class Game:
                     if self.route_menu.wasBuy and not self.route_menu.wantBuyNewPlane and self.route_menu.route.getNumberOfPlanes()<5:
                         self.route_menu.wantBuyNewPlane = True
                     if self.route_menu.wasBuy and self.route_menu.wantBuyNewPlane:
-                        plane = Plane(self.route_menu.route, speed=900, screen=self.screen)
-                        self.map.group.add(plane)
+                        plane = Plane(self.route_menu.route, player=self.player, screen=self.screen)
+                        self.map.group.add(plane, layer=4)
                         self.route_menu.wantBuyNewPlane = False
 
                                     
@@ -309,7 +307,7 @@ class Game:
 
     def save_route(self):
         final_route = self.routeASave[0]
-        self.map.group.add(final_route, layer=3)
+        self.map.group.add(final_route, layer=2)
         self.airportManager.addRoute(final_route)
         #routeASave = [route, airport]
         self.routeASave[1].addRoute(final_route)
@@ -317,7 +315,7 @@ class Game:
 
         plane = Plane(final_route, screen=self.screen, player=self.player)
         #final_route.addPlane(plane) Pas besoin, s'ajoute automatiquement dans plane.py
-        self.map.group.add(plane, layer=3)
+        self.map.group.add(plane, layer=4)
 
         self.routeASave = None
 
@@ -336,16 +334,17 @@ class Game:
         for obj in self.map.group.sprites():
             if isinstance(obj, Airport):
                 if obj.rect.collidepoint(mouse_in_world_pos):
-                    return obj
-                
+                    return obj    
         return False
                 
     def check_if_flightroute_is_clicked(self, mouse_in_world_pos):
         """
         verifie si une route a ete cliqué
         """
-        for obj in self.map.group.sprites():
+        # les routes sont sur le layer 2
+        for obj in self.map.group.get_sprites_from_layer(2):
             if isinstance(obj, FlightRoute):
+                # 2 est la sensibilité de la detection car la ligne est fine
                 if obj.is_select_point_near_from_route(mouse_in_world_pos, 2):
                     return obj
                 

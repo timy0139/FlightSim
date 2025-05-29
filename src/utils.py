@@ -6,7 +6,13 @@ LAT_MIN, LAT_MAX = 29.696, 70.97
 SCREEN_WIDTH = 1280
 SCREEN_HEIGHT = 720
 
+NOMBRE_MAXIMUM_ESCALE = 10
+HOVER_CHECK_DELAY = 80 # au lieu de faire toutes les X frames, on fait toutes le X ms, c'est un peu mieux en cas de lag etc
+MAX_ZOOM = 5
+MIN_ZOOM = 1
+INIT_ZOOM = 2
 
+SHOWFPS = True # constante pour acceder au debut facilement
 
 def setMapWidth(width):
     global MAP_WIDTH

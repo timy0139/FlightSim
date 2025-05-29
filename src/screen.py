@@ -1,7 +1,7 @@
 import pygame
 import utils
 
-SHOWFPS = False # constante pour acceder au debut facilement
+
 class Screen:
     def __init__(self):
         self.display = pygame.display.set_mode((utils.SCREEN_WIDTH, utils.SCREEN_HEIGHT)) # initialisation de la page
@@ -12,8 +12,8 @@ class Screen:
 
     def update(self):
         # on update la fenetre
-        pygame.display.flip() # update toute la fenetre
-        #pygame.display.update() # update que certaine region
+        #pygame.display.flip() # update toute la fenetre
+        pygame.display.update() # update que certaine region
 
 
         # on limite le nombre de fps
@@ -26,7 +26,7 @@ class Screen:
         self.deltatime = self.clock.get_time() # tps depuis la derniere frame
 
         # on affiche les FPS
-        if SHOWFPS:
+        if utils.SHOWFPS:
             fps = self.clock.get_fps()
             print(fps)
 
