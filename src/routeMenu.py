@@ -65,7 +65,8 @@ class RouteMenu:
                             4 : 1000000,
                             5 : 1400000,
                             6: 0}
-        self.price = int(self.route.getLength()) *500
+        
+        self.price = self.route.getPrice()
         for i in range(1,7):
             img = pygame.image.load(f"../assets/images/planes/level{i}.png").convert_alpha()
             self.plane_imageList.append(pygame.transform.scale(img, (self.plane_size, self.plane_size)))

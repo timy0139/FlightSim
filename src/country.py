@@ -61,8 +61,8 @@ class Country(pygame.sprite.Sprite):
 
         # les coordonné relative, c'est a dire que si je mets 0,0, alors ce sera pile en haut a gauche du rect de l'image du pays
         # car self.image.blit
-        countryNameText = self.font.render(name, True, (0, 0, 0))
-        self.countryNameText = pygame.transform.rotate(countryNameText, rotation)
+        countryNameText = self.font.render(name, True, (0, 0, 0))#.convert_alpha()
+        self.countryNameText = pygame.transform.rotate(countryNameText, rotation).convert_alpha()
         self.countryNameText_rect = countryNameText.get_rect(topleft=(co_textx, co_texty)) 
 
         

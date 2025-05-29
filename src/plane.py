@@ -4,41 +4,70 @@ from greatcircle import GreatCircle
 from touristGroup import TouristGroup
 from player import Player
 import math
+import numpy as np
+
 class Plane(pygame.sprite.Sprite):
+    rotation_cache = None
+    angle_step = 5
+
+    @classmethod
+    def initialize_rotation_cache(avion):
+        # on precalcul toutes les images de rotation pour aller plus vite plus tard
+        # et on les stockes avant le init, comme ca, on le realise une seule fois et apres c'est bon
+        if avion.rotation_cache is None:
+            avion.rotation_cache = {}
+            image_init = pygame.Surface((10, 10), pygame.SRCALPHA)
+            pygame.draw.polygon(image_init, (255, 0, 0), [(5, 0), (0, 10), (10, 10)])  # Triangle pointant vers le haut
+            for angle in range(0, 360, avion.angle_step):
+                rotated_image = pygame.transform.rotate(image_init, -angle).convert_alpha()
+                avion.rotation_cache[angle] = rotated_image
+
+
     def __init__(self, route:FlightRoute, screen, player,dir=1):
         super().__init__()
-        self.player:Player = player
-        self.route = route
-        self.screen = screen
+        # on calcul les images en cache si on l'a jamais fait avant
+        if Plane.rotation_cache is None:
+            Plane.initialize_rotation_cache()
 
-        self.startAirPort = route.start_airport
-        self.level = 1
-        self.levelMax = 6
-        self.endAirPort = route.end_airport
+        self.player:Player = player # data du player
+        self.route = route # la route sur laquelle l'avion est
+        self.screen = screen # screen
+
+        self.startAirPort = route.start_airport # aeroport de depart
+        self.endAirPort = route.end_airport # aeroport d'arrivé
+
+        self.level = 1 # niveau de l'avion maximal
+        self.levelMax = 6 # niveau de l'avion minimum
+
+        # vitesse de l'avion en fonction des ameliorations en kmh
         self.speedIni = {1 : 400,
                          2 : 500,
                          3 : 600,
                          4 : 700,
                          5 : 800,
                          6 : 1000}
+        # vitesse de l'avion pour que ce soit plus jouable
         self.speed ={1 : 400000,
                     2 : 500000,
                     3 : 600000,
                     4 : 700000,
                     5 : 800000,
                     6 : 1000000}
-        self.routeLenght = self.route.length
-        self.direction = dir
-
         
+        # longueur de la route
+        self.routeLenght = self.route.getLength()
+        self.direction = dir # direction de l'avion : 1 si de self.startAirport à self.endAirport, -1 sinon
+        self.last_angle = None  # on stock le dernier angle, comme ca on ne met pas a jour l'angle a chaque fois pour optimiser 
+        self.seuil_angle = 5  # seuil pour changement le chgmt d'angle
 
+        # prix de l'avion en fonction du niveau
         self.prix_amelioration = {2 : 800000,
                                   3 : 1200000,
                                   4 : 1800000,
                                   5 : 2500000,
                                   6 : 3500000
                                  }
-        
+        # combien coute l'avion par km de fonctionnement afin de calculer combien ca rapporte
         self.cout_operationel = {1 : 30,
                                  2 : 35,
                                  3 : 40,
@@ -47,14 +76,17 @@ class Plane(pygame.sprite.Sprite):
                                  6 : 75
                                 }
 
-        self.imageInit = pygame.Surface((10, 10), pygame.SRCALPHA)
-        pygame.draw.polygon(self.imageInit, (255, 0, 0), [(5, 0), (0, 10), (10, 10)])  # Triangle pointant vers le haut
-        self.image = self.imageInit.copy()  # Image pivotée
+        # image de l'avion
+        self.image = Plane.rotation_cache[0]
+        #pygame.draw.polygon(self.image, (255, 0, 0), [(5, 0), (0, 10), (10, 10)])  # Triangle pointant vers le haut
+        # image copier pour y operer une rotation
+        self.image = self.image.copy()
         self.rect = self.image.get_rect()
 
 
-        self.prevPos = None
+        self.prevPos = None # position precedente
 
+        # mise en place des coordonnées de depart et d'arrivé en fonction de plusieurs parametre
         if dir ==1:
             self.start_lon, self.start_lat = GreatCircle.cartesian_map_co_to_spherical_co(self.startAirPort.x, self.startAirPort.y)
             self.end_lon, self.end_lat = GreatCircle.cartesian_map_co_to_spherical_co(self.endAirPort.x, self.endAirPort.y)
@@ -64,7 +96,7 @@ class Plane(pygame.sprite.Sprite):
             self.start_lat_lon, self.start_lat = GreatCircle.cartesian_map_co_to_spherical_co(self.endAirPort.x, self.endAirPort.y)
             self.position = (self.endAirPort.x, self.endAirPort.y)
 
-
+        # mise en place de constante pour le calcul du chemin à empreinter car le chemin n'est pas une droite etant donné que la terre est une sphere
         self.p1 = GreatCircle.spherical_to_cartesian_co_3d(self.start_lon, self.start_lat)
         self.p2 = GreatCircle.spherical_to_cartesian_co_3d(self.end_lon, self.end_lat)
         self.theta = GreatCircle.angular_distance(self.p1, self.p2)
@@ -74,14 +106,15 @@ class Plane(pygame.sprite.Sprite):
         else:
             self.progress = 1.0
 
-        #self.framerate = 60 # variable temporaire envie l'initialisation d'un delta time qui permet de toujours aller a la meme vitesse peu import les fps
-        #Creation du delta time
-        #self.progress_per_frame = self.speed_per_frame()
+        # progression de l'avion par seconde
         self.progress_per_second = self.calculate_progress_per_second()
 
+        # bool pour savoir si l'avion est en train de charger des passagers
         self.isLoadingTourists = False
-        self.stopTimeRemaining = 0.0
+        # temps qu'il reste pour charger les passagers
+        self.stopTimeRemaining = 0.0 # A FAIRE : NE FONCTIONNE PAS TOUJOURS
 
+        # capacité de l'avion en fonction de son niveau
         self.capacity = {1 : 20,
                          2 : 40,
                          3 : 75,
@@ -89,16 +122,33 @@ class Plane(pygame.sprite.Sprite):
                          5 : 160,
                          6 : 220
                          }
+        # la liste de tous les touristes
         self.listeTouristes = []
+        # nombre de touriste au total
         self.nbTourist = 0
 
         self.update()
+        # on ajoute l'avion a une route
         self.route.addPlane(self)
 
 
+    def precalcul_trajectoire(self):
+        pass
+        # on cherche a creer un systeme qui précalcul le chemin car c'est toujours le meme
+        # je ne sais pas trop comment mettre ca en place vu qu'on fait avec une vitesse reel independante du nombre de fps
+        # A FAIRE
+        #progress = 0
+        #chemin=[]
+        #while progress < 1:
+        #    x,y,z = GreatCircle.parametrisationFormuleGreatCircle(self.theta, progress, self.p1, self.p2)
+        #    lon_in_rad, lat_in_rad = GreatCircle.cartesian_3d_to_spherical_co(x, y, z)
+        #    lon = math.degrees(lon_in_rad)
+        #    lat = math.degrees(lat_in_rad)
+        #    progress += self.progress_per_second()
+        #self.position = GreatCircle.spherical_to_cartesian_co_2d(lon, lat)
 
-        #self.onPlaneArrivesToAirport(self.startAirPort)# pour que quand l'avion soit crée, on recupere directement des touristes à l'aeroport de base
-        #fonctionne pas
+        
+
 
     def get_upgrade_price(self,new_level):
         return self.prix_amelioration[new_level]
@@ -138,6 +188,7 @@ class Plane(pygame.sprite.Sprite):
         return self.nbTourist / self.capacity[self.level]
     
     def win_revenu(self):
+        # fonction qui calcul le combien un avion va rapporter
         gain = self.nbTourist * int(self.routeLenght) * 1.5 * (1+(0.2*self.level))
         depense =int(self.routeLenght)*self.cout_operationel[self.level]
         if gain-depense < 1000:
@@ -153,6 +204,7 @@ class Plane(pygame.sprite.Sprite):
         return progress_per_sec
     
     def update_pos(self):
+        # on calcul la position suivant de l'avion
         self.prevPos = self.position[:]
         t = max(0.0, min(1.0, self.progress))
         x,y,z = GreatCircle.parametrisationFormuleGreatCircle(self.theta, t, self.p1, self.p2)
@@ -163,12 +215,15 @@ class Plane(pygame.sprite.Sprite):
         self.position = GreatCircle.spherical_to_cartesian_co_2d(lon, lat)
 
     def updateDir(self):
+        # on met a jour la direction
+
+        # si self.progress = 1, alors on est arrivé a l'aeroport final donc on depose et on charge les passagers puis on redemarre en changeant de direction
         if self.progress>= 1.0:
             self.progress = 1.0
             self.direction = -1
             self.win_revenu()
-            #print("vitesse",self.progress_per_second)
             self.onPlaneArrivesToAirport(self.endAirPort)
+        # meme fonction, si self.progress = 0, alors on est arrivé a l'autre aeroprt
         elif self.progress <= 0.0:
             self.progress = 0.0
             self.direction = 1
@@ -176,34 +231,46 @@ class Plane(pygame.sprite.Sprite):
             self.onPlaneArrivesToAirport(self.startAirPort)
 
     def updateProgress(self):
+        # on met a jour le progresse
         deltatime_secondes = self.screen.get_delta_time() / 1000 #pour mettre en seconde
+
+        # si on ne charge pas
         if not self.isLoadingTourists:
             self.progress += self.progress_per_second*deltatime_secondes* self.direction
             self.updateDir()
         else:
+            # si on charge
             self.stopTimeRemaining -= deltatime_secondes
             if self.stopTimeRemaining <= 0:
                 self.isLoadingTourists = False
 
     def updateRotation(self):
+        # c'est ici qu'on update la rotation
         if self.prevPos is None:  
             return
         
-        dx = self.position[0] - self.prevPos[0]
-        dy = self.position[1] - self.prevPos[1]
+        dx = self.position[0] - self.prevPos[0] # deplacement en x
+        dy = self.position[1] - self.prevPos[1] # deplacement en y
 
         angle_rad = math.atan2(dy, dx)
         angle = math.degrees(angle_rad)+90 # +90 adaption arbitraire pour avoir la pointe dans le bon sens initialement
 
-        self.image = pygame.transform.rotate(self.imageInit, -angle)
-        #evite que la position de l'avion soit impacté par sa rotation (probleme de barycentre sinon)
-        old_center = self.rect.center
-        self.rect = self.image.get_rect()
-        self.rect.center = old_center
+        #on arrondi a l'angle le plus proche des angles pré calculé dans le cache
+        # si on a un angle de 42° avec step de 5 : 52/5=8.4 le round = 8, *self.angle_step = 8*5 = 40deg et %360 car c'est un cercle
+        angle_round = round(angle/self.angle_step) * self.angle_step%360
+
+        # on limite le calcul
+        if self.last_angle == None or abs(angle_round - self.last_angle) >= self.seuil_angle:
+            #self.image = pygame.transform.rotate(self.imageInit, -angle)
+            self.image = self.rotation_cache[angle_round]
+            #evite que la position de l'avion soit impacté par sa rotation (probleme de barycentre sinon)
+            old_center = self.rect.center
+            self.rect = self.image.get_rect()
+            self.rect.center = old_center
+            self.last_angle = angle_round
 
 
     def onPlaneArrivesToAirport(self, airport):
-
         # detection de l'aeroport où on est et le suivant afin de savoir qu'elle touriste recuperer
         currentAirport = airport
         nextAirport = airport # juste pour eviter d'etre a None
@@ -212,7 +279,6 @@ class Plane(pygame.sprite.Sprite):
         else:
             nextAirport = self.startAirPort
 
-            
         self.putTouristDownAtAirport(currentAirport)
         self.putTouristInThePlan(currentAirport, nextAirport)
 
@@ -225,30 +291,35 @@ class Plane(pygame.sprite.Sprite):
         pass
 
     def putTouristInThePlan(self, airport, dest):
-        #
-        # A FAIRE : 
-        # si l'aeroport d'en face est plein est ce qu'on prend des voyageurs ??
-        # 
+        # cette fonction gere les touristes qui doivent prendre cet avion
 
-        #
-        # X A FAIRE X : FAIT
-        # QUAND L'AVION CHARGE, IL FAUT LE FAIRE S'ARRETER, 1SEC SI CHARGE A 100%, 0.5 SI A 50% ET PROPORTIONNALITE
-        #
+        # d'abord on recupere tous les touristes de l'aeroport qui veulent aller à l'aeroport de destination de notre avion
         touristFromAirport = airport.getTouristListByNextConnection(dest)
 
-        for touristGrp in touristFromAirport:
+
+        for touristGrp in touristFromAirport: # pour chaque groupe de touriste
+
+            # si tout le monde tiens dans l'avion alors on les ajouts simplement a l'avion
             if touristGrp.getPopulation() + self.nbTourist <= self.capacity[self.level]:
                 self.listeTouristes.append(TouristGroup(touristGrp.getPopulation(), touristGrp.getDestination(), touristGrp.getNextConnection()))
                 self.nbTourist += touristGrp.getPopulation()
+            # si ce n'est pas le cas, imaginons qu'il reste 4 places et que c'est un groupe de 7, alors on en prend 4 et on en laisse 3 à l'aeroport
             elif touristGrp.getPopulation() + self.nbTourist >= self.capacity[self.level]:
                 self.listeTouristes.append(TouristGroup(self.capacity[self.level]-self.nbTourist, touristGrp.getDestination(), dest))
                 self.nbTourist = self.capacity[self.level]
 
+            # si l'avion est plein alors on repart de l'autre coté
             if self.nbTourist == self.capacity[self.level]:
                 #print(f"{airport.name} : {[str(tourist) for tourist in self.listeTouristes]}")
                 airport.removeTourist(self.listeTouristes.copy()) # le copy est necessaire, sinon, je sais pas pourquoi mais dans la fonction ca modifie directement listeTouristes
-                return self.listeTouristes
+
+                # et on attend X secondes (pour l'instant 1, a voir avec l'equilibrage) pour simuler le chargement d'un avion
+                self.stopTimeRemaining = 1 * 1.0 # le ration = 1 vu que l'avion est complet
+                self.isLoadingTourists = True
+
+                return self.listeTouristes # pour arreter la boucle for
         
+        # si il y a des touristes, on calcul le temps que l'avion va prendre pour charger les passagers
         if self.nbTourist > 0:
             ratio = self.nbTourist / self.capacity[self.level]
             self.stopTimeRemaining = ratio * 1.0 # si jamais on veut changer apres
@@ -256,6 +327,7 @@ class Plane(pygame.sprite.Sprite):
 
 
         #print(f"Aeroport de depart : {airport.name} : {[str(tourist) for tourist in self.listeTouristes]}")
+        # puis a la fin, on supprime les touristes de l'aeroport qui sont maintenant dans l'avion
         airport.removeTourist(self.listeTouristes.copy()) # le copy est necessaire, sinon, je sais pas pourquoi mais dans la fonction ca modifie directement listeTouristes
         return self.listeTouristes
 
@@ -263,9 +335,11 @@ class Plane(pygame.sprite.Sprite):
         #print(touristsFromAirport)
 
     def draw(self):
+        # mise a jour du barycentre de notre avion
         self.rect.center=self.position
 
     def update(self):
+        # update de l'avion
         self.updateProgress()
         if not self.isLoadingTourists:
             self.update_pos()
