@@ -3,7 +3,7 @@ from screen import Screen
 class Player:
     def __init__(self,screen):
 
-        self.argent = 2000000000 # argent du joueur
+        self.argent = 400000000 # argent du joueur
         self.previousArgent = self.argent # nombre d'argent a la frame d'avant 
         self.gemme = 20 # nombre de gemme
         self.previousGemme = self.gemme # nombre de gemme a la frame d'avant

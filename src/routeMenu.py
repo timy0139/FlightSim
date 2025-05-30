@@ -32,9 +32,11 @@ class RouteMenu:
 
 
         self.initBuyButton_image = pygame.image.load("../assets/images/enableButton.png").convert_alpha()
+        self.disabledInitBuyButton_image = pygame.image.load("../assets/images/disabledButton.png").convert_alpha()
         self.initBuyButton_height = 55
         self.initBuyButton_width = self.initBuyButton_height*76/16
         self.initBuyButton_image = pygame.transform.scale(self.initBuyButton_image, (self.initBuyButton_width, self.initBuyButton_height))
+        self.disabledInitBuyButton_image = pygame.transform.scale(self.disabledInitBuyButton_image, (self.initBuyButton_width, self.initBuyButton_height))
 
         self.initBuyButton_rect = pygame.Rect(((self.screen_size[0] - self.initBuyButton_width) // 2), 408, self.initBuyButton_width, self.initBuyButton_height)
 
@@ -94,13 +96,18 @@ class RouteMenu:
 
 
     def showBuyData(self, price, titre):
-        self.screen.get_display().blit(self.initBuyButton_image, self.initBuyButton_rect)
+        if self.player.get_argent() >= price:
+            priceText = self.fontMedium.render(str(price), True, (0,0,0))
+            self.screen.get_display().blit(self.initBuyButton_image, self.initBuyButton_rect)
+        else:
+            priceText = self.fontMedium.render(str(price), True, (150,150,150))
+            self.screen.get_display().blit(self.disabledInitBuyButton_image, self.initBuyButton_rect)
+
         
         buyTitleText = self.fontBig_bold.render(titre, True, (0,0,0))
         buyTitleText_rect = buyTitleText.get_rect(center=(645, 230))
         self.screen.get_display().blit(buyTitleText, buyTitleText_rect)
 
-        priceText = self.fontMedium.render(price, True, (0,0,0))
         priceText_rect = buyTitleText.get_rect(center=(675, 437))
         self.screen.get_display().blit(priceText, priceText_rect)
 
@@ -167,7 +174,7 @@ class RouteMenu:
         self.showBuyPlane()
         
         if not self.wasBuy:
-            self.showBuyData(str(self.price), "Acheter la ligne")
+            self.showBuyData(self.price, "Acheter la ligne")
             self.showLockedPlane(4)
         else:
             if 5-self.route.getNumberOfPlanes() > 0:
@@ -178,7 +185,7 @@ class RouteMenu:
         if self.wasBuy and self.wantBuyNewPlane:
             if 5-self.route.getNumberOfPlanes()>0:
                 price = self.plane_price[self.route.getNumberOfPlanes()+1]
-                self.showBuyData(str(price), "Acheter un avion")
+                self.showBuyData(price, "Acheter un avion")
                 self.showLockedPlane(5-self.route.getNumberOfPlanes())  
         if self.wasBuy and not self.wantBuyNewPlane:
             self.showTitle()
