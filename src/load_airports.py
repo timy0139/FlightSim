@@ -40,5 +40,5 @@ def load_airports(screen, group, airportManager):
                             # x             y      screen   name        country_name
         #print(airport)
         aeroport = Airport(airport[0], airport[1], screen, airport[2], airport[3], airportManager)
-        group.add(aeroport)
+        group.add(aeroport, layer=3)
         airportManager.addAirport(aeroport)

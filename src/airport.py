@@ -46,6 +46,7 @@ class Airport(pygame.sprite.Sprite):
                                #vert     #vert vers orange  #orange clair #orange foncé  #rouge     #rouge foncé   #noir
         self.colorPalette = [(11,163,78), (130, 184, 15),   (255,146,72), (231,113,41), (219,40,28),(176, 28, 18), (7,5,16)]
         self.color = self.colorPalette[0]
+        self.previousColorStatus = self.color # variable afin de re draw l'aeroport uniquement quand necessaire
 
         self.routeList = []
         
@@ -57,7 +58,9 @@ class Airport(pygame.sprite.Sprite):
 
         self.draw()
 
-
+    def getRect(self):
+        return self.rect
+    
     def setShow(self, val):
         self.show = val
 
@@ -190,6 +193,8 @@ class Airport(pygame.sprite.Sprite):
             self.color = self.colorPalette[5]
         elif proportion_of_capacity >= 1.1:
             self.color = self.colorPalette[-1]
+        else:
+            self.color = self.colorPalette[0]
     
     def update_deltatimeBetweenAddPpl(self):
         self.deltatimeBetweenAddPpl = 2*random.gauss(1, 0.1) #moyenne, ecart type
@@ -248,7 +253,10 @@ class Airport(pygame.sprite.Sprite):
             self.update_time()
             self.update_population()
             self.update_color()
-            self.draw()
+
+            if self.previousColorStatus != self.color:
+                self.draw()
+        self.previousColorStatus = self.color
 
         
 

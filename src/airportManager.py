@@ -1,4 +1,5 @@
 from greatcircle import GreatCircle
+import utils
 
 class AirportManager:
     """cette class a pour objectif de generer les aeroports dans le globalité
@@ -39,16 +40,20 @@ class AirportManager:
     def addUnloackedAirports(self, airport):
         self.unloackedAirports.append(airport)
         self.updateDistanceMatrice(airport)
+        self.updateMatriceRoute()
+
 
     def addRoute(self, route):
-        self.routes.append(route) #petite erreur d'inattention, avant c'etait self.airport
-        # on remet les chemin deja calculé à 0 car on a mis a jour les routes
-        self.pathList = {}
-        self.updateMatriceRoute(route)
+        if route not in self.routes:
 
-        # on ajoute les routes dans les airports individuel aussi :
-        route.start_airport.addRoute(route)
-        route.end_airport.addRoute(route)
+            self.routes.append(route) #petite erreur d'inattention, avant c'etait self.airport
+            route.start_airport.addRoute(route)
+            route.end_airport.addRoute(route)
+            # on remet les chemin deja calculé à 0 car on a mis a jour les routes
+            self.pathList = {}
+            self.updateMatriceRoute(route)
+            # on ajoute les routes dans les airports individuel aussi :
+            
         
         
 
@@ -101,7 +106,7 @@ class AirportManager:
     # ALORS ON FAIT UN PEU COMME LA FONCTION D'AVANT POUR AGRANDIR LA MATRICE
     #######################################
     #
-    def updateMatriceRoute(self, route): 
+    def updateMatriceRoute(self, route=None): 
         # on recreer tout a chaque fois car c'est plus facile 
         # mais on peut ne pas faire comme ca, peut contre c'est un peu plus difficle
         n = len(self.unloackedAirports)
@@ -112,7 +117,15 @@ class AirportManager:
 
         for i in range(n):
             self.matriceRoutes[i][i] = 0
+
         for route in self.routes:
+            i = airport_to_index[route.start_airport]
+            j = airport_to_index[route.end_airport]
+            self.matriceRoutes[i][j] = route.length
+            self.matriceRoutes[j][i] = route.length
+
+        # on ajoute la nouvelle route
+        if route:
             i = airport_to_index[route.start_airport]
             j = airport_to_index[route.end_airport]
             self.matriceRoutes[i][j] = route.length
@@ -126,13 +139,7 @@ class AirportManager:
         # londres new york, londres paris, londres brest, paris brest, paris new york, brest new york
         for i in range(len(path)):
             for j in range(i+1, len(path)):
-
                 if (path[i].name, path[j].name) not in self.pathList.keys():
                     if (path[j].name, path[i].name) not in self.pathList.keys():
-
-                        #
-                        # A FAIRE : 
-                        # 10 CORRESPOND AU NOMBRE MAX D'ESCALE DONC IL FAUT LE MODIFIER
-                        #
-                        if len(path[i:j+1])<=10 and len(path[i:j+1])>1:
+                        if len(path[i:j+1])<=utils.NOMBRE_MAXIMUM_ESCALE and len(path[i:j+1])>1:
                             self.pathList[(path[i].name, path[j].name)] = path[i:j+1]

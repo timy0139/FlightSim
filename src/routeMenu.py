@@ -65,7 +65,8 @@ class RouteMenu:
                             4 : 1000000,
                             5 : 1400000,
                             6: 0}
-        self.price = int(self.route.getLength()) *500
+        
+        self.price = self.route.getPrice()
         for i in range(1,7):
             img = pygame.image.load(f"../assets/images/planes/level{i}.png").convert_alpha()
             self.plane_imageList.append(pygame.transform.scale(img, (self.plane_size, self.plane_size)))
@@ -205,7 +206,7 @@ class RouteMenu:
                 valid = self.player.depense(price)
                 if valid:
                     plane = Plane(self.route, screen=self.screen, player=self.player)
-                    self.map.group.add(plane)
+                    self.map.group.add(plane, layer=4)
                     self.btnBuyPlaneLock_rect = pygame.Rect(0, 0, 0, 0)
                     self.wantBuyNewPlane = False
         
