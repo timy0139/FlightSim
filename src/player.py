@@ -2,15 +2,17 @@ import pygame
 from screen import Screen
 class Player:
     def __init__(self,screen):
+
         self.argent = 2000000000 # argent du joueur
         self.previousArgent = self.argent # nombre d'argent a la frame d'avant 
-        self.gemme = 0 # nombre de gemme
+        self.gemme = 20 # nombre de gemme
         self.previousGemme = self.gemme # nombre de gemme a la frame d'avant
         self.screen:Screen = screen # screen
         self.nb_country_unlock = 0 # nombre de pays debloqué au total
         self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 18) # chargement de la font
         self.money_draw() # on dessine l'argent
         self.gemme_draw() # on dessine les gemmes
+
 
 
     def get_nb_country_unlock(self):
@@ -42,7 +44,7 @@ class Player:
         self.gemme += gain
 
     def loose_gemme(self, cout):
-        if self.cout <= self.gemme:
+        if cout <= self.gemme:
             self.gemme -= cout
             #print("achat effectué")
             return True
