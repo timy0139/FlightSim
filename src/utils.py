@@ -13,7 +13,7 @@ MIN_ZOOM = 1
 INIT_ZOOM = 2
 
 SHOWFPS = True # constante pour acceder au debut facilement
-
+FPS = 60
 def setMapWidth(width):
     global MAP_WIDTH
     MAP_WIDTH = width

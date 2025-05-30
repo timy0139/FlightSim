@@ -7,7 +7,7 @@ class Screen:
         self.display = pygame.display.set_mode((utils.SCREEN_WIDTH, utils.SCREEN_HEIGHT)) # initialisation de la page
         pygame.display.set_caption("FlightSim") # nom de la fenetre
         self.clock = pygame.time.Clock() # initialisation de la clock
-        self.framerate = 60 # nombre de fps voulu
+        self.framerate = utils.FPS # nombre de fps voulu
         self.deltatime = 0.0 # delta time pour avoir une gestion du temps reel
 
     def update(self):
