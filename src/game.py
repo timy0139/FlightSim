@@ -196,12 +196,14 @@ class Game:
                 if event.key == pygame.K_RETURN and self.route_menu and self.route_menu.show == True:
                     if not self.route_menu.wasBuy:
                         self.route_menu.wasBuy = True
-                    if self.route_menu.wasBuy and not self.route_menu.wantBuyNewPlane and self.route_menu.route.getNumberOfPlanes()<5:
+                    if self.route_menu.wasBuy and not self.route_menu.wantBuyNewPlane and 0<self.route_menu.route.getNumberOfPlanes()<5:
                         self.route_menu.wantBuyNewPlane = True
                     if self.route_menu.wasBuy and self.route_menu.wantBuyNewPlane:
-                        plane = Plane(self.route_menu.route, speed=900, screen=self.screen)
-                        self.map.group.add(plane)
+                        plane = Plane(self.route_menu.route, screen=self.screen, player=self.player)
+                        self.map.group.add(plane, layer=4)
                         self.route_menu.wantBuyNewPlane = False
+                    if self.route_menu.wasBuy and self.route_menu.show == True and self.routeASave != None:
+                            self.save_route()
 
                                     
             #
