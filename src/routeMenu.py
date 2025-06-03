@@ -3,6 +3,7 @@ from button import Button
 from plane import Plane
 from flightroute import FlightRoute
 from player import Player
+import json
 class RouteMenu:
     def __init__(self, screen, map, route, player, isShow=False, wasBuy=None):
         self.screen = screen
@@ -15,6 +16,14 @@ class RouteMenu:
         self.width = (self.height*208)/100
 
         self.screen_size = self.screen.get_size()
+
+        #lecture du fichier json
+        with open("game_data.json") as f:
+            data = json.load(f)
+        routeMenu_data = data["routeMenu"]
+
+        #les clefs sont des strings donc on les convertit
+        self.plane_price = {int(clef): value for clef, value in routeMenu_data["plane_price"].items()}
 
         self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 18)
         self.fontSm = pygame.font.Font("../assets/fonts/PixelFont.ttf", 14)
@@ -59,12 +68,7 @@ class RouteMenu:
         self.plane_imageList = []
         self.plane_size = 75
 
-        self.plane_price = {1 : 0,
-                            2 : 600000,
-                            3 : 750000,
-                            4 : 1000000,
-                            5 : 1400000,
-                            6: 0}
+
         self.price = int(self.route.getLength()) *500
         for i in range(1,7):
             img = pygame.image.load(f"../assets/images/planes/level{i}.png").convert_alpha()
@@ -181,7 +185,7 @@ class RouteMenu:
                 self.showLockedPlane(5-self.route.getNumberOfPlanes())  
         if self.wasBuy and not self.wantBuyNewPlane:
             self.showTitle()
-            #pygame.draw.rect(self.screen.get_display(), (255, 0, 0), self.btnBuy_rect)
+            #pygame.draw.rect(self.screen.get_display(), (255, 0, 0), self.btnBuy_rect)            
 
 
     def handle_button(self, mouse_pos):

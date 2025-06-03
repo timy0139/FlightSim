@@ -4,6 +4,8 @@ from greatcircle import GreatCircle
 from touristGroup import TouristGroup
 from player import Player
 import math
+import json
+
 class Plane(pygame.sprite.Sprite):
     def __init__(self, route:FlightRoute, screen, player,dir=1):
         super().__init__()
@@ -15,37 +17,21 @@ class Plane(pygame.sprite.Sprite):
         self.level = 1
         self.levelMax = 6
         self.endAirPort = route.end_airport
-        self.speedIni = {1 : 400,
-                         2 : 500,
-                         3 : 600,
-                         4 : 700,
-                         5 : 800,
-                         6 : 1000}
-        self.speed ={1 : 400000,
-                    2 : 500000,
-                    3 : 600000,
-                    4 : 700000,
-                    5 : 800000,
-                    6 : 1000000}
+
+        #lecture du fichier json
+        with open("game_data.json") as f:
+            data = json.load(f)
+        plane_data = data["plane"]
+
+        #les clefs sont des strings donc on les convertit
+        self.speedIni = {int(clef): value for clef, value in plane_data["speedIni"].items()}
+        self.speed = {int(clef): value for clef, value in plane_data["speed"].items()}
+        self.prix_amelioration = {int(clef): value for clef, value in plane_data["prix_amelioration"].items()}
+        self.cout_operationel = {int(clef): value for clef, value in plane_data["cout_operationel"].items()}
+        self.capacity = {int(clef): value for clef, value in plane_data["capacity"].items()}
         self.routeLenght = self.route.length
         self.direction = dir
 
-        
-
-        self.prix_amelioration = {2 : 800000,
-                                  3 : 1200000,
-                                  4 : 1800000,
-                                  5 : 2500000,
-                                  6 : 3500000
-                                 }
-        
-        self.cout_operationel = {1 : 30,
-                                 2 : 35,
-                                 3 : 40,
-                                 4 : 50,
-                                 5 : 60,
-                                 6 : 75
-                                }
 
         self.imageInit = pygame.Surface((10, 10), pygame.SRCALPHA)
         pygame.draw.polygon(self.imageInit, (255, 0, 0), [(5, 0), (0, 10), (10, 10)])  # Triangle pointant vers le haut
@@ -82,13 +68,6 @@ class Plane(pygame.sprite.Sprite):
         self.isLoadingTourists = False
         self.stopTimeRemaining = 0.0
 
-        self.capacity = {1 : 20,
-                         2 : 40,
-                         3 : 75,
-                         4 : 120,
-                         5 : 160,
-                         6 : 220
-                         }
         self.listeTouristes = []
         self.nbTourist = 0
 
