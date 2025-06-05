@@ -11,7 +11,7 @@ class Menu:
         self.clock = screen.clock
 
         self.BG = pygame.image.load("../assets/graphics/fond3.png")
-        self.bg_height = 1024*0.7
+        self.bg_height = utils.SCREEN_HEIGHT
         self.bg_width = self.bg_height*3420/1024
         self.BG = pygame.transform.scale(self.BG, (self.bg_width, self.bg_height))
         self.bg_position = 0
@@ -19,11 +19,17 @@ class Menu:
 
 
         self.bg_pause = pygame.image.load("../assets/graphics/image.png")
-        self.bg_pause_height = 1024*0.7
+        self.bg_pause_height = utils.SCREEN_HEIGHT
         self.bg_pause_width = self.bg_pause_height*1820/1024
         self.bg_pause = pygame.transform.scale(self.bg_pause, (self.bg_pause_width, self.bg_pause_height))
-
         self.backgroud_pause_rect = pygame.Rect(0, 0, self.bg_pause_width, self.bg_pause_height)
+
+
+        self.bg_save = pygame.image.load("../assets/graphics/fondSave3.png")
+        self.bg_save_width = utils.SCREEN_WIDTH
+        self.bg_save_height = 1024*self.bg_save_width/1536
+        self.bg_save = pygame.transform.scale(self.bg_save, (self.bg_save_width, self.bg_save_height))
+        self.backgroud_save_rect = pygame.Rect(0, 0, self.bg_save_width, self.bg_save_height)
 
 
 
@@ -60,7 +66,7 @@ class Menu:
         self.ciel_rect = pygame.Rect(0,0, self.ciel_width,self.ciel_height)
 
 
-        self.herbe_height = 106*0.85+4
+        self.herbe_height = 106*0.85+7
         self.herbe_width = self.herbe_height*2361/106
         self.herbepos = 0
         self.herbe = pygame.image.load("../assets/graphics/arbre.png")
@@ -156,6 +162,8 @@ class Menu:
                             return self.options()
                         if QUIT_BUTTON.checkForInput(MENU_MOUSE_POS):
                             return "quit"
+                        if LOAD_BUTTON.checkForInput(MENU_MOUSE_POS):
+                            return self.load_menu()
                         
             if self.wantPlayGame:
                 self.animationPlayGame()
@@ -260,6 +268,40 @@ class Menu:
                     if event.button == 1 :
                         if Option_back.checkForInput(OPTIONS_MOUSE_POS):
                             return None
+                        
+
+            pygame.display.update()
+            self.clock.tick(60)
+
+    def load_menu(self):
+        loadmenu = True
+        display = self.screen.get_display()
+
+        while loadmenu == True:
+            self.display.blit(self.bg_save, self.backgroud_save_rect)
+
+            MOUSE_POS = pygame.mouse.get_pos()
+
+
+            BACK_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"), width=300, height=300*32/112, pos=(135,50),
+                     text_input="RETOUR", font=self.get_font(22), base_color="#000000", hovering_color="#333333")
+            
+
+            for button in [BACK_BUTTON]:
+                button.changeColor(MOUSE_POS)
+                button.update(self.display)
+                
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    sys.exit()
+                if event.type == pygame.MOUSEBUTTONUP:
+                    if event.button == 1 :
+                        if BACK_BUTTON.checkForInput(MOUSE_POS):
+                            loadmenu=False
+                            return 
+
+                
 
             pygame.display.update()
             self.clock.tick(60)
@@ -269,7 +311,7 @@ class Menu:
         display = self.screen.get_display()  # Récupère l'écran principal
 
         while paused:
-            display.fill((30, 30, 30))  # Fond sombre pour le menu pause
+           
             self.display.blit(self.bg_pause, self.backgroud_pause_rect)
 
             PAUSE_MOUSE_POS = pygame.mouse.get_pos()
