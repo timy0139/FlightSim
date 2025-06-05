@@ -177,7 +177,7 @@ class Menu:
     def animationPlayGame(self):
         if self.wantPlayGame:
             
-            if self.animationProgress > 4:
+            if self.animationProgress > utils.ANIMATION_DELAY: 
                 self.animationFinish = True
 
             self.animationProgress += self.clock.get_time()/1000
