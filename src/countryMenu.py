@@ -34,10 +34,12 @@ class CountryMenu:
         self.moneyIcon_image = pygame.transform.scale(self.moneyIcon_image, (self.moneyIconSize, self.moneyIconSize))
         self.moneyIcon_rect = pygame.Rect(683, 313, self.moneyIconSize, self.moneyIconSize) 
 
+        self.disabledBuyButton_image = pygame.image.load("../assets/images/disabledButton.png").convert_alpha()
         self.buyButton_image = pygame.image.load("../assets/images/enableButton.png").convert_alpha()
         self.buyButton_height = 60
         self.buyButton_width = self.buyButton_height*76/16
         self.buyButton_image = pygame.transform.scale(self.buyButton_image, (self.buyButton_width, self.buyButton_height))
+        self.disabledBuyButton_image = pygame.transform.scale(self.disabledBuyButton_image, (self.buyButton_width, self.buyButton_height))
         self.buyButton_rect = pygame.Rect(((self.screen_size[0] - self.buyButton_width) // 2),300, self.buyButton_width, self.buyButton_height)
 
     def getShow(self):
@@ -57,10 +59,15 @@ class CountryMenu:
 
         #prix du pays
         self.price = int(100000*(1.5**self.player.get_nb_country_unlock()))
-        priceText = self.fontMedium.render(str(self.price), True, (0,0,0))
-        priceText_rect = buyTitleText.get_rect(topleft=(564, 315))
 
-        self.screen.get_display().blit(self.buyButton_image, self.buyButton_rect)
+        if self.player.get_argent() >= self.price:
+            priceText = self.fontMedium.render(str(self.price), True, (0,0,0))
+            self.screen.get_display().blit(self.buyButton_image, self.buyButton_rect)
+        else:
+            priceText = self.fontMedium.render(str(self.price), True, (150,150,150))
+            self.screen.get_display().blit(self.disabledBuyButton_image, self.buyButton_rect)
+
+        priceText_rect = buyTitleText.get_rect(topleft=(564, 315))
         self.screen.get_display().blit(self.moneyIcon_image, self.moneyIcon_rect)
         self.screen.get_display().blit(priceText, priceText_rect)
 
@@ -68,13 +75,17 @@ class CountryMenu:
 
         if self.price < self.player.get_argent():
             self.player.depense(self.price)
-            self.player.win_gemme(1)
+            # il faut jouer l'animation
+
+            self.player.playAnimation(2) # on joue l'animation de gain de gemme
+            #self.player.win_gemme(1)
             self.show = False # on affiche plus le menu
             self.country.setIsBuy(True) # on change l'etat d'achat du pays selectionné
 
             #for airport in self.country.getAirports(): finalement non, gestion en interne
             #    airport.setShow(True)
             #self.country.gestionApparitionAirport()
+
             self.player.new_country()
 
 

@@ -22,7 +22,7 @@ class Game:
     def __init__(self):
         self.running = False
         self.screen = Screen()
-        self.player:Player = Player(self.screen)
+        self.player:Player = Player(self.screen, self) # dans player on envoie game pour recuperer la position du dernier clique au moment de joueur l'animation
         self.menu = Menu(self.screen)
         self.airportManager = AirportManager()
         self.map = Map(self.screen, self.airportManager)
@@ -44,6 +44,10 @@ class Game:
 
         self.hoverCountry = None # le pays qui est hover actuellement
         self.last_hover_check = 0.0 # temps de la derniere fois où on a fait le check du hover
+
+
+        self.last_click_co = (0,0) # on recupere ici les coordonnées du dernier clique afin de gerer une animation avec les gemmes
+        # (au clique gauche)
    
 
     def get_width(self):
@@ -51,6 +55,9 @@ class Game:
     
     def get_height(self):
         return utils.MAP_HEIGHT
+    
+    def get_last_click(self):
+        return self.last_click_co
     
     
     def handle_events(self):
@@ -104,6 +111,7 @@ class Game:
                 
 
                 if event.button == 1:
+                    self.last_click_co = mouse_pos
                     """temportaire"""
                     # affiche la où on clique sur la carte
                     #v= GreatCircle.cartesian_map_co_to_spherical_co(mouse_in_world_pos[0], mouse_in_world_pos[1])
