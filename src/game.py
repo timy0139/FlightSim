@@ -96,7 +96,7 @@ class Game:
 
                     country = self.check_if_country_is_clicked(mouse_in_world_pos)
                     if country and not self.isHudShow and not self.temporary_route: 
-                        # si on a une rotue temporaire et qu'on la relache sur un pays, ca nous ouvre le menu, il ne faut pas
+                        # si on a une route temporaire et qu'on la relache sur un pays, ca nous ouvre le menu, il ne faut pas
                         if country.getIsBuy() == False:
                             self.country_menu = CountryMenu(self.screen, country, self.player)
                             self.isHudShow = True
@@ -186,6 +186,9 @@ class Game:
                     # Gestion de route_menu
                     elif self.route_menu:
                         self.route_menu.setShow(False)
+                        if not self.route_menu.wasBuy and self.routeASave:  
+                            self.map.group.remove(self.routeASave[0])
+                            self.routeASave = None
                         self.route_menu = None
                         self.isHudShow = False
                     # Gestion de airport_menu
@@ -193,17 +196,36 @@ class Game:
                         self.airport_menu = None
                         self.isHudShow = False
 
-                if event.key == pygame.K_RETURN and self.route_menu and self.route_menu.show == True:
-                    if not self.route_menu.wasBuy:
-                        self.route_menu.wasBuy = True
-                    if self.route_menu.wasBuy and not self.route_menu.wantBuyNewPlane and 0<self.route_menu.route.getNumberOfPlanes()<5:
-                        self.route_menu.wantBuyNewPlane = True
-                    if self.route_menu.wasBuy and self.route_menu.wantBuyNewPlane:
-                        plane = Plane(self.route_menu.route, screen=self.screen, player=self.player)
-                        self.map.group.add(plane, layer=4)
-                        self.route_menu.wantBuyNewPlane = False
-                    if self.route_menu.wasBuy and self.route_menu.show == True and self.routeASave != None:
+                if event.key == pygame.K_RETURN:
+                    if self.route_menu and self.route_menu.show == True:
+                        if not self.route_menu.wasBuy:
+                            self.route_menu.wasBuy = True
+                        if self.route_menu.wasBuy and not self.route_menu.wantBuyNewPlane and 0<self.route_menu.route.getNumberOfPlanes()<5:
+                            self.route_menu.wantBuyNewPlane = True
+                        if self.route_menu.wasBuy and self.route_menu.show == True and self.routeASave != None:
                             self.save_route()
+                        if self.route_menu.wasBuy and self.route_menu.wantBuyNewPlane:
+                            plane = Plane(self.route_menu.route, screen=self.screen, player=self.player)
+                            self.map.group.add(plane, layer=4)
+                            self.route_menu.wantBuyNewPlane = False
+                        elif self.route_menu.route.getNumberOfPlanes() == 5:
+                            self.route_menu  = None
+                            self.isHudShow = False
+                        
+                    if self.plane_menu and self.plane_menu.show == True:
+                        if self.plane_menu.plane.getLevel() < self.plane_menu.plane.getLevelMax():
+                            if self.player.depense(self.plane_menu.plane.get_upgrade_price(self.plane_menu.plane.getLevel()+1)):
+                                self.plane_menu.plane.upgrade()
+                                self.plane_menu.plane.setprogress_per_second(self.plane_menu.plane.calculate_progress_per_second())
+                        else:
+                            self.plane_menu = None
+                            self.isHudShow = False
+
+                    if self.country_menu and self.country_menu.show == True:
+                        self.country_menu.onBuy()
+                        if self.country_menu.getShow() == False:
+                            self.country_menu = None
+                            self.isHudShow = False
 
                                     
             #
