@@ -22,7 +22,8 @@ class Map:
         self.load_map("mapEurope")
 
 
-
+    def getZoom(self):
+        return self.zoom_level
     
     def load_map(self, map: str):
         """
@@ -46,7 +47,7 @@ class Map:
         utils.setMapWidth(self.tmx_data.width * self.tmx_data.tilewidth)
         utils.setMapHeight(self.tmx_data.height * self.tmx_data.tileheight)
 
-        load_airports(self.screen, self.group, self.airportManager)
+        load_airports(self.screen, self.group, self.airportManager, map=self)
         self.load_all_countries()
 
 

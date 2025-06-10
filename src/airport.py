@@ -2,7 +2,7 @@ import pygame
 import random
 from touristGroup import TouristGroup
 from touristGestion import TouristGestion
-
+from airportName import AirportName
 
 class Airport(pygame.sprite.Sprite):
     def __init__(self, x, y, screen, name="Airport1",country_name="France", airport_manager=None):
@@ -52,13 +52,21 @@ class Airport(pygame.sprite.Sprite):
         
         self.show = True # si le pays a été acheté, alors on affiche l'aeroport
 
+        self.wasHover = False # afin de savoir si le pays a ete hover pour afficher son nom
+
         
         self.image:pygame.Surface = pygame.Surface((20, 20), pygame.SRCALPHA)
         self.rect = pygame.Rect(0,0,0,0) # mis a jour dans update
         self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 15)
 
+
+
         self.draw()
 
+    def getHover(self):
+        return self.wasHover
+    def setHover(self, val):
+        self.wasHover=val
 
     def setShow(self, val):
         self.show = val

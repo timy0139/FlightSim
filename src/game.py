@@ -363,7 +363,8 @@ class Game:
         for airport in self.map.group.sprites():
             if isinstance(airport, Airport):
                 if airport.rect.collidepoint(mouse_in_world_pos):
-                    airport.drawAfficheName()
+                    #print(airport.getName())
+                    airport.setHover(True)
               
 
     

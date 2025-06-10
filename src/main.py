@@ -1,8 +1,8 @@
 import pygame
+pygame.init()
 
 from game import Game
 
-pygame.init()
 
 import cProfile
 import pstats
