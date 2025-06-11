@@ -42,6 +42,7 @@ def load_airports(screen, group, airportManager, map):
         aeroport = Airport(airport[0], airport[1], screen, airport[2], airport[3], airportManager)
         airportName = AirportName(screen=screen, map=map ,airport=aeroport, isShow=True) # affichage du nom de l'aeroport
 
-        group.add(aeroport)
+        group.add(aeroport, layer=3)
         group.add(airportName)
+
         airportManager.addAirport(aeroport)

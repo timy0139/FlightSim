@@ -1,6 +1,10 @@
+import pygame
 class Button():
-	def __init__(self, image, pos, text_input, font, base_color, hovering_color):
+	def __init__(self, image,width,height, pos, text_input, font, base_color, hovering_color):
 		self.image = image
+		self.width=width
+		self.height=height
+		self.image = pygame.transform.scale(self.image, (self.width, self.height))
 		self.x_pos = pos[0]
 		self.y_pos = pos[1]
 		self.font = font
@@ -9,7 +13,7 @@ class Button():
 		self.text_input = text_input
 		self.text = self.font.render(self.text_input, True, self.base_color)
 		self.rect = self.image.get_rect(center=(self.x_pos, self.y_pos))
-		self.text_rect = self.text.get_rect(center=(self.x_pos, self.y_pos))
+		self.text_rect = self.text.get_rect(center=(self.x_pos, self.y_pos+5))
 
 	def update(self, screen):
 		if self.image is not None:

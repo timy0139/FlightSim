@@ -95,11 +95,12 @@ class AirportMenu:
         self.scrollIcon_image = pygame.transform.scale(self.scrollIcon_image, (self.scrollIcon_size, self.scrollIcon_size))
 
         
-
+        self.disableButton_image = pygame.image.load("../assets/images/disabledButton.png").convert_alpha()
         self.upgradeButton_image = pygame.image.load("../assets/images/enableButton.png").convert_alpha()
         self.upgradeButton_height = 55
         self.upgradeButton_width = self.upgradeButton_height*76/16
         self.upgradeButton_image = pygame.transform.scale(self.upgradeButton_image, (self.upgradeButton_width, self.upgradeButton_height))
+        self.disableButton_image  = pygame.transform.scale(self.disableButton_image , (self.upgradeButton_width, self.upgradeButton_height))
 
 
         self.boxRoute_image = pygame.image.load("../assets/images/routeAirportBox.png").convert_alpha()
@@ -169,10 +170,15 @@ class AirportMenu:
 
     def showBuyData(self):
         self.upgradeButton_rect = pygame.Rect(((self.screen_size[0] - self.upgradeButton_width) // 2)+self.upgradeButton_width//4+70, 610, self.upgradeButton_width, self.upgradeButton_height)
-
-        self.screen.get_display().blit(self.upgradeButton_image, self.upgradeButton_rect)
         price = self.airport.upgrade_price[self.airport.getLevel()+1]
-        priceText = self.font.render(str(price), True, (0,0,0))
+        if self.player.get_argent() >= price:
+            priceText = self.font.render(str(price), True, (0,0,0))
+            self.screen.get_display().blit(self.upgradeButton_image, self.upgradeButton_rect)
+        else:
+            priceText = self.font.render(str(price), True, (150,150,150))
+            self.screen.get_display().blit(self.disableButton_image, self.upgradeButton_rect)
+
+        
         priceText_rect = priceText.get_rect(topleft=(self.upgradeButton_rect.centerx-65, self.upgradeButton_rect.centery-13))
 
         self.moneyIcon_rect.center = (835, self.upgradeButton_rect.centery+1)

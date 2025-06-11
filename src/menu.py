@@ -2,6 +2,7 @@ import pygame
 import sys
 from button import Button
 from screen import Screen
+import utils
 
 class Menu:
     def __init__(self, screen: Screen):
@@ -9,8 +10,104 @@ class Menu:
         self.display = screen.get_display()
         self.clock = screen.clock
 
-        self.BG = pygame.image.load("../assets/graphics/image.png")
-        self.font_path = "../assets/tiledProject/JeuDeTuile/font.ttf"
+        self.BG = pygame.image.load("../assets/graphics/fond3.png")
+        self.bg_height = utils.SCREEN_HEIGHT
+        self.bg_width = self.bg_height*3420/1024
+        self.BG = pygame.transform.scale(self.BG, (self.bg_width, self.bg_height))
+        self.bg_position = 0
+        self.backgroud_rect = pygame.Rect(self.bg_position, 0, self.bg_width, self.bg_height)
+
+
+        self.bg_pause = pygame.image.load("../assets/graphics/image.png")
+        self.bg_pause_height = utils.SCREEN_HEIGHT
+        self.bg_pause_width = self.bg_pause_height*1820/1024
+        self.bg_pause = pygame.transform.scale(self.bg_pause, (self.bg_pause_width, self.bg_pause_height))
+        self.backgroud_pause_rect = pygame.Rect(0, 0, self.bg_pause_width, self.bg_pause_height)
+
+
+        self.bg_save = pygame.image.load("../assets/graphics/fondSave3.png")
+        self.bg_save_width = utils.SCREEN_WIDTH
+        self.bg_save_height = 1024*self.bg_save_width/1536
+        self.bg_save = pygame.transform.scale(self.bg_save, (self.bg_save_width, self.bg_save_height))
+        self.backgroud_save_rect = pygame.Rect(0, 0, self.bg_save_width, self.bg_save_height)
+
+
+
+        self.avion_height = 255
+        self.avion_width = self.avion_height*725/365
+        self.avion = pygame.image.load("../assets/graphics/avionFond.png")
+        self.avion = pygame.transform.scale(self.avion, (self.avion_width, self.avion_height))
+        self.rotatedPlane = pygame.transform.rotate(self.avion, 0)
+
+
+        self.planePosX = 375
+        self.planePosY = 393
+        self.avion_rect = pygame.Rect(self.planePosX ,self.planePosY, self.avion_width,self.avion_height)
+
+        self.font_path = "../assets/fonts/font.ttf"
+        self.titleFont = pygame.font.Font("../assets/fonts/font.ttf", 58)
+        self.titleFont_bold = pygame.font.Font("../assets/fonts/font.ttf", 58)
+        self.titleFont_bold.set_bold(True)
+
+        self.titleText1 = self.titleFont.render("FLIGHT", True, (255,255,255))
+        self.titleText3 = self.titleFont_bold.render("FLIGHT", True, (0,0,0))
+        self.titleText4 = self.titleFont_bold.render("SIM", True, (0,0,0))
+        self.titleText2 = self.titleFont.render("SIM", True, (255,255,255))
+        self.titleText1_rect = self.titleText1.get_rect(center=(utils.SCREEN_WIDTH // 2, 70))
+        self.titleText3_rect = self.titleText3.get_rect(center=(utils.SCREEN_WIDTH // 2, 70))
+        self.titleText2_rect = self.titleText2.get_rect(center=(utils.SCREEN_WIDTH // 2, 145))
+        self.titleText4_rect = self.titleText4.get_rect(center=(utils.SCREEN_WIDTH // 2, 145))
+
+
+        self.ciel_height = 701*0.7
+        self.ciel_width = self.ciel_height*3420/701
+        self.ciel = pygame.image.load("../assets/graphics/ciel.png")
+        self.ciel = pygame.transform.scale(self.ciel, (self.ciel_width, self.ciel_height))
+        self.ciel_rect = pygame.Rect(0,0, self.ciel_width,self.ciel_height)
+
+
+        self.herbe_height = 106*0.85+7
+        self.herbe_width = self.herbe_height*2361/106
+        self.herbepos = 0
+        self.herbe = pygame.image.load("../assets/graphics/arbre.png")
+        self.herbe = pygame.transform.scale(self.herbe, (self.herbe_width, self.herbe_height))
+        self.herbe_rect = pygame.Rect(self.herbepos,490, self.herbe_width,self.herbe_height)
+
+        self.nuage1_height = 165*0.7
+        self.nuage1_width = self.nuage1_height*355/165
+        self.nuage1 = pygame.image.load("../assets/graphics/nuage1.png")
+        self.nuage1 = pygame.transform.scale(self.nuage1, (self.nuage1_width, self.nuage1_height))
+        self.nuage1_xpos = 528 # pour l'animation
+        self.nuage1_rect = pygame.Rect(self.nuage1_xpos,320, self.nuage1_width,self.nuage1_height)
+
+        self.nuage2_height = 312*0.7
+        self.nuage2_width = self.nuage2_height*490/312
+        self.nuage2 = pygame.image.load("../assets/graphics/nuage2.png")
+        self.nuage2 = pygame.transform.scale(self.nuage2, (self.nuage2_width, self.nuage2_height))
+        self.nuage2_xpos = 685 # pour l'animation
+        self.nuage2_rect = pygame.Rect(self.nuage2_xpos,85, self.nuage2_width,self.nuage2_height)
+
+        self.nuage3_height = 176*0.7
+        self.nuage3_width = self.nuage3_height*447/176
+        self.nuage3 = pygame.image.load("../assets/graphics/nuage3.png")
+        self.nuage3 = pygame.transform.scale(self.nuage3, (self.nuage3_width, self.nuage3_height))
+        self.nuage3_xpos = 940
+        self.nuage3_rect = pygame.Rect(self.nuage3_xpos,265, self.nuage3_width,self.nuage3_height)
+
+        self.nuage4_height = 281*0.7
+        self.nuage4_width = self.nuage4_height*457/281
+        self.nuage4 = pygame.image.load("../assets/graphics/nuage4.png")
+        self.nuage4 = pygame.transform.scale(self.nuage4, (self.nuage4_width, self.nuage4_height))
+        self.nuage4_xpos = 40
+        self.nuage4_rect = pygame.Rect(self.nuage4_xpos,132, self.nuage4_width,self.nuage4_height)
+
+        self.wantPlayGame = False # quand le joueur appuie sur le bouton jouer, on veut lancer une animation
+        self.animationStarted = False
+        self.animationProgress = 0.0 # temps depuis le temps que l'animation est a commencer
+        self.animationFinish = False # quand l'animation sera fini, on voudra lancer le jeu
+
+
+
         self.running = True
 
     def get_font(self, size):
@@ -18,19 +115,40 @@ class Menu:
 
     def run(self):
         while self.running:
-            self.display.blit(self.BG, (0, 0))
+            self.display.blit(self.ciel, self.ciel_rect)
+            self.display.blit(self.nuage1, self.nuage1_rect)
+            self.display.blit(self.nuage2, self.nuage2_rect)
+            self.display.blit(self.nuage3, self.nuage3_rect)
+            self.display.blit(self.nuage4, self.nuage4_rect)
+            self.display.blit(self.herbe, self.herbe_rect)
+
+            self.display.blit(self.BG, self.backgroud_rect)
+
+
+            self.display.blit(self.rotatedPlane, self.avion_rect)
+
             MENU_MOUSE_POS = pygame.mouse.get_pos()
 
-            PLAY_BUTTON = Button(image=pygame.image.load("../assets/graphics/bouton.png"), pos=(640, 250),
-                                 text_input="PLAY", font=self.get_font(50), base_color="#d7fcd4", hovering_color="White")
-            OPTIONS_BUTTON = Button(image=pygame.image.load("../assets/graphics/bouton.png"), pos=(640, 400),
-                                    text_input="OPTIONS", font=self.get_font(50), base_color="#d7fcd4", hovering_color="White")
-            QUIT_BUTTON = Button(image=pygame.image.load("../assets/graphics/bouton.png"), pos=(640, 650),
-                                 text_input="QUIT", font=self.get_font(50), base_color="#d7fcd4", hovering_color="White")
             
-            for button in [PLAY_BUTTON, OPTIONS_BUTTON, QUIT_BUTTON]:
-                button.changeColor(MENU_MOUSE_POS)
-                button.update(self.display)
+            self.screen.get_display().blit(self.titleText3, self.titleText3_rect)
+            self.screen.get_display().blit(self.titleText1, self.titleText1_rect)
+            self.screen.get_display().blit(self.titleText4, self.titleText4_rect)
+            self.screen.get_display().blit(self.titleText2, self.titleText2_rect)
+
+            PLAY_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"),width=300, height=300*32/112, pos=(640, 330),
+                                 text_input="JOUER", font=self.get_font(26), base_color="#000000", hovering_color="#333333")
+            LOAD_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"),width=300, height=300*32/112, pos=(640, 430),
+                                 text_input="CHARGER", font=self.get_font(26), base_color="#000000", hovering_color="#333333")
+            OPTIONS_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"),width=300, height=300*32/112, pos=(640, 630),
+                                    text_input="OPTIONS", font=self.get_font(26), base_color="#000000", hovering_color="#333333")
+            QUIT_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"), width=300, height=300*32/112, pos=(1145, 670),
+                                 text_input="QUITTER", font=self.get_font(26), base_color="#000000", hovering_color="#333333")
+            
+
+            if not self.wantPlayGame:
+                for button in [PLAY_BUTTON,LOAD_BUTTON, OPTIONS_BUTTON, QUIT_BUTTON]:
+                    button.changeColor(MENU_MOUSE_POS)
+                    button.update(self.display)
 
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
@@ -39,14 +157,94 @@ class Menu:
                 if event.type == pygame.MOUSEBUTTONUP:
                     if event.button == 1 :
                         if PLAY_BUTTON.checkForInput(MENU_MOUSE_POS):
-                            return "play"
+                            self.wantPlayGame = True
                         if OPTIONS_BUTTON.checkForInput(MENU_MOUSE_POS):
                             return self.options()
                         if QUIT_BUTTON.checkForInput(MENU_MOUSE_POS):
                             return "quit"
+                        if LOAD_BUTTON.checkForInput(MENU_MOUSE_POS):
+                            return self.load_menu()
+                        
+            if self.wantPlayGame:
+                self.animationPlayGame()
+            if self.animationFinish and self.wantPlayGame:
+                return "play"
                         
             pygame.display.update()
             self.clock.tick(60)
+
+
+    def animationPlayGame(self):
+        if self.wantPlayGame:
+            
+            if self.animationProgress > 4:
+                self.animationFinish = True
+
+            self.animationProgress += self.clock.get_time()/1000
+            
+            t = self.animationProgress
+
+            t_eased = (t/4)**3* (5 - 2 * t/4) # on a une courbe ease un peu personnalisé smoothstep
+            # on normalise t pour pas avoir de probleme de signe
+
+            # deplacement du fond
+            self.bg_position = -1200*t_eased
+            self.backgroud_rect = pygame.Rect(self.bg_position, 0, self.bg_width, self.bg_height)
+
+
+            # deplacement de l'herbe
+            xHerbei, xHerbef = 0, -100
+            self.herbepos = xHerbei + (xHerbef - xHerbei) * t_eased
+            self.herbe_rect = pygame.Rect(self.herbepos,490, self.herbe_width,self.herbe_height)
+
+
+            #
+            # LES NUAGES
+            #
+            #nuage 1
+            xi_nuage1, xf_nuage1 = 528, 523
+            self.nuage1_xpos = xi_nuage1 + (xf_nuage1 - xi_nuage1) * t_eased
+            self.nuage1_rect = pygame.Rect(self.nuage1_xpos,320, self.nuage1_width,self.nuage1_height)
+
+            #nuage2
+            xi_nuage2, xf_nuage2 = 685, 670
+            self.nuage2_xpos = xi_nuage2 + (xf_nuage2 - xi_nuage2) * t_eased
+            self.nuage2_rect = pygame.Rect(self.nuage2_xpos,85, self.nuage2_width,self.nuage2_height)
+
+            #nuage 3
+            xi_nuage3, xf_nuage3 = 940, 932
+            self.nuage3_xpos = xi_nuage3 + (xf_nuage3 - xi_nuage3) * t_eased
+            self.nuage3_rect = pygame.Rect(self.nuage3_xpos,265, self.nuage3_width,self.nuage3_height)
+
+            #nuage 4
+            xi_nuage4, xf_nuage4 = 40, 22
+            self.nuage4_xpos = xi_nuage4 + (xf_nuage4 - xi_nuage4) * t_eased
+            self.nuage4_rect = pygame.Rect(self.nuage4_xpos,132, self.nuage4_width,self.nuage4_height)
+
+
+            if t > 1:
+                # deplacement de l'avion
+                ti, tf = 1, 4
+                xi, xf = 375, 1500
+                yi, yf = 393, 150
+
+                # Normalisation de t  t-tinitial/tfinal-tinit
+                t_norm = (t - ti) / (tf - ti)
+                t_norm = max(0, min(1, t_norm))
+
+                t_eased = t_norm ** 2
+
+                self.planePosX = xi + (xf - xi) * t_eased
+                self.planePosY = yi + (yf - yi) * t_eased
+
+                rotationi, rotationf = 0,6
+
+                self.planeRotation = rotationi+ (rotationf- rotationi)*t_eased
+                self.rotatedPlane = pygame.transform.rotate(self.avion, self.planeRotation)
+                self.avion_rect = pygame.Rect(self.planePosX, self.planePosY, self.avion_width,self.avion_height)
+
+
+
 
     def options(self):
         while True:
@@ -57,7 +255,7 @@ class Menu:
             Option_rect = Options_text.get_rect(center=(640, 260))
             self.display.blit(Options_text, Option_rect)
 
-            Option_back = Button(image=pygame.image.load("../assets/graphics/bouton.png"), pos=(640, 400),
+            Option_back = Button(image=pygame.image.load("../assets/images/buttonMenu.png"), width=300, height=300*32/112, pos=(640, 400),
                                  text_input="OPTIONS", font=self.get_font(50), base_color="#d7fcd4", hovering_color="White")
             Option_back.changeColor(OPTIONS_MOUSE_POS)
             Option_back.update(self.display)
@@ -66,10 +264,44 @@ class Menu:
                 if event.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
-                if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.type == pygame.MOUSEBUTTONUP:
                     if event.button == 1 :
                         if Option_back.checkForInput(OPTIONS_MOUSE_POS):
                             return None
+                        
+
+            pygame.display.update()
+            self.clock.tick(60)
+
+    def load_menu(self):
+        loadmenu = True
+        display = self.screen.get_display()
+
+        while loadmenu == True:
+            self.display.blit(self.bg_save, self.backgroud_save_rect)
+
+            MOUSE_POS = pygame.mouse.get_pos()
+
+
+            BACK_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"), width=300, height=300*32/112, pos=(135,50),
+                     text_input="RETOUR", font=self.get_font(22), base_color="#000000", hovering_color="#333333")
+            
+
+            for button in [BACK_BUTTON]:
+                button.changeColor(MOUSE_POS)
+                button.update(self.display)
+                
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    sys.exit()
+                if event.type == pygame.MOUSEBUTTONUP:
+                    if event.button == 1 :
+                        if BACK_BUTTON.checkForInput(MOUSE_POS):
+                            loadmenu=False
+                            return 
+
+                
 
             pygame.display.update()
             self.clock.tick(60)
@@ -79,19 +311,27 @@ class Menu:
         display = self.screen.get_display()  # Récupère l'écran principal
 
         while paused:
-            display.fill((30, 30, 30))  # Fond sombre pour le menu pause
+           
+            self.display.blit(self.bg_pause, self.backgroud_pause_rect)
+
             PAUSE_MOUSE_POS = pygame.mouse.get_pos()
 
             PAUSE_TEXT = self.get_font(80).render("PAUSE", True, "#ffffff")
             PAUSE_RECT = PAUSE_TEXT.get_rect(center=(640, 150))
             display.blit(PAUSE_TEXT, PAUSE_RECT)
 
-            CONTINUE_BUTTON = Button(image=pygame.image.load("../assets/graphics/bouton.png"), pos=(640, 300),
-                                    text_input="CONTINUE", font=self.get_font(60), base_color="#d7fcd4", hovering_color="White")
-            BACK_TO_MENU_BUTTON = Button(image=pygame.image.load("../assets/graphics/bouton.png"), pos=(640, 450),
-                                        text_input="MENU", font=self.get_font(60), base_color="#d7fcd4", hovering_color="White")
+            CONTINUE_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"),width=320, height=320*32/112, pos=(640, 280),
+                                 text_input="REPRENDRE", font=self.get_font(24), base_color="#000000", hovering_color="#333333")
+            LOAD_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"),width=320, height=320*32/112, pos=(640, 380),
+                                 text_input="CHARGER", font=self.get_font(24), base_color="#000000", hovering_color="#333333")
+            
+            SAVE_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"),width=320, height=320*32/112, pos=(640, 480),
+                                    text_input="SAUVEGARDER", font=self.get_font(22), base_color="#000000", hovering_color="#333333")
+            BACK_TO_MENU_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"), width=320, height=300*32/112, pos=(640, 670),
+                                 text_input="MENU", font=self.get_font(24), base_color="#000000", hovering_color="#333333")
+            
 
-            for button in [CONTINUE_BUTTON, BACK_TO_MENU_BUTTON]:
+            for button in [CONTINUE_BUTTON,LOAD_BUTTON,SAVE_BUTTON, BACK_TO_MENU_BUTTON]:
                 button.changeColor(PAUSE_MOUSE_POS)
                 button.update(display)
 
@@ -99,7 +339,7 @@ class Menu:
                 if event.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
-                if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.type == pygame.MOUSEBUTTONUP:
                     if event.button == 1 :
                         if CONTINUE_BUTTON.checkForInput(PAUSE_MOUSE_POS):
                             paused = False  # Reprendre le jeu
@@ -108,3 +348,5 @@ class Menu:
 
             pygame.display.update()
             self.clock.tick(60)
+
+    

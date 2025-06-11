@@ -67,10 +67,12 @@ class PlaneMenu:
         self.gemmeIcon_image = pygame.transform.scale(self.gemmeIcon_image,(self.gemmeIconSize, self.gemmeIconSize))
         self.gemmeIcon_rect = pygame.Rect(0, 0, self.gemmeIconSize, self.gemmeIconSize)
 
+        self.disabledUpgradeButton_image = pygame.image.load("../assets/images/disabledButton.png").convert_alpha()
         self.upgradeButton_image = pygame.image.load("../assets/images/enableButton.png").convert_alpha()
         self.upgradeButton_height = 55
         self.upgradeButton_width = self.upgradeButton_height*76/16
         self.upgradeButton_image = pygame.transform.scale(self.upgradeButton_image, (self.upgradeButton_width, self.upgradeButton_height))
+        self.disabledUpgradeButton_image = pygame.transform.scale(self.disabledUpgradeButton_image, (self.upgradeButton_width, self.upgradeButton_height))
 
 
         self.upgradeButton_rect = pygame.Rect(0, 0, 0, 0)
@@ -92,11 +94,9 @@ class PlaneMenu:
 
     def showDescription(self):
         capacity = self.plane.getCapacity()
-        
 
         speed = self.plane.getSpeed()
         
-
         capacityText = self.font.render(str(capacity), True, (0,0,0))
         capacityText_rect = capacityText.get_rect(topleft=(583, 411))
 
@@ -184,19 +184,32 @@ class PlaneMenu:
     
     def showBuyData(self):
         self.upgradeButton_rect = pygame.Rect(((self.screen_size[0] - self.upgradeButton_width) // 2)+self.upgradeButton_width//4+20, 555, self.upgradeButton_width, self.upgradeButton_height)
-        self.screen.get_display().blit(self.upgradeButton_image, self.upgradeButton_rect)   
 
         if self.plane.getLevel() < 5:
             self.moneyIcon_rect.center = (780, self.upgradeButton_rect.centery+1)
-            self.screen.get_display().blit(self.moneyIcon_image, self.moneyIcon_rect)
             price = self.plane.get_upgrade_price(self.plane.getLevel()+1)
+            if self.player.get_argent() >= price:
+                self.screen.get_display().blit(self.upgradeButton_image, self.upgradeButton_rect)   
+            else:
+                self.screen.get_display().blit(self.disabledUpgradeButton_image, self.upgradeButton_rect)  
+            self.screen.get_display().blit(self.moneyIcon_image, self.moneyIcon_rect)
+            
         else :
             self.gemmeIcon_rect.center = (780, self.upgradeButton_rect.centery+1)
-            self.screen.get_display().blit(self.gemmeIcon_image,self.gemmeIcon_rect)
             price = 100
+            if self.player.get_gemme() >= price:
+                self.screen.get_display().blit(self.upgradeButton_image, self.upgradeButton_rect)   
+            else:
+                self.screen.get_display().blit(self.disabledUpgradeButton_image, self.upgradeButton_rect)  
+            self.screen.get_display().blit(self.gemmeIcon_image,self.gemmeIcon_rect)
+            
+            
 
+        if self.player.get_argent() >= price:
+            priceText = self.font.render(str(price), True, (0,0,0))
+        else:
+            priceText = self.font.render(str(price), True, (150,150,150)) 
         
-        priceText = self.font.render(str(price), True, (0,0,0))
         priceText_rect = priceText.get_rect(topleft=(self.upgradeButton_rect.centerx-70, self.upgradeButton_rect.centery-13))
         self.screen.get_display().blit(priceText, priceText_rect)
 
