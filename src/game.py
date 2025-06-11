@@ -203,11 +203,13 @@ class Game:
                         if self.route_menu.wasBuy and not self.route_menu.wantBuyNewPlane and 0<self.route_menu.route.getNumberOfPlanes()<5:
                             self.route_menu.wantBuyNewPlane = True
                         if self.route_menu.wasBuy and self.route_menu.show == True and self.routeASave != None:
-                            self.save_route()
+                            if self.player.depense(self.route_menu.plane_price[self.route_menu.route.getNumberOfPlanes()+1]):
+                                self.save_route()
                         if self.route_menu.wasBuy and self.route_menu.wantBuyNewPlane:
-                            plane = Plane(self.route_menu.route, screen=self.screen, player=self.player)
-                            self.map.group.add(plane, layer=4)
-                            self.route_menu.wantBuyNewPlane = False
+                            if self.player.depense(self.route_menu.plane_price[self.route_menu.route.getNumberOfPlanes()+1]):
+                                plane = Plane(self.route_menu.route, screen=self.screen, player=self.player)
+                                self.map.group.add(plane, layer=4)
+                                self.route_menu.wantBuyNewPlane = False
                         elif self.route_menu.route.getNumberOfPlanes() == 5:
                             self.route_menu  = None
                             self.isHudShow = False
@@ -219,6 +221,14 @@ class Game:
                                 self.plane_menu.plane.setprogress_per_second(self.plane_menu.plane.calculate_progress_per_second())
                         else:
                             self.plane_menu = None
+                            self.isHudShow = False
+
+                    if self.airport_menu and self.airport_menu.show == True:
+                        if self.airport_menu.airport.getLevel() < self.airport_menu.airport.getLevelMax():
+                            if self.player.depense(self.airport_menu.airport.upgrade_price[self.airport_menu.airport.getLevel()+1]):
+                                self.airport_menu.airport.upgrade()
+                        else:
+                            self.airport_menu = None
                             self.isHudShow = False
 
                     if self.country_menu and self.country_menu.show == True:

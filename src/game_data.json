@@ -14,6 +14,13 @@
       "4": 900000,
       "5": 1200000,
       "6": 1500000
+    },
+    "font_path": "../assets/fonts/PixelFont.ttf",
+    "font_sizes": {
+      "normal": 18,
+      "Small" : 16,
+      "Medium" : 22,
+      "Big" : 24
     }
   },
   "plane": {
@@ -55,16 +62,30 @@
       "4": 120,
       "5": 160,
       "6": 220
+    },
+    "font_path": "../assets/fonts/PixelFont.ttf",
+    "font_sizes": {
+      "normal": 18,
+      "Small" : 16,
+      "Medium" : 22,
+      "Big" : 24
     }
   },
   "routeMenu":{
     "plane_price": {
-      "1" : 0,
+      "1" : 125000,
       "2" : 600000,
       "3" : 750000,
       "4" : 1000000,
       "5" : 1400000,
       "6": 0
+    },
+    "font_path": "../assets/fonts/PixelFont.ttf",
+    "font_sizes": {
+      "normal": 18,
+      "Small" : 14,
+      "Medium" : 22,
+      "Big" : 24
     }
   }
 }

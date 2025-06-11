@@ -2,12 +2,18 @@ import pygame
 from button import Button
 from airport import Airport
 from player import Player
+import json
 class AirportMenu:
     def __init__(self, screen, airport, player):
         self.screen = screen
         self.airport:Airport|None = airport
         self.player:Player = player
         self.show = False
+
+        #lecture du fichier json
+        with open("game_data.json") as f:
+            data = json.load(f)
+        airport_data = data["airport"]
 
         self.width = 550
         self.height = 680
@@ -25,16 +31,14 @@ class AirportMenu:
 
         self.screen_size = self.screen.get_size()
 
-        self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 18)
-        self.font_bold = pygame.font.Font("../assets/fonts/PixelFont.ttf", 18)
+        self.font = pygame.font.Font(airport_data["font_path"], airport_data["font_sizes"]["normal"])
+        self.fontLittle = pygame.font.Font(airport_data["font_path"], airport_data["font_sizes"]["Small"])
+        self.fontMedium = pygame.font.Font(airport_data["font_path"], airport_data["font_sizes"]["Medium"])
+        self.fontBig = pygame.font.Font(airport_data["font_path"], airport_data["font_sizes"]["Big"])
+        self.font_bold = pygame.font.Font(airport_data["font_path"], airport_data["font_sizes"]["normal"])
+        self.fontBig_bold = pygame.font.Font(airport_data["font_path"], airport_data["font_sizes"]["Big"])
         self.font_bold.set_bold(True)
-
-        self.fontMedium = pygame.font.Font("../assets/fonts/PixelFont.ttf", 22)
-        self.fontBig = pygame.font.Font("../assets/fonts/PixelFont.ttf", 24)
-        self.fontBig_bold = pygame.font.Font("../assets/fonts/PixelFont.ttf", 24)
         self.fontBig_bold.set_bold(True)
-
-        self.fontLittle = pygame.font.Font("../assets/fonts/PixelFont.ttf", 16)
 
         self.star_image = pygame.image.load("../assets/images/star.png").convert_alpha()
         self.star_image_size = 36

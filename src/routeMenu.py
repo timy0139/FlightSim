@@ -25,14 +25,13 @@ class RouteMenu:
         #les clefs sont des strings donc on les convertit
         self.plane_price = {int(clef): value for clef, value in routeMenu_data["plane_price"].items()}
 
-        self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 18)
-        self.fontSm = pygame.font.Font("../assets/fonts/PixelFont.ttf", 14)
-        self.fontBig = pygame.font.Font("../assets/fonts/PixelFont.ttf", 24)
-        self.fontBig_bold = pygame.font.Font("../assets/fonts/PixelFont.ttf", 24)
+        self.font = pygame.font.Font(routeMenu_data["font_path"], routeMenu_data["font_sizes"]["normal"])
+        self.fontSm = pygame.font.Font(routeMenu_data["font_path"], routeMenu_data["font_sizes"]["Small"])
+        self.fontMedium = pygame.font.Font(routeMenu_data["font_path"], routeMenu_data["font_sizes"]["Medium"])
+        self.fontBig = pygame.font.Font(routeMenu_data["font_path"], routeMenu_data["font_sizes"]["Big"])
+        self.font_bold = pygame.font.Font(routeMenu_data["font_path"], routeMenu_data["font_sizes"]["normal"])
+        self.fontBig_bold = pygame.font.Font(routeMenu_data["font_path"], routeMenu_data["font_sizes"]["Big"])
         self.fontBig_bold.set_bold(True)
-        self.fontMedium = pygame.font.Font("../assets/fonts/PixelFont.ttf", 22)
-
-        self.font_bold = pygame.font.Font("../assets/fonts/PixelFont.ttf", 18)
         self.font_bold.set_bold(True)
         
         self.bg_image = pygame.image.load("../assets/images/hud/designBoxRoute.png").convert_alpha()
