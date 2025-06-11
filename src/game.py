@@ -78,8 +78,9 @@ class Game:
         # si il n'y a pas de menu d'affiché
         if not self.isHudShow and self.last_hover_check >= utils.HOVER_CHECK_DELAY: 
             # on verifie si un pays est hover
-            self.check_if_country_is_hover(mouse_in_world_pos)
-            self.check_if_airport_is_hover(mouse_in_world_pos)
+
+            self.check_if_country_is_hover(mouse_in_world_pos, mouse_pos)
+            self.check_if_airport_is_hover(mouse_in_world_pos, mouse_pos)
 
             self.last_hover_check=0
         else:
@@ -133,7 +134,7 @@ class Game:
                             self.notification = None
 
                     # on verifie si on a cliqué sur un pays
-                    country = self.check_if_country_is_clicked(mouse_in_world_pos)
+                    country = self.check_if_country_is_clicked(mouse_in_world_pos, mouse_pos)
                     if country and not self.isHudShow and not self.temporary_route:  # si c'est le cas
                         # si on a une rotue temporaire et qu'on la relache sur un pays, ca nous ouvre le menu, il ne faut pas
                         if country.getIsBuy() == False: # c'est c'est un pays pas encore acheté
@@ -143,14 +144,14 @@ class Game:
                             self.country_menu.setShow(True)
 
                     # on verifie si on a cliqu" sur un aeroport
-                    airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
+                    airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos, mouse_pos)
                     if airportSelected and not self.isHudShow: # si c'est le cas, on affiche son menu
                         self.airport_menu = AirportMenu(self.screen, airportSelected, self.player)
                         self.airport_menu.show = True
                         self.isHudShow = True
 
                     # on verifie si on a cliqué sur une route
-                    routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos)
+                    routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos, mouse_pos)
                     if routeSelected and not self.isHudShow: #on peut pas selectionné une route
                         # si c'est le cas, on affiche le menu de cette route
                         self.route_menu = RouteMenu(self.screen, self.map, routeSelected, isShow=True, wasBuy=True, player=self.player)
@@ -202,7 +203,7 @@ class Game:
                 # si c'est le clique gauche
                 if event.button == 1:
                     # on verifie si on est sur un aeroprot
-                    airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
+                    airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos, mouse_pos)
                     if airportSelected:
                         # si c'est le cas, peut etre qu'on veut creer une nouvelle ligne donc on verifie si c'est pas deja le cas
                         if not self.selected_first_airport: 
@@ -379,10 +380,13 @@ class Game:
         self.routeASave = None
 
         
-    def check_if_airport_is_clicked(self, mouse_in_world_pos):
+    def check_if_airport_is_clicked(self, mouse_in_world_pos, mouse_pos):
         """
         verifie si un aeroport a ete cliqué
         """
+        if self.notification and self.notification.detect_hover(mouse_pos): # a condition que le joueur ne soit pas sur la notif
+            return False
+        
         for airport in self.hoverCountry.getAirports():
             if airport.getRect().collidepoint(mouse_in_world_pos):
                 return airport
@@ -396,11 +400,14 @@ class Game:
                     return obj    
         return False
                 
-    def check_if_flightroute_is_clicked(self, mouse_in_world_pos):
+    def check_if_flightroute_is_clicked(self, mouse_in_world_pos, mouse_pos):
         """
         verifie si une route a ete cliqué
         """
         # les routes sont sur le layer 2
+        if self.notification and self.notification.detect_hover(mouse_pos): # a condition que le joueur ne soit pas sur la notif
+            return False
+        
         for obj in self.map.group.get_sprites_from_layer(2):
             if isinstance(obj, FlightRoute):
                 # 2 est la sensibilité de la detection car la ligne est fine
@@ -409,8 +416,11 @@ class Game:
                 
         return False
     
-    def check_if_country_is_clicked(self, mouse_in_world_pos):
+    def check_if_country_is_clicked(self, mouse_in_world_pos, mouse_pos):
         map_x, map_y = mouse_in_world_pos
+
+        if self.notification and self.notification.detect_hover(mouse_pos): # a condition que le joueur ne soit pas sur la notif
+            return False
 
         for country in self.map.countries:
             polygon = country.getPolygon()
@@ -421,8 +431,12 @@ class Game:
 
         return None
     
-    def check_if_country_is_hover(self, mouse_in_world_pos):
+    def check_if_country_is_hover(self, mouse_in_world_pos, mouse_pos):
         map_x, map_y = mouse_in_world_pos
+
+        if self.notification and self.notification.detect_hover(mouse_pos): # a condition que le joueur ne soit pas sur la notif
+            return False
+
         for country in self.map.countries:
             polygon = country.getPolygon()
             if self.point_in_polygon(map_x, map_y, polygon): # peux etre faudrait il mettre cette fonction en interne dans polygon
@@ -431,15 +445,16 @@ class Game:
             else:
                 country.setIsHover(False)
 
-    def check_if_airport_is_hover(self, mouse_in_world_pos):
-        map_x, map_y = mouse_in_world_pos         
-        
+    def check_if_airport_is_hover(self, mouse_in_world_pos, mouse_pos):
+        # on ne veut pas cliquer sur on survole le HUD (en particulier ici le systeme de notification)
+        if self.notification and self.notification.detect_hover(mouse_pos): # a condition que le joueur ne soit pas sur la notif
+            return False
+
         for airport in self.map.group.sprites():
             if isinstance(airport, Airport):
                 if airport.rect.collidepoint(mouse_in_world_pos):
                     #print(airport.getName())
                     airport.setHover(True)
-              
 
     
     def point_in_polygon(self, x, y, polygon):
