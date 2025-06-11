@@ -2,7 +2,7 @@ import pygame
 import random
 from touristGroup import TouristGroup
 from touristGestion import TouristGestion
-
+from airportName import AirportName
 
 class Airport(pygame.sprite.Sprite):
     def __init__(self, x, y, screen, name="Airport1",country_name="France", airport_manager=None):
@@ -38,6 +38,7 @@ class Airport(pygame.sprite.Sprite):
 
         self.x:int = x
         self.y:int = y
+        
 
         self.time = 0.0
         self.deltatimeBetweenAddPpl = 2
@@ -52,15 +53,25 @@ class Airport(pygame.sprite.Sprite):
         
         self.show = True # si le pays a été acheté, alors on affiche l'aeroport
 
-        self.image:pygame.Surface = pygame.Surface((20, 20), pygame.SRCALPHA)
+        self.wasHover = False # afin de savoir si le pays a ete hover pour afficher son nom
 
+        
+        self.image:pygame.Surface = pygame.Surface((20, 20), pygame.SRCALPHA)
         self.rect = pygame.Rect(0,0,0,0) # mis a jour dans update
+        self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 15)
+
+
 
         self.draw()
 
+    def getHover(self):
+        return self.wasHover
+    def setHover(self, val):
+        self.wasHover=val
+
     def getRect(self):
         return self.rect
-    
+
     def setShow(self, val):
         self.show = val
 
@@ -103,7 +114,8 @@ class Airport(pygame.sprite.Sprite):
     def getCountryName(self):
         return self.country_name
 
-    
+    def getCo(self):
+        return self.x, self.y
     
     def getSpecialRoute(self, route):
         # a tester
@@ -170,7 +182,8 @@ class Airport(pygame.sprite.Sprite):
 
         #print(f" un avion est arrivé a {self.name} {[str(tourist) for tourist in self.tourists]}")
 
-        
+    
+
     def updatePopulationQuantity(self): 
         self.population = 0
         for tourist in self.tourists:
@@ -246,8 +259,10 @@ class Airport(pygame.sprite.Sprite):
     def update(self):
         if self.show :
             self.rect = self.image.get_rect(center=(self.x, self.y))
+
         else:
             self.rect = pygame.Rect(0,0,0,0)
+
 
         if self.show:
             self.update_time()

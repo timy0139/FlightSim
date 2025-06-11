@@ -1,7 +1,7 @@
 import pygame
+
 pygame.init() # on le met avant pour pouvoir pré charger les variables en cache de l'optimisation
 from game import Game
-
 
 
 import cProfile

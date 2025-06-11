@@ -74,6 +74,8 @@ class Game:
         if not self.isHudShow and self.last_hover_check >= utils.HOVER_CHECK_DELAY: 
             # on verifie si un pays est hover
             self.check_if_country_is_hover(mouse_in_world_pos)
+            self.check_if_airport_is_hover(mouse_in_world_pos)
+
             self.last_hover_check=0
         else:
             self.last_hover_check+= self.screen.get_delta_time()
@@ -113,9 +115,13 @@ class Game:
                 if event.button == 1:
                     self.last_click_co = mouse_pos
                     """temportaire"""
+
+                    v= GreatCircle.cartesian_map_co_to_spherical_co(mouse_in_world_pos[0], mouse_in_world_pos[1])
+
                     # affiche la où on clique sur la carte
                     #v= GreatCircle.cartesian_map_co_to_spherical_co(mouse_in_world_pos[0], mouse_in_world_pos[1])
                     #print(f"{v[1]};{v[0]}")
+
                     ############
 
                     # on verifie si on a cliqué sur un pays
@@ -416,7 +422,17 @@ class Game:
                 self.hoverCountry = country
             else:
                 country.setIsHover(False)
-            
+
+    def check_if_airport_is_hover(self, mouse_in_world_pos):
+        map_x, map_y = mouse_in_world_pos         
+        
+        for airport in self.map.group.sprites():
+            if isinstance(airport, Airport):
+                if airport.rect.collidepoint(mouse_in_world_pos):
+                    #print(airport.getName())
+                    airport.setHover(True)
+              
+
     
     def point_in_polygon(self, x, y, polygon):
         # on a trouvé cet algorithme sur internet
