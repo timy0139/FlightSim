@@ -437,7 +437,7 @@ class Game:
             if action == "play":
                 self.running = True
             if action == "quit":
-                sys.quit()
+                sys.exit()
 
         while self.running == True:
             if self.running:
@@ -456,7 +456,7 @@ class Game:
                 self.screen.update()
 
             else:
-                sys.quit()
+                sys.exit()
 
                 
 
