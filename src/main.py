@@ -3,7 +3,6 @@ pygame.init() # on le met avant pour pouvoir pré charger les variables en cache
 from game import Game
 
 
-
 import cProfile
 import pstats
 

@@ -4,6 +4,7 @@ from button import Button
 from screen import Screen
 import utils
 
+
 class Menu:
     def __init__(self, screen: Screen):
         self.screen = screen  
@@ -176,7 +177,7 @@ class Menu:
 
     def animationPlayGame(self):
         if self.wantPlayGame:
-            
+
             if self.animationProgress > utils.ANIMATION_DELAY: 
                 self.animationFinish = True
 
