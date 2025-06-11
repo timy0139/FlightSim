@@ -17,6 +17,8 @@ from player import Player
 from greatcircle import GreatCircle
 
 
+from notification import Notification
+
 
 class Game:
     def __init__(self):
@@ -48,6 +50,9 @@ class Game:
 
         self.last_click_co = (0,0) # on recupere ici les coordonnées du dernier clique afin de gerer une animation avec les gemmes
         # (au clique gauche)
+
+
+        self.notification = Notification(self.screen, "Bonjour comment ca va ? \nLe theoreme de pythagore, \ncarabistouille", "bonjour", "kfjdhdfjhjdf", "dfhdlkjfh")
    
 
     def get_width(self):
@@ -115,14 +120,17 @@ class Game:
                 if event.button == 1:
                     self.last_click_co = mouse_pos
                     """temportaire"""
-
-                    v= GreatCircle.cartesian_map_co_to_spherical_co(mouse_in_world_pos[0], mouse_in_world_pos[1])
-
                     # affiche la où on clique sur la carte
                     #v= GreatCircle.cartesian_map_co_to_spherical_co(mouse_in_world_pos[0], mouse_in_world_pos[1])
                     #print(f"{v[1]};{v[0]}")
 
                     ############
+
+                    # on gere si on clique sur la notification
+                    if self.notification:
+                        self.notification.handle_click(mouse_pos)
+                        if not self.notification.getShow():
+                            self.notification = None
 
                     # on verifie si on a cliqué sur un pays
                     country = self.check_if_country_is_clicked(mouse_in_world_pos)
@@ -494,6 +502,9 @@ class Game:
                     self.plane_menu.update()
                 if self.country_menu:
                     self.country_menu.update()
+
+                if self.notification:
+                    self.notification.update()
 
                 self.screen.update()
 
