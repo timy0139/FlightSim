@@ -1,10 +1,12 @@
 import pygame
 import utils
 class Notification:
-    def __init__(self, screen, text, *args):
+    def __init__(self, screen, type,text, *args):
         self.screen = screen
         self.text = text
         self.otherText=args # args c'est la suite, l'utilisateur peut entrer un nombre de texte infini et ca les mets la
+
+        self.type = type
 
 
         self.textList = self.text.split("\n")
@@ -16,7 +18,8 @@ class Notification:
         self.height = self.width*42/128
 
         self.bg_image = pygame.image.load("../assets/images/hud/designBoxNotif.png").convert_alpha()
-        self.backgroud_rect = pygame.Rect(0, (utils.SCREEN_HEIGHT - self.height), self.width, self.height)
+        self.bg_xpos = 0
+        self.backgroud_rect = pygame.Rect(self.bg_xpos, (utils.SCREEN_HEIGHT - self.height), self.width, self.height)
         self.bg_image = pygame.transform.scale(self.bg_image, (self.width, self.height))
 
         self.iconSize = 64
@@ -34,6 +37,39 @@ class Notification:
 
         self.show = True # cette valeur = False quand on veut supprimer la notification
 
+
+        # variable animation
+        self.animationStatus = 1 # 1 = apparition -1 = disparition
+        self.animationProgress = 0.0
+
+
+        # variable spritesheet
+        self.spritesheet = pygame.image.load("../assets/graphics/personnageNotif.png").convert_alpha()
+        self.spritesheet_size = 32
+        self.char_speak_frames = []
+        self.char_wait_frames = []
+        self.char_speak_index = 0
+        self.char_wait_index = 0
+        self.char_anim_timer = 0.0
+        self.char_anim_delay_speak = 0.1
+        self.char_anim_delay_wait = 0.3
+
+        self.head_size = 96
+
+        for i in range(10):
+            frame_speak = self.spritesheet.subsurface(pygame.Rect(i * self.spritesheet_size, 0, self.spritesheet_size, self.spritesheet_size))
+            self.char_speak_frames.append(pygame.transform.scale(frame_speak, (self.head_size, self.head_size)))
+
+
+            frame_wait = self.spritesheet.subsurface(pygame.Rect(i * self.spritesheet_size, self.spritesheet_size, self.spritesheet_size, self.spritesheet_size))
+            self.char_wait_frames.append(pygame.transform.scale(frame_wait, (self.head_size, self.head_size)))
+
+
+        self.char_rect = pygame.Rect(self.bg_xpos + 15, utils.SCREEN_HEIGHT - self.height+5, self.head_size, self.head_size)
+
+
+
+
     #def setTextList(self):
     #    for i in self.text:
     #        self.textList.append(i)
@@ -43,27 +79,100 @@ class Notification:
 
     def getShow(self):
         return self.show
+    def getPage(self):
+        return self.page
+    def setPage(self, val):
+        self.page = val
+        self.textShowIndex=0
+        if self.page < len(self.otherText): # si il y a une page, on l'affiche
+            self.text = self.otherText[self.page-1]
+            self.textList = self.text.split("\n")
+            self.text = self.text.replace("\n", "")
+        else: # sinon on supprime la notification
+            self.animationStatus = -1
 
+    
+    def incrementPage(self):
+        self.page +=1
+        self.textShowIndex=0
+        if self.page < len(self.otherText): # si il y a une page, on l'affiche
+            self.text = self.otherText[self.page-1]
+            self.textList = self.text.split("\n")
+            self.text = self.text.replace("\n", "")
+        else: # sinon on supprime la notification
+            self.animationStatus = -1
+
+    def apparitionAnimation(self):
+        animation_duration = 0.5
+
+        self.animationProgress += self.screen.get_delta_time()/1000
+        
+        t = min(self.animationProgress/animation_duration, 1.0)
+        t_eased = (t)**3* (5 - 2 * t) /3
+
+        xi, xf  = -500, self.bg_xpos
+        xpos = xi + (xf - xi) * t_eased
+        self.backgroud_rect = pygame.Rect(xpos, (utils.SCREEN_HEIGHT - self.height), self.width, self.height)
+
+        if t >= 1.0:
+            self.animationStatus = 0
+            self.backgroud_rect.x = self.bg_xpos
+
+
+    def disparitionAnimation(self):
+        animation_duration = 0.5
+
+        self.animationProgress += self.screen.get_delta_time()/1000
+        
+        t = min(self.animationProgress/animation_duration, 1.0)
+        t_eased = (t)**3* (5 - 2 * t) /3
+
+        xi, xf  = self.bg_xpos, -800
+        xpos = xi + (xf - xi) * t_eased
+        self.bg_xpos = xpos
+        self.backgroud_rect = pygame.Rect(xpos, (utils.SCREEN_HEIGHT - self.height), self.width, self.height)
+
+        if t >= 1.0:
+            self.show=False
+
+        
     def drawText(self):
 
-        if self.delta_time > 0.01 and self.textShowIndex < len(self.text):
-           
-            self.delta_time = 0
-            self.textShowIndex+=1
+        if self.delta_time > 0.01: 
+            if self.textShowIndex < len(self.text):
+                self.delta_time = 0
+                self.textShowIndex+=1
+                self.char_anim_timer += self.screen.get_delta_time() / 1000 
+                if self.char_anim_timer >= self.char_anim_delay_speak:
+                    self.char_speak_index = (self.char_speak_index+1)% len(self.char_speak_frames)
+                    self.char_anim_timer=0.0 
+
+            else:
+                self.char_anim_timer += self.screen.get_delta_time() / 1000 
+                if self.char_anim_timer >= self.char_anim_delay_wait:
+                    self.char_wait_index = (self.char_wait_index+1)% len(self.char_wait_frames)
+                    self.char_anim_timer=0.0 
            
         else:
             self.delta_time += self.screen.get_delta_time()/1000
 
-        #listeText_show = [self.text[0:self.textShowIndex]] # on aura une valeur par ligne
         if self.textList != self.listeText_show:
             self.listeText_show = self.setListeText_show()
+            self.screen.get_display().blit(self.char_speak_frames[self.char_speak_index], self.char_rect)
+            self.char_wait_index=0
+
         else:
+            self.char_rect = pygame.Rect(self.bg_xpos + 15, utils.SCREEN_HEIGHT - self.height+5, self.head_size, self.head_size) # copier coller de la ligne du init pour que ca mette a jour pendant l'animation ou sa supprime
+
+            self.screen.get_display().blit(self.char_wait_frames[self.char_wait_index], self.char_rect)
             self.screen.get_display().blit(self.nextTextIcon_image, self.nextTextIcon_rect)
+            self.char_speak_index=0
 
         for i in range(len(self.listeText_show)):
             notifText = self.font.render(self.listeText_show[i], True, (0,0,0))
-            notifText_rect = notifText.get_rect(topleft=(110, utils.SCREEN_HEIGHT - 120 + i*25))
+            notifText_rect = notifText.get_rect(topleft=(self.bg_xpos+110, utils.SCREEN_HEIGHT - 120 + i*25))
             self.screen.get_display().blit(notifText, notifText_rect)
+
 
         
     def handle_click(self, mouse_pos):
@@ -72,14 +181,7 @@ class Notification:
                 # alors on a fini
                 self.listeText_show = self.textList
             else:# sinon, on passe a la page suivant
-                self.page+=1
-                self.textShowIndex=0
-                if self.page < len(self.otherText): # si il y a une page, on l'affiche
-                    self.text = self.otherText[self.page-1]
-                    self.textList = self.text.split("\n")
-                    self.text = self.text.replace("\n", "")
-                else: # sinon on supprime la notification
-                    self.show = False
+                self.incrementPage()
 
     def detect_hover(self, mouse_pos):
         if self.backgroud_rect.collidepoint(mouse_pos):
@@ -106,8 +208,19 @@ class Notification:
 
     def draw(self):
         self.screen.get_display().blit(self.bg_image, self.backgroud_rect)
-        self.drawText()
+
+        if self.animationStatus==0 or self.animationStatus==-1:
+            self.drawText()
+            
 
 
     def update(self):
         self.draw()
+
+        if self.animationStatus==0:
+            self.animationProgress=0.0
+
+        elif self.animationStatus ==1:
+            self.apparitionAnimation()
+        elif self.animationStatus==-1:
+            self.disparitionAnimation()

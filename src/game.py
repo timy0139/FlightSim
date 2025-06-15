@@ -51,8 +51,7 @@ class Game:
         self.last_click_co = (0,0) # on recupere ici les coordonnées du dernier clique afin de gerer une animation avec les gemmes
         # (au clique gauche)
 
-
-        self.notification = Notification(self.screen, "Bonjour comment ca va ? \nLe theoreme de pythagore, \ncarabistouille", "bonjour", "kfjdhdfjhjdf", "dfhdlkjfh")
+        self.notification = Notification(self.screen, "tuto","Bienvenue sur FlightSim !", "Pour commencer,\nAchetez votre premier pays \nEn cliquant dessus", "Une fois fait, cliquez un aeroport \n le nombre de touriste augment tout seul \n en fonction de sa reputation (les étoiles)\n et de son niveau", "Reliez 2 aeroports entre eux\nEt créez votre premiere\nligne de vol" ,"Bon courage dans votre aventure \n sur FlightSim ")
    
 
     def get_width(self):
@@ -130,8 +129,7 @@ class Game:
                     # on gere si on clique sur la notification
                     if self.notification:
                         self.notification.handle_click(mouse_pos)
-                        if not self.notification.getShow():
-                            self.notification = None
+                        
 
                     # on verifie si on a cliqué sur un pays
                     country = self.check_if_country_is_clicked(mouse_in_world_pos, mouse_pos)
@@ -520,6 +518,8 @@ class Game:
 
                 if self.notification:
                     self.notification.update()
+                    if not self.notification.getShow():
+                            self.notification = None
 
                 self.screen.update()
 
