@@ -8,6 +8,7 @@ class Save:
     @staticmethod
     def Save_all(airportManager, countryManager):
         print("Sauvegarde en cours...")
+        Save.reset_Save()
         Save.save_airports(airportManager)
         Save.save_countries(countryManager)
         Save.save_route(airportManager)

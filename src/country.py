@@ -114,7 +114,7 @@ class Country(pygame.sprite.Sprite):
             if self.indexAirport < len(self.airports) and self.startTimer: # si il y a toujours des pays a afficher
                 self.deltatime += self.screen.get_delta_time()
 
-            if self.deltatime > 300: # = 3 sec
+            if self.deltatime > 5000: # = 3 sec
                 self.gestionApparitionAirport()
 
 
@@ -154,10 +154,7 @@ class Country(pygame.sprite.Sprite):
 
 
     def gestionApparitionAirport(self):
-        # 
-        # A FAIRE
-        # FAIRE APPARAITRE LES AEROPORTS AU FUR ET A MESURE
-        #
+        
         if self.isBuy:
             if self.indexAirport < len(self.airports):
                 airport = self.airports[self.indexAirport]
