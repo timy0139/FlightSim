@@ -70,18 +70,16 @@ class PlaneMenu:
         self.moneyIcon_image = pygame.transform.scale(self.moneyIcon_image, (self.moneyIconSize, self.moneyIconSize))
         self.moneyIcon_rect = pygame.Rect(0, 0, self.moneyIconSize, self.moneyIconSize) 
 
+        self.disabledUpgradeButton_image = pygame.image.load(planeMenu_data["display"]["path"]["disabledUpgradeButton_image"]).convert_alpha()
+        self.upgradeButton_image = pygame.image.load(planeMenu_data["display"]["path"]["upgradeButton_image"]).convert_alpha()
+        self.upgradeButton_height = int(planeMenu_data["display"]["position"]["upgradeButton_height"])
 
-        #self.upgradeButton_image = pygame.image.load(planeMenu_data["display"]["path"]["upgradeButton_image"]).convert_alpha()
-        #self.upgradeButton_height = int(planeMenu_data["display"]["position"]["upgradeButton_height"])
-
-        self.gemmeIcon_image = pygame.image.load("../assets/images/gemme.png")
-        self.gemmeIconSize = 32
+        self.gemmeIcon_image = pygame.image.load(planeMenu_data["display"]["path"]["gemmeIcon_image"])
+        self.gemmeIconSize = int(planeMenu_data["display"]["position"]["gemmeIconSize"])
         self.gemmeIcon_image = pygame.transform.scale(self.gemmeIcon_image,(self.gemmeIconSize, self.gemmeIconSize))
         self.gemmeIcon_rect = pygame.Rect(0, 0, self.gemmeIconSize, self.gemmeIconSize)
 
-        self.disabledUpgradeButton_image = pygame.image.load("../assets/images/disabledButton.png").convert_alpha()
-        self.upgradeButton_image = pygame.image.load("../assets/images/enableButton.png").convert_alpha()
-        self.upgradeButton_height = 55
+
 
         self.upgradeButton_width = self.upgradeButton_height*76/16
         self.upgradeButton_image = pygame.transform.scale(self.upgradeButton_image, (self.upgradeButton_width, self.upgradeButton_height))

@@ -34,6 +34,19 @@ class Plane(pygame.sprite.Sprite):
     def __init__(self, route:FlightRoute, screen, player,dir=1):
         super().__init__()
 
+        self.player:Player = player # data du player
+        self.route = route # la route sur laquelle l'avion est
+        self.screen = screen # screen
+
+        self.startAirPort = route.start_airport # aeroport de depart
+        self.endAirPort = route.end_airport # aeroport d'arrivé
+
+        self.level = 1 # niveau de l'avion maximal
+        self.levelMax = 7 # niveau de l'avion minimum
+
+        if Plane.rotation_cache_liste == []:
+            Plane.initialize_rotation_cache()
+            
         #lecture du fichier json
         with open("game_data.json") as f:
             data = json.load(f)
@@ -48,41 +61,6 @@ class Plane(pygame.sprite.Sprite):
         self.routeLenght = self.route.length
         self.direction = dir
 
-        # on calcul les images en cache si on l'a jamais fait avant
-        
-
-        self.player:Player = player # data du player
-        self.route = route # la route sur laquelle l'avion est
-        self.screen = screen # screen
-
-        self.startAirPort = route.start_airport # aeroport de depart
-        self.endAirPort = route.end_airport # aeroport d'arrivé
-
-        self.level = 1 # niveau de l'avion maximal
-        self.levelMax = 7 # niveau de l'avion minimum
-
-        if Plane.rotation_cache_liste == []:
-            Plane.initialize_rotation_cache()
-
-        # vitesse de l'avion en fonction des ameliorations en kmh
-        self.speedIni = {1 : 400,
-                         2 : 500,
-                         3 : 600,
-                         4 : 700,
-                         5 : 800,
-                         6 : 1000,
-                         7 : 1500
-                         }
-        
-        # vitesse de l'avion pour que ce soit plus jouable
-        self.speed ={1 : 400000,
-                    2 : 500000,
-                    3 : 600000,
-                    4 : 700000,
-                    5 : 800000,
-                    6 : 1000000,
-                    7 : 1500000,
-                    }
         
         # longueur de la route
         self.routeLenght = self.route.getLength()
@@ -90,23 +68,6 @@ class Plane(pygame.sprite.Sprite):
         self.last_angle = None  # on stock le dernier angle, comme ca on ne met pas a jour l'angle a chaque fois pour optimiser 
         self.seuil_angle = 5  # seuil pour changement le chgmt d'angle
 
-        # prix de l'avion en fonction du niveau
-        self.prix_amelioration = {2 : 800000,
-                                  3 : 1200000,
-                                  4 : 1800000,
-                                  5 : 2500000,
-                                  6 : 3500000,
-                                  7 : 4500000, 
-                                 }
-        # combien coute l'avion par km de fonctionnement afin de calculer combien ca rapporte
-        self.cout_operationel = {1 : 30,
-                                 2 : 35,
-                                 3 : 40,
-                                 4 : 50,
-                                 5 : 60,
-                                 6 : 75,
-                                 7 : 80,
-                                }
 
 
         # image de l'avion
@@ -149,15 +110,7 @@ class Plane(pygame.sprite.Sprite):
         self.stopTimeRemaining = 0.0 
 
 
-        # capacité de l'avion en fonction de son niveau
-        self.capacity = {1 : 20,
-                         2 : 40,
-                         3 : 75,
-                         4 : 120,
-                         5 : 160,
-                         6 : 220,
-                         7 : 150
-                         }
+
         # la liste de tous les touristes
 
         self.listeTouristes = []
