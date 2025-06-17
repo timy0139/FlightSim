@@ -40,10 +40,18 @@ class RouteMenu:
         self.bg_image = pygame.transform.scale(self.bg_image, (self.width, self.height))
 
 
-        self.initBuyButton_image = pygame.image.load(routeMenu_data["display"]["path"]["initBuyButton_image"]).convert_alpha()
-        self.initBuyButton_height = int(routeMenu_data["display"]["position"]["initBuyButton_height"])
-        self.initBuyButton_width = int(self.initBuyButton_height*routeMenu_data["display"]["position"]["initBuyButton_width"])
+        #self.initBuyButton_image = pygame.image.load(routeMenu_data["display"]["path"]["initBuyButton_image"]).convert_alpha()
+        #self.initBuyButton_height = int(routeMenu_data["display"]["position"]["initBuyButton_height"])
+        #self.initBuyButton_width = int(self.initBuyButton_height*routeMenu_data["display"]["position"]["initBuyButton_width"])
+
+        self.initBuyButton_image = pygame.image.load("../assets/images/enableButton.png").convert_alpha()
+        self.disabledInitBuyButton_image = pygame.image.load("../assets/images/disabledButton.png").convert_alpha()
+        self.initBuyButton_height = 55
+        self.initBuyButton_width = self.initBuyButton_height*76/16
+
+
         self.initBuyButton_image = pygame.transform.scale(self.initBuyButton_image, (self.initBuyButton_width, self.initBuyButton_height))
+        self.disabledInitBuyButton_image = pygame.transform.scale(self.disabledInitBuyButton_image, (self.initBuyButton_width, self.initBuyButton_height))
 
         self.initBuyButton_rect = pygame.Rect(((self.screen_size[0] - self.initBuyButton_width) // 2), 408, self.initBuyButton_width, self.initBuyButton_height)
 
@@ -66,12 +74,16 @@ class RouteMenu:
         self.btnBuyPlaneLock_rect = pygame.Rect(0, 0, 0, 0)
 
         self.plane_imageList = []
+
         self.plane_size = int(routeMenu_data["display"]["plane_size"])
 
 
-        self.price = int(self.route.getLength()) *500
-        for i in range(1,7):
-            img = pygame.image.load(f"../assets/images/planes/level{i}.png").convert_alpha()
+        
+        self.price = self.route.getPrice()
+        for i in range(1,8):
+            niveau = "Bonus" if i == 7 else i
+            img = pygame.image.load(f"../assets/images/planes/level{niveau}.png").convert_alpha()
+
             self.plane_imageList.append(pygame.transform.scale(img, (self.plane_size, self.plane_size)))
 
 
@@ -97,13 +109,18 @@ class RouteMenu:
 
 
     def showBuyData(self, price, titre):
-        self.screen.get_display().blit(self.initBuyButton_image, self.initBuyButton_rect)
+        if self.player.get_argent() >= price:
+            priceText = self.fontMedium.render(str(price), True, (0,0,0))
+            self.screen.get_display().blit(self.initBuyButton_image, self.initBuyButton_rect)
+        else:
+            priceText = self.fontMedium.render(str(price), True, (150,150,150))
+            self.screen.get_display().blit(self.disabledInitBuyButton_image, self.initBuyButton_rect)
+
         
         buyTitleText = self.fontBig_bold.render(titre, True, (0,0,0))
         buyTitleText_rect = buyTitleText.get_rect(center=(645, 230))
         self.screen.get_display().blit(buyTitleText, buyTitleText_rect)
 
-        priceText = self.fontMedium.render(price, True, (0,0,0))
         priceText_rect = buyTitleText.get_rect(center=(675, 437))
         self.screen.get_display().blit(priceText, priceText_rect)
 
@@ -170,7 +187,7 @@ class RouteMenu:
         self.showBuyPlane()
         
         if not self.wasBuy:
-            self.showBuyData(str(self.price), "Acheter la ligne")
+            self.showBuyData(self.price, "Acheter la ligne")
             self.showLockedPlane(4)
         else:
             if 5-self.route.getNumberOfPlanes() > 0:
@@ -181,7 +198,7 @@ class RouteMenu:
         if self.wasBuy and self.wantBuyNewPlane:
             if 5-self.route.getNumberOfPlanes()>0:
                 price = self.plane_price[self.route.getNumberOfPlanes()+1]
-                self.showBuyData(str(price), "Acheter un avion")
+                self.showBuyData(price, "Acheter un avion")
                 self.showLockedPlane(5-self.route.getNumberOfPlanes())  
         if self.wasBuy and not self.wantBuyNewPlane:
             self.showTitle()
@@ -209,7 +226,7 @@ class RouteMenu:
                 valid = self.player.depense(price)
                 if valid:
                     plane = Plane(self.route, screen=self.screen, player=self.player)
-                    self.map.group.add(plane)
+                    self.map.group.add(plane, layer=4)
                     self.btnBuyPlaneLock_rect = pygame.Rect(0, 0, 0, 0)
                     self.wantBuyNewPlane = False
         

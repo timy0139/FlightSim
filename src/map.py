@@ -12,7 +12,7 @@ class Map:
         self.tmx_data = None
         self.map_layer = None
         self.group = None 
-        self.zoom_level = 0.7
+        self.zoom_level = utils.INIT_ZOOM
 
         self.airportManager = airportManager
         self.countries = []
@@ -22,7 +22,8 @@ class Map:
         self.load_map("mapEurope")
 
 
-
+    def getZoom(self):
+        return self.zoom_level
     
     def load_map(self, map: str):
         """
@@ -30,23 +31,23 @@ class Map:
         """
         self.tmx_data = pytmx.load_pygame(f"../assets/tiledProject/map/{map}.tmx")
         map_data = pyscroll.data.TiledMapData(self.tmx_data)
-        self.map_layer = pyscroll.BufferedRenderer(map_data, self.screen.get_size())
+        self.map_layer = pyscroll.BufferedRenderer(map_data, self.screen.get_size(), clamp_camera=True) # clamp camera sert a charger que ce qu'on voit
         self.map_layer.zoom = self.zoom_level
         self.group = pyscroll.PyscrollGroup(map_layer=self.map_layer, default_layer=2)
 
-        self.scroll_pos = [
-            self.tmx_data.width * self.tmx_data.tilewidth // 2,
-            self.tmx_data.height * self.tmx_data.tileheight // 2
-        ]
+        #self.scroll_pos = [ # au centre de la carte
+        #    self.tmx_data.width * self.tmx_data.tilewidth // 2,
+        #    self.tmx_data.height * self.tmx_data.tileheight // 2
+        #]
+        self.scroll_pos = [1000, 2300] # coordonnées initial d'apparition
         self.map_widht = self.tmx_data.width * self.tmx_data.tilewidth // 2
-        self.map_height=   self.tmx_data.height * self.tmx_data.tileheight // 2
+        self.map_height=  self.tmx_data.height * self.tmx_data.tileheight // 2
         self.group.center(self.scroll_pos)
-
 
         utils.setMapWidth(self.tmx_data.width * self.tmx_data.tilewidth)
         utils.setMapHeight(self.tmx_data.height * self.tmx_data.tileheight)
 
-        load_airports(self.screen, self.group, self.airportManager)
+        load_airports(self.screen, self.group, self.airportManager, map=self)
         self.load_all_countries()
 
 
@@ -54,7 +55,7 @@ class Map:
         """
         Zoom avant sur la map tiled
         """
-        self.zoom_level = min(5, self.zoom_level + 0.1)
+        self.zoom_level = min(utils.MAX_ZOOM, self.zoom_level + 0.1)
         self.map_layer.zoom = self.zoom_level
         self.group.center(self.scroll_pos)  # Recentrer après zoom
 
@@ -63,7 +64,7 @@ class Map:
         Zoom arriere sur la map tiled
         """
 
-        self.zoom_level = max(1, self.zoom_level - 0.1)
+        self.zoom_level = max(utils.MIN_ZOOM, self.zoom_level - 0.1)
         self.map_layer.zoom = self.zoom_level
         self.group.center(self.scroll_pos)  # Recentrer après zoom
 
@@ -75,25 +76,22 @@ class Map:
         Varie en fonction de dx et de dy
         """
         view = self.group.view
-
         view.x += dx / self.zoom_level
         view.y += dy / self.zoom_level
-        
         self.scroll_pos = [view.centerx, view.centery]
-
         self.group.center((view.centerx, view.centery))
-
     def translate_map_with_mouse_pos(self, mouse_pos:tuple[int]):
         """
         Detecte la necessité d'une translation de la map tiled en fonction de la souris et de comment elle se deplace
         """
-        if mouse_pos[0] < self.screen.display.get_width()*0.05:
+        screen_width, screen_height = self.screen.get_size()
+        if mouse_pos[0] < screen_width*0.05:
             self.translation_move_map(-10, 0)
-        if mouse_pos[0] > self.screen.display.get_width()*0.95:
+        if mouse_pos[0] > screen_width*0.95:
             self.translation_move_map(+10, 0)
-        if mouse_pos[1] < self.screen.display.get_height()*0.05:
+        if mouse_pos[1] < screen_height*0.05:
             self.translation_move_map(0, -10)
-        if mouse_pos[1] > self.screen.display.get_height()*0.95:
+        if mouse_pos[1] > screen_height*0.95:
             self.translation_move_map(0, +10) 
 
     def shift_arrow_key(self):
@@ -109,59 +107,33 @@ class Map:
 
 
     def load_all_countries(self):
-        
-        for obj in self.tmx_data.get_layer_by_name("pinImage"):
-            if "pin_pays_" in obj.name:
-                country_name = obj.name.replace("pin_pays_", "")
-                polygonObj = None
-                textObj=None
+        # réecriture de la fonction pour etre en o(n) au lieu de n²
+        # on recupere deja tous les objects pour ne pas partir sur du o(2n²)
+        pin_image = {obj.name: obj for obj in self.tmx_data.get_layer_by_name("pinImage") if obj.name.startswith("pin_pays_")}
+        delimitation_pays = {obj.name: obj for obj in self.tmx_data.get_layer_by_name("delimitationPays") if obj.name.startswith("pays_")}
+        text_pays = {obj.name: obj for obj in self.tmx_data.get_layer_by_name("textPays") if obj.name.startswith("text_")}
+        for pin_name, pin_obj in pin_image.items():
+            # nom, obj en lui meme
+            country_name = pin_name.replace("pin_pays_", "")
+            delimitation_obj = delimitation_pays.get(f"pays_{country_name}")
+            textObj = text_pays.get(f"text_{country_name}") 
+            # on fait des get pour eviter les erreurs si ca existe pas
 
-                for tmx_obj in self.tmx_data.get_layer_by_name("delimitationPays"): # on cherche la hitbox correspondante dans les objs
-                    if tmx_obj.name == f"pays_{country_name}" and hasattr(tmx_obj, 'points'):
-                        polygonObj = tmx_obj
-                        break
-                
-                for text_tmx_obj in self.tmx_data.get_layer_by_name("textPays"):
-                    if text_tmx_obj.name == f"text_{country_name}":
-                        textObj=text_tmx_obj
+            if delimitation_obj and hasattr(delimitation_obj, 'points') and textObj:
+                showFullText = getattr(textObj, "showFullText", True)
+                personalizedText=getattr(textObj, "personalizedText", country_name)
+                personalizedTextSize=getattr(textObj, "personalizedTextSize", 36)
 
+                pays = Country(self, name=country_name, co=(pin_obj.x, pin_obj.y), coText=(textObj.x, textObj.y, textObj.textRotation) ,polygon=[(p.x, p.y) for p in delimitation_obj.points], showFullText=showFullText, personalizedText=personalizedText, personalizedTextSize=personalizedTextSize, airportManager=self.airportManager)
+                self.countries.append(pays)
+                self.group.add(pays, layer=1)
 
-                if hasattr(polygonObj, 'points'):
-
-                    showFullText = True
-                    personalizedText=country_name
-                    personalizedTextSize=36
-                    if hasattr(textObj, "showFullText"):
-                        showFullText = textObj.showFullText
-                    if hasattr(textObj, "personalizedText"):
-                        personalizedText = textObj.personalizedText
-                    if hasattr(textObj, "personalizedTextSize"):
-                        personalizedTextSize = textObj.personalizedTextSize
-                        
-                    pays = Country(self, name=country_name, co=(obj.x, obj.y), coText=(textObj.x, textObj.y, textObj.textRotation) ,polygon=[(p.x, p.y) for p in polygonObj.points], showFullText=showFullText, personalizedText=personalizedText, personalizedTextSize=personalizedTextSize, airportManager=self.airportManager)
-                    self.countries.append(pays)
-                    self.group.add(pays)
-                    
-                    for airport in self.airportManager.getAirports():
-                        if airport.getCountryName() == country_name: # on recup les airports du meme pays
-                            # on les enregistre dans country
-                            pays.addAiport(airport)
-                            # on les affiches pas
-                            airport.setShow(False)
-                #pays.loadImage()
-
-
-
-    #def load_all_airport(self):
-    #    """
-    #    Charge tous les aeroports qui sont detecté grace a leur tag name attribué sur tiled
-    #    """
-    #    for obj in self.tmx_data.objects:
-    #        if obj.name.startswith("id_ville"):
-    #            aeroport = Airport(obj.x, obj.y, self.screen, name=obj.CityName, airport_manager=self.airportManager)
-    #            self.group.add(aeroport)
-    #            self.airportManager.addAirport(aeroport)
-
+                for airport in self.airportManager.getAirports():
+                    if airport.getCountryName() == country_name: # on recup les airports du meme pays
+                        # on les enregistre dans country
+                        pays.addAiport(airport)
+                        # on les affiches pas
+                        airport.setShow(False)
 
 
     def screen_co_to_map_co(self, mouse_pos):
@@ -175,10 +147,8 @@ class Map:
 
         return (world_co_x, world_co_y)
     
-
     def getScreen(self):
         return self.screen
-
 
     def update(self):
         self.group.update()

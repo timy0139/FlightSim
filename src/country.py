@@ -61,8 +61,8 @@ class Country(pygame.sprite.Sprite):
 
         # les coordonné relative, c'est a dire que si je mets 0,0, alors ce sera pile en haut a gauche du rect de l'image du pays
         # car self.image.blit
-        countryNameText = self.font.render(name, True, (0, 0, 0))
-        self.countryNameText = pygame.transform.rotate(countryNameText, rotation)
+        countryNameText = self.font.render(name, True, (0, 0, 0))#.convert_alpha()
+        self.countryNameText = pygame.transform.rotate(countryNameText, rotation).convert_alpha()
         self.countryNameText_rect = countryNameText.get_rect(topleft=(co_textx, co_texty)) 
 
         
@@ -75,28 +75,37 @@ class Country(pygame.sprite.Sprite):
 
 
     def update(self):
-        self.drawCountryName()
+        
 
         if (self.isHover != self.lastIsHoverState) or (self.isBuy != self.lastBuyStatus) :
             if not self.isBuy:
+                
+
                 if self.isHover:
                     self.image = self.imageHover
                 else:
                     self.image=self.imageClassique
+
+                # a la fin car on veut mettre par dessus l'image
+                self.drawCountryName()
+
             else:
                 self.rect = pygame.Rect(0,0,0,0)
+
 
 
         if self.lastBuyStatus != self.isBuy and self.isBuy == True:
             self.startTimer = True
             self.gestionApparitionAirport()
+            self.gestionApparitionAirport()#si possible apparition de dux aeroports au débloquage
+
 
 
         if self.isBuy:
             if self.indexAirport < len(self.airports) and self.startTimer: # si il y a toujours des pays a afficher
                 self.deltatime += self.screen.get_delta_time()
 
-            if self.deltatime > 3000: # = 3 sec
+            if self.deltatime > 300: # = 3 sec
                 self.gestionApparitionAirport()
 
 
@@ -135,16 +144,11 @@ class Country(pygame.sprite.Sprite):
         self.airports.append(airport)
 
 
-    def loadImage(self):
-        self.map.group.add(self, layer=1)
-
-
-    
-
     def gestionApparitionAirport(self):
         # 
         # A FAIRE
         # FAIRE APPARAITRE LES AEROPORTS AU FUR ET A MESURE
+        # FAIT 
         #
         if self.isBuy:
             if self.indexAirport < len(self.airports):

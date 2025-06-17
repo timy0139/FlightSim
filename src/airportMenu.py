@@ -100,10 +100,13 @@ class AirportMenu:
 
         
 
+        self.disableButton_image = pygame.image.load("../assets/images/disabledButton.png").convert_alpha()
         self.upgradeButton_image = pygame.image.load(airportMenu_data["display"]["path"]["upgradeButton_image"]).convert_alpha()
         self.upgradeButton_height = int(airportMenu_data["display"]["position"]["upgradeButton_height"])
+
         self.upgradeButton_width = self.upgradeButton_height*76/16
         self.upgradeButton_image = pygame.transform.scale(self.upgradeButton_image, (self.upgradeButton_width, self.upgradeButton_height))
+        self.disableButton_image  = pygame.transform.scale(self.disableButton_image , (self.upgradeButton_width, self.upgradeButton_height))
 
 
         self.boxRoute_image = pygame.image.load(airportMenu_data["display"]["path"]["boxRoute_image"]).convert_alpha()
@@ -173,10 +176,15 @@ class AirportMenu:
 
     def showBuyData(self):
         self.upgradeButton_rect = pygame.Rect(((self.screen_size[0] - self.upgradeButton_width) // 2)+self.upgradeButton_width//4+70, 610, self.upgradeButton_width, self.upgradeButton_height)
-
-        self.screen.get_display().blit(self.upgradeButton_image, self.upgradeButton_rect)
         price = self.airport.upgrade_price[self.airport.getLevel()+1]
-        priceText = self.font.render(str(price), True, (0,0,0))
+        if self.player.get_argent() >= price:
+            priceText = self.font.render(str(price), True, (0,0,0))
+            self.screen.get_display().blit(self.upgradeButton_image, self.upgradeButton_rect)
+        else:
+            priceText = self.font.render(str(price), True, (150,150,150))
+            self.screen.get_display().blit(self.disableButton_image, self.upgradeButton_rect)
+
+        
         priceText_rect = priceText.get_rect(topleft=(self.upgradeButton_rect.centerx-65, self.upgradeButton_rect.centery-13))
 
         self.moneyIcon_rect.center = (835, self.upgradeButton_rect.centery+1)
@@ -409,6 +417,8 @@ class AirportMenu:
                 valid = self.player.depense(price)
                 if valid:
                     self.airport.upgrade()
+                    if self.airport.getLevel() == 5:
+                        self.player.win_gemme(5)
 
         elif self.buttonIncreasePage.collidepoint(mouse_pos):
             self.increasePage()

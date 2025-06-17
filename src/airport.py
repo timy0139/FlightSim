@@ -2,7 +2,10 @@ import pygame
 import random
 from touristGroup import TouristGroup
 from touristGestion import TouristGestion
+
 import json
+
+from airportName import AirportName
 
 
 class Airport(pygame.sprite.Sprite):
@@ -36,6 +39,7 @@ class Airport(pygame.sprite.Sprite):
 
         self.x:int = x
         self.y:int = y
+        
 
         self.time = 0.0
         self.deltatimeBetweenAddPpl = 2
@@ -44,17 +48,30 @@ class Airport(pygame.sprite.Sprite):
                                #vert     #vert vers orange  #orange clair #orange foncé  #rouge     #rouge foncé   #noir
         self.colorPalette = [(11,163,78), (130, 184, 15),   (255,146,72), (231,113,41), (219,40,28),(176, 28, 18), (7,5,16)]
         self.color = self.colorPalette[0]
+        self.previousColorStatus = self.color # variable afin de re draw l'aeroport uniquement quand necessaire
 
         self.routeList = []
         
         self.show = True # si le pays a été acheté, alors on affiche l'aeroport
 
-        self.image:pygame.Surface = pygame.Surface((20, 20), pygame.SRCALPHA)
+        self.wasHover = False # afin de savoir si le pays a ete hover pour afficher son nom
 
+        
+        self.image:pygame.Surface = pygame.Surface((20, 20), pygame.SRCALPHA)
         self.rect = pygame.Rect(0,0,0,0) # mis a jour dans update
+        self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 15)
+
+
 
         self.draw()
 
+    def getHover(self):
+        return self.wasHover
+    def setHover(self, val):
+        self.wasHover=val
+
+    def getRect(self):
+        return self.rect
 
     def setShow(self, val):
         self.show = val
@@ -98,7 +115,8 @@ class Airport(pygame.sprite.Sprite):
     def getCountryName(self):
         return self.country_name
 
-    
+    def getCo(self):
+        return self.x, self.y
     
     def getSpecialRoute(self, route):
         # a tester
@@ -165,7 +183,8 @@ class Airport(pygame.sprite.Sprite):
 
         #print(f" un avion est arrivé a {self.name} {[str(tourist) for tourist in self.tourists]}")
 
-        
+    
+
     def updatePopulationQuantity(self): 
         self.population = 0
         for tourist in self.tourists:
@@ -188,6 +207,8 @@ class Airport(pygame.sprite.Sprite):
             self.color = self.colorPalette[5]
         elif proportion_of_capacity >= 1.1:
             self.color = self.colorPalette[-1]
+        else:
+            self.color = self.colorPalette[0]
     
     def update_deltatimeBetweenAddPpl(self):
         self.deltatimeBetweenAddPpl = 2*random.gauss(1, 0.1) #moyenne, ecart type
@@ -239,14 +260,19 @@ class Airport(pygame.sprite.Sprite):
     def update(self):
         if self.show :
             self.rect = self.image.get_rect(center=(self.x, self.y))
+
         else:
             self.rect = pygame.Rect(0,0,0,0)
+
 
         if self.show:
             self.update_time()
             self.update_population()
             self.update_color()
-            self.draw()
+
+            if self.previousColorStatus != self.color:
+                self.draw()
+        self.previousColorStatus = self.color
 
         
 
