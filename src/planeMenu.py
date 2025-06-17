@@ -33,8 +33,9 @@ class PlaneMenu:
     
         self.plane_imageList = []
         self.plane_size = 145
-        for i in range(1,7):
-            img = pygame.image.load(f"../assets/images/planes/level{i}.png").convert_alpha()
+        for i in range(1,8):
+            niveau = "Bonus" if i == 7 else i
+            img = pygame.image.load(f"../assets/images/planes/level{niveau}.png").convert_alpha()
             self.plane_imageList.append(pygame.transform.scale(img, (self.plane_size, self.plane_size)))
 
 
@@ -140,7 +141,6 @@ class PlaneMenu:
         levelText_rect = levelText.get_rect(center=(748, 227))
         self.screen.get_display().blit(levelText, levelText_rect)
 
-
     def showProportionRemplissage(self):
         proportion = self.plane.getProportionRemplissage()
 
@@ -185,7 +185,7 @@ class PlaneMenu:
     def showBuyData(self):
         self.upgradeButton_rect = pygame.Rect(((self.screen_size[0] - self.upgradeButton_width) // 2)+self.upgradeButton_width//4+20, 555, self.upgradeButton_width, self.upgradeButton_height)
 
-        if self.plane.getLevel() < 5:
+        if self.plane.getLevel() < 6:
             self.moneyIcon_rect.center = (780, self.upgradeButton_rect.centery+1)
             price = self.plane.get_upgrade_price(self.plane.getLevel()+1)
             if self.player.get_argent() >= price:
@@ -194,7 +194,7 @@ class PlaneMenu:
                 self.screen.get_display().blit(self.disabledUpgradeButton_image, self.upgradeButton_rect)  
             self.screen.get_display().blit(self.moneyIcon_image, self.moneyIcon_rect)
             
-        else :
+        else:
             self.gemmeIcon_rect.center = (780, self.upgradeButton_rect.centery+1)
             price = 100
             if self.player.get_gemme() >= price:
@@ -234,16 +234,16 @@ class PlaneMenu:
         elif self.upgradeButton_rect.collidepoint(mouse_pos):
   
             if self.plane.getLevel() < self.plane.getLevelMax():
-                if self.plane.getLevel()<5:
+                if self.plane.getLevel()<6:
                     price = self.plane.get_upgrade_price(self.plane.getLevel()+1)
                     valid = self.player.depense(price)
                     if valid:
                         self.plane.upgrade()
                         self.plane.setprogress_per_second(self.plane.calculate_progress_per_second())
 
-                        if self.plane.getLevel() == 5:
+                        if self.plane.getLevel() == 6:
                             self.player.win_gemme(5)
-                if self.plane.getLevel() == 5:
+                elif self.plane.getLevel() == 6:
                     valid = self.player.loose_gemme(100)
                     if valid: 
                         self.plane.upgrade()
