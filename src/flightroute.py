@@ -43,6 +43,14 @@ class FlightRoute(pygame.sprite.Sprite):
         if not self.is_temp:
             self.draw_line()
 
+
+    def getDeparture(self):
+        return self.start_airport
+    
+    def getArrival(self):
+        return self.end_airport
+    
+    
     def calculate_surface_size(self):
         #xmin et y_min = minimum dans les points du chemin
         if not self.path or len(self.path) == 0:

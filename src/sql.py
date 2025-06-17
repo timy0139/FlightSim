@@ -3,13 +3,15 @@ import sqlite3
 
 class Sql:
 
-
+    #CONNEXION
     @staticmethod
     def connexion():
         con = sqlite3.connect("../SQL/DATA.db")
         cur = con.cursor()
         return con, cur
 
+
+    #RECUPERATION
     @staticmethod
     def recup_airports():
         con, cur = Sql.connexion()
@@ -28,6 +30,8 @@ class Sql:
 
         return countries
     
+
+    #UNLOCK
     @staticmethod
     def unlock_airport(id_airports):
         con,cur = Sql.connexion()
@@ -45,12 +49,46 @@ class Sql:
         con.close()
 
     @staticmethod
+    def unlock_route(airportFrom, airportTo):
+        
+        con, cur = Sql.connexion()
+        cur.execute(f"INSERT INTO Route (Airport1, Airport2) VALUES ({airportFrom.getId()},{airportTo.getId()});")
+        con.commit()
+        con.close()
+
+
+    #Modification
+    @staticmethod
     def update_table(table, element, values, object_id):
         con, cur = Sql.connexion()
         cur.execute(f"UPDATE {table} SET {element}={values} WHERE id={object_id}")
         con.commit()
         con.close()
 
+
+
+
+    #RESET
+    @staticmethod
+    def resetRoad():
+        con,cur = Sql.connexion()
+        cur.execute("DELETE FROM Route;")
+        con.commit()
+        con.close()
+
+    @staticmethod
+    def resetAirports():
+        con, cur = Sql.connexion()
+        cur.execute("UPDATE Airports SET Unlock=0, Level = 0, Remplissage = 0;")
+        con.commit()
+        con.close()
+
+    @staticmethod
+    def resetCountries():
+        con, cur = Sql.connexion()
+        cur.execute("UPDATE Countries SET Unlock = 0;")
+        con.commit()
+        con.close()
         
         
 

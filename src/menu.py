@@ -3,13 +3,16 @@ import sys
 from button import Button
 from screen import Screen
 import utils
-
+from save import Save
 
 class Menu:
-    def __init__(self, screen: Screen):
+    def __init__(self, screen: Screen, airportManager, countryManager):
         self.screen = screen  
         self.display = screen.get_display()
         self.clock = screen.clock
+
+        self.airportManager = airportManager
+        self.countryManager = countryManager
 
         self.BG = pygame.image.load("../assets/graphics/fond3.png")
         self.bg_height = utils.SCREEN_HEIGHT
@@ -346,6 +349,11 @@ class Menu:
                             paused = False  # Reprendre le jeu
                         if BACK_TO_MENU_BUTTON.checkForInput(PAUSE_MOUSE_POS):
                             return "menu"  # Retourner au menu principal
+                        if SAVE_BUTTON.checkForInput(PAUSE_MOUSE_POS):
+                            Save.Save_all(self.airportManager, self.countryManager)
+                        if LOAD_BUTTON.checkForInput(PAUSE_MOUSE_POS):
+                            Save.reset_Save()
+
 
             pygame.display.update()
             self.clock.tick(60)

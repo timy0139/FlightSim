@@ -71,6 +71,9 @@ class Airport(pygame.sprite.Sprite):
     def getPopulation(self):
         return self.population
 
+    def getId(self):
+        return self.id
+
     def draw(self):
         """"
         affiche les aeroports (symbolisé par un rond)
