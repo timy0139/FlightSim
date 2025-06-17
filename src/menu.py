@@ -161,6 +161,7 @@ class Menu:
                 if event.type == pygame.MOUSEBUTTONUP:
                     if event.button == 1 :
                         if PLAY_BUTTON.checkForInput(MENU_MOUSE_POS):
+                            Save.reset_Save()
                             self.wantPlayGame = True
                         if OPTIONS_BUTTON.checkForInput(MENU_MOUSE_POS):
                             return self.options()

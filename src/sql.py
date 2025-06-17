@@ -52,25 +52,25 @@ class Sql:
     def unlock_route(route):
         
         con, cur = Sql.connexion()
-        cur.execute(f"INSERT INTO Route (Airport1, Airport2, Id) VALUES ({route.getDeparture().getId()},{route.getArrival().getId()}, {route.getId()});")
+        cur.execute(f"INSERT INTO Route (Airport1, Airport2, Id) VALUES ({route.getDeparture().getId()}, {route.getArrival().getId()}, '{route.getId()}');")
         con.commit()
         con.close()
 
     @staticmethod
-    def newtouriste(AvionId, AerportId, Destination, Nombre):
+    def newtouriste(AvionId, AirportId, Destination, Nombre):
         con, cur = Sql.connexion()
-        cur.execute(f"INSERT INTO Touristes (Avion, Aeroport, Destination, Nombre) VALUES ({AvionId},{AerportId},{Destination.getId()},{Nombre});")
+        if AirportId == None:
+            cur.execute(f"INSERT INTO Touristes (Avion, Destination, Nombre) VALUES ('{AvionId}',{Destination.getId()},{Nombre});")
+        if AvionId == None:
+            cur.execute(f"INSERT INTO Touristes (Aeroport, Destination, Nombre) VALUES ({AirportId},{Destination.getId()},{Nombre});")
+
         con.commit()
         con.close()
 
     @staticmethod
     def unlock_plane(route, plane):
         con, cur = Sql.connexion()
-        print("route", route.getId())
-        print("direction", plane.getAirportDir().getId())
-        print("remplissage", plane.getNbTourist())
-        print("level", plane.getLevel())
-        cur.execute(f"INSERT INTO Planes (route, direction, remplissage, Level) VALUES ({route.getId()}, {plane.getAirportDir().getId()}, {plane.getNbTourist()}, {plane.getLevel()});")
+        cur.execute(f"INSERT INTO Planes (id, route, direction, remplissage, Level) VALUES ('{plane.getId()}','{route.getId()}', {plane.getAirportDir().getId()}, {plane.getNbTourist()}, {plane.getLevel()});")
         con.commit()
         con.close()
 
@@ -114,7 +114,13 @@ class Sql:
         cur.execute("DELETE FROM Touristes;")
         con.commit()
         con.close()
-        
+
+    @staticmethod
+    def resetPlane():
+        con,cur = Sql.connexion()
+        cur.execute("DELETE FROM Planes;")
+        con.commit()
+        con.close()       
         
 
     

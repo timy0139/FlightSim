@@ -38,6 +38,7 @@ class Save:
 
     @staticmethod
     def save_planes(airportManager):
+        Sql.resetPlane()
         for route in airportManager.getRoutes():
             for plan in route.getPlanes():
                 Sql.unlock_plane(route, plan)
@@ -49,6 +50,7 @@ class Save:
         for airp in airportManager.getAirports():
             for tour in airp.getTouristes():
                 Sql.newtouriste(None, airp.getId(), tour.getDestination(), tour.getPopulation())
+
         for route in airportManager.getRoutes():
             for plan in route.getPlanes():
                 for tour in plan.getTouristes():
@@ -59,6 +61,7 @@ class Save:
 
     @staticmethod
     def reset_Save():
+        print("donnée supprimer")
         #Airports
         Sql.resetAirports()
         #countries

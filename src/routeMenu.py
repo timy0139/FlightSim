@@ -212,7 +212,7 @@ class RouteMenu:
                 price = self.plane_price[self.route.getNumberOfPlanes()+1]
                 valid = self.player.depense(price)
                 if valid:
-                    id = int(str(self.route.start_airport.getName())+str(self.route.end_airport.getName())+str(len(self.route.getPlanes())+1))
+                    id = str(self.route.start_airport.getName())+str(self.route.end_airport.getName())+str(len(self.route.getPlanes())+1)
                     plane = Plane(id, self.route, screen=self.screen, player=self.player)
                     self.map.group.add(plane, layer=4)
                     self.btnBuyPlaneLock_rect = pygame.Rect(0, 0, 0, 0)
