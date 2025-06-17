@@ -5,10 +5,10 @@
     },
     "activeFile": "map/mapEurope.tmx",
     "expandedProjectPaths": [
-        "JeuDeTuile",
-        "map",
+        "JeuDeTuile/TempPays",
         ".",
-        "JeuDeTuile/TempPays"
+        "map",
+        "JeuDeTuile"
     ],
     "file.lastUsedOpenFilter": "Tous les Fichiers (*)",
     "fileStates": {
@@ -130,7 +130,7 @@
             "scale": 0.5,
             "selectedLayer": 1,
             "viewCenter": {
-                "x": 590,
+                "x": 481,
                 "y": 319
             }
         },
@@ -139,11 +139,11 @@
                 3,
                 2
             ],
-            "scale": 0.5,
-            "selectedLayer": 3,
+            "scale": 0.25,
+            "selectedLayer": 2,
             "viewCenter": {
-                "x": 1445,
-                "y": 617
+                "x": 686,
+                "y": 3202
             }
         }
     },

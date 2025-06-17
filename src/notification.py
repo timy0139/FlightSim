@@ -1,22 +1,25 @@
 import pygame
 import utils
 class Notification:
-    def __init__(self, screen, type,text, *args):
+    def __init__(self, screen, type, texts, *args):
         self.screen = screen
-        self.text = text
-        self.otherText=args # args c'est la suite, l'utilisateur peut entrer un nombre de texte infini et ca les mets la
+        self.allText = texts
+
+        self.textTitle= texts[0].get("Titre", None) # si on a un titre, sinon on met a None
+
+        self.text = texts[0]["Texte"]
+        #self.otherText=args # args c'est la suite, l'utilisateur peut entrer un nombre de texte infini et ca les mets la
 
         self.type = type
 
 
-        self.textList = self.text.split("\n")
+        self.textList = self.text.split("\n") # le texte selectionné ou on split par \n
         self.text = self.text.replace("\n", "")
 
         self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 20)
 
-        self.width = 128*4
-        self.height = self.width*42/128
-
+        self.width = 144*4
+        self.height = self.width*42/144
         self.bg_image = pygame.image.load("../assets/images/hud/designBoxNotif.png").convert_alpha()
         self.bg_xpos = 0
         self.backgroud_rect = pygame.Rect(self.bg_xpos, (utils.SCREEN_HEIGHT - self.height), self.width, self.height)
@@ -24,7 +27,7 @@ class Notification:
 
         self.iconSize = 64
         self.nextTextIcon_image = pygame.image.load("../assets/images/nextTextIcon.png").convert_alpha()
-        self.nextTextIcon_rect = pygame.Rect(430, (utils.SCREEN_HEIGHT - 70), self.iconSize, self.iconSize)
+        self.nextTextIcon_rect = pygame.Rect(self.bg_xpos+500, (utils.SCREEN_HEIGHT - 70), self.iconSize, self.iconSize)
         self.nextTextIcon_image = pygame.transform.scale(self.nextTextIcon_image, (self.iconSize, self.iconSize))
 
 
@@ -32,7 +35,7 @@ class Notification:
         self.textShowIndex = 0 # comme on affiche petit a petit, on veut l'index qu'on veut afficher 
         self.listeText_show=None # le texte qu'on doit afficher a l'instant t
 
-        self.page = 0 # si il y a plusieurs texte a afficher
+        self.page = 1 # si il y a plusieurs texte a afficher
         # la page est changé quand on clique sur la notification
 
         self.show = True # cette valeur = False quand on veut supprimer la notification
@@ -68,12 +71,8 @@ class Notification:
         self.char_rect = pygame.Rect(self.bg_xpos + 15, utils.SCREEN_HEIGHT - self.height+5, self.head_size, self.head_size)
 
 
-
-
-    #def setTextList(self):
-    #    for i in self.text:
-    #        self.textList.append(i)
-
+    def getType(self):
+        return self.type
     def setShow(self, val):
         self.show = val
 
@@ -81,13 +80,17 @@ class Notification:
         return self.show
     def getPage(self):
         return self.page
+    
     def setPage(self, val):
         self.page = val
         self.textShowIndex=0
-        if self.page < len(self.otherText): # si il y a une page, on l'affiche
-            self.text = self.otherText[self.page-1]
+        if self.page <= len(self.allText): # si il y a une page, on l'affiche
+            self.text = self.allText[self.page-1]["Texte"]
             self.textList = self.text.split("\n")
             self.text = self.text.replace("\n", "")
+
+            self.textTitle= self.allText[self.page-1].get("Titre", None) 
+
         else: # sinon on supprime la notification
             self.animationStatus = -1
 
@@ -95,10 +98,13 @@ class Notification:
     def incrementPage(self):
         self.page +=1
         self.textShowIndex=0
-        if self.page < len(self.otherText): # si il y a une page, on l'affiche
-            self.text = self.otherText[self.page-1]
+        if self.page <= len(self.allText): # si il y a une page, on l'affiche
+            self.text = self.allText[self.page-1]["Texte"]
             self.textList = self.text.split("\n")
             self.text = self.text.replace("\n", "")
+
+            self.textTitle= self.allText[self.page-1].get("Titre", None) 
+
         else: # sinon on supprime la notification
             self.animationStatus = -1
 
@@ -118,7 +124,6 @@ class Notification:
             self.animationStatus = 0
             self.backgroud_rect.x = self.bg_xpos
 
-
     def disparitionAnimation(self):
         animation_duration = 0.5
 
@@ -137,6 +142,9 @@ class Notification:
 
         
     def drawText(self):
+        #
+        #  A FAIRE LE PETIT BOUTON PART PAS AVEC QUAND LA NOTIF DISPARAIT
+        #
 
         if self.delta_time > 0.01: 
             if self.textShowIndex < len(self.text):
@@ -163,6 +171,8 @@ class Notification:
 
         else:
             self.char_rect = pygame.Rect(self.bg_xpos + 15, utils.SCREEN_HEIGHT - self.height+5, self.head_size, self.head_size) # copier coller de la ligne du init pour que ca mette a jour pendant l'animation ou sa supprime
+            self.nextTextIcon_rect = pygame.Rect(self.bg_xpos+500, (utils.SCREEN_HEIGHT - 70), self.iconSize, self.iconSize) # pareil
+
 
             self.screen.get_display().blit(self.char_wait_frames[self.char_wait_index], self.char_rect)
             self.screen.get_display().blit(self.nextTextIcon_image, self.nextTextIcon_rect)
@@ -205,12 +215,19 @@ class Notification:
         return liste
 
 
+    def drawTitle(self):
+        if self.textTitle:
+            notifText_title = self.font.render(self.textTitle, True, (0,0,0))
+            notifText_title_rect = notifText_title.get_rect(topleft=(self.bg_xpos+110, utils.SCREEN_HEIGHT - 160))
+            self.screen.get_display().blit(notifText_title, notifText_title_rect)
 
     def draw(self):
         self.screen.get_display().blit(self.bg_image, self.backgroud_rect)
 
         if self.animationStatus==0 or self.animationStatus==-1:
             self.drawText()
+
+            self.drawTitle()
             
 
 

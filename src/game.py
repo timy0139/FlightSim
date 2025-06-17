@@ -12,11 +12,7 @@ from airportMenu import AirportMenu
 from routeMenu import RouteMenu
 from planeMenu import PlaneMenu
 from countryMenu import CountryMenu
-from country import Country
 from player import Player
-from greatcircle import GreatCircle
-
-
 from notification import Notification
 
 
@@ -51,8 +47,19 @@ class Game:
         self.last_click_co = (0,0) # on recupere ici les coordonnées du dernier clique afin de gerer une animation avec les gemmes
         # (au clique gauche)
 
-        self.notification = Notification(self.screen, "tuto","Bienvenue sur FlightSim !", "Pour commencer,\nAchetez votre premier pays \nEn cliquant dessus", "Une fois fait, cliquez un aeroport \n le nombre de touriste augment tout seul \n en fonction de sa reputation (les étoiles)\n et de son niveau", "Reliez 2 aeroports entre eux\nEt créez votre premiere\nligne de vol" ,"Bon courage dans votre aventure \n sur FlightSim ")
-   
+
+        # creation du tuto
+        # suivant = False, cela signifie que on peut pas aller sur la box de dialogue suivante, il faut réaliser la mission
+        self.notification = Notification(self.screen, "tuto", [
+            {"Titre": "Bienvenue !",               "Suivant":True,    "Texte":"Bienvenue sur FlightSim !\nJe suis votre guide pour\ncette aventure !"},
+            {"Titre": "Achetez un pays",           "Suivant":False,   "Texte":"Cliquez sur un pays pour commencer.\nPuis, achetez le"},
+            {"Titre": "Développez vos aéroports",  "Suivant":False,   "Texte":"Cliquez sur un aéroports \nLes touristes arrivent automatiquement\nselon sa réputation (étoiles) et son niveau"}, 
+            {"Titre": "Créez une ligne de vol",    "Suivant":False,   "Texte": "Reliez 2 aeroports en cliquant sur l'un\nPuis en maintenant le clique droit vers l'autre\nValidez pour créer pour première ligne de vol."} ,
+            {"Titre": "Améliorez vos avions",      "Suivant":False,   "Texte":"Cliquez sur une ligne de vol.\nSélectionnez un avion.\nCliquez sur le bouton en bas à droite pour l'améliorer."},
+            {                                      "Suivant":True,    "Texte": "Bon vol sur FlightSim !"}
+            ]
+        )
+
 
     def get_width(self):
         return utils.MAP_WIDTH
@@ -354,10 +361,6 @@ class Game:
                                 self.plane_menu = None
                                 self.route_menu.setShow(True) # on r'affiche le menu de la route
 
-
-                            
-
-
         if not self.isHudShow:
             self.map.translate_map_with_mouse_pos(mouse_pos) # pour savoir si la souris est en haut/bas/gauche/droite
             self.map.shift_arrow_key() # si on appuie sur les fleches directionnel, ca fait comme la fonction juste avant
@@ -377,7 +380,6 @@ class Game:
 
         self.routeASave = None
 
-        
     def check_if_airport_is_clicked(self, mouse_in_world_pos, mouse_pos):
         """
         verifie si un aeroport a ete cliqué
@@ -494,6 +496,53 @@ class Game:
                         return False
         return True
     
+    def updateTuto(self):
+        """
+        Bienvenue sur FlightSim !
+        Je suis votre guide pour
+        cette aventure
+
+        1. Achetez un pays
+
+        Cliquez sur un pays pour commencer.
+        Puis achetez le
+
+        2. Développez vos aéroports
+
+        Cliquez sur un aéroport.
+        Les touristes arrivent automatiquement 
+        selon sa réputation (étoiles) et son niveau.
+
+        3. Créez une ligne de vol
+
+        Reliez deux aéroports en cliquant sur l'un, puis sur l'autre.
+        En maintenant le clique droit
+        Validez pour créer votre première ligne de vol.
+
+        4. Améliorez vos avions
+
+        Cliquez sur une ligne de vol.
+        Sélectionnez un avion.
+        Cliquez sur le bouton en bas à droite pour l'améliorer.
+
+        Bon vol dans FlightSim !
+        """
+
+        currentPage = self.notification.getPage()
+        if currentPage ==2 and self.player.get_nb_country_unlock() == 1:
+            self.notification.incrementPage()
+        elif currentPage==3:
+            if self.isHudShow and self.airport_menu:
+                self.notification.incrementPage()
+        elif currentPage == 4 and self.airportManager.getNumberOfCreatedRoutes()==1:
+            self.notification.incrementPage()
+        elif currentPage == 5:
+            # on recupere les routes et on regarde si il y a un avion de niveau 2
+            for route in self.airportManager.getRoutes():
+                for plane in route.getPlanes():
+                    if plane.getLevel() >= 2:
+                        self.notification.incrementPage()
+    
     def run(self):
         while self.running == False:
             action = self.menu.run()
@@ -518,6 +567,10 @@ class Game:
 
                 if self.notification:
                     self.notification.update()
+
+                    if self.notification.getType() == "tuto":
+                        self.updateTuto()
+
                     if not self.notification.getShow():
                             self.notification = None
 
@@ -525,7 +578,3 @@ class Game:
 
             else:
                 sys.quit()
-
-                
-
-
