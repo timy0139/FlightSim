@@ -16,7 +16,7 @@ class Notification:
         self.textList = self.text.split("\n") # le texte selectionné ou on split par \n
         self.text = self.text.replace("\n", "")
 
-        self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 20)
+        self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 19)
 
         self.width = 144*4
         self.height = self.width*42/144
@@ -29,7 +29,6 @@ class Notification:
         self.nextTextIcon_image = pygame.image.load("../assets/images/nextTextIcon.png").convert_alpha()
         self.nextTextIcon_rect = pygame.Rect(self.bg_xpos+500, (utils.SCREEN_HEIGHT - 70), self.iconSize, self.iconSize)
         self.nextTextIcon_image = pygame.transform.scale(self.nextTextIcon_image, (self.iconSize, self.iconSize))
-
 
         self.delta_time = 0.0
         self.textShowIndex = 0 # comme on affiche petit a petit, on veut l'index qu'on veut afficher 
@@ -187,11 +186,13 @@ class Notification:
         
     def handle_click(self, mouse_pos):
         if self.backgroud_rect.collidepoint(mouse_pos):
+           
             if self.textList != self.listeText_show: # si on a pas fini d'afficher le texte
                 # alors on a fini
                 self.listeText_show = self.textList
             else:# sinon, on passe a la page suivant
-                self.incrementPage()
+                if self.allText[self.page-1]["Suivant"] == True:
+                    self.incrementPage()
 
     def detect_hover(self, mouse_pos):
         if self.backgroud_rect.collidepoint(mouse_pos):
