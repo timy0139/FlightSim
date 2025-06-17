@@ -12,10 +12,8 @@ from airportMenu import AirportMenu
 from routeMenu import RouteMenu
 from planeMenu import PlaneMenu
 from countryMenu import CountryMenu
-from country import Country
 from player import Player
-from greatcircle import GreatCircle
-
+from notification import Notification
 
 
 class Game:
@@ -48,7 +46,20 @@ class Game:
 
         self.last_click_co = (0,0) # on recupere ici les coordonnées du dernier clique afin de gerer une animation avec les gemmes
         # (au clique gauche)
-   
+
+
+        # creation du tuto
+        # suivant = False, cela signifie que on peut pas aller sur la box de dialogue suivante, il faut réaliser la mission
+        self.notification = Notification(self.screen, "tuto", [
+            {"Titre": "Bienvenue !",               "Suivant":True,    "Texte":"Bienvenue sur FlightSim !\nJe suis votre guide pour\ncette aventure !"},
+            {"Titre": "Achetez un pays",           "Suivant":False,   "Texte":"Cliquez sur un pays pour commencer.\nPuis, achetez le"},
+            {"Titre": "Développez vos aéroports",  "Suivant":False,   "Texte":"Cliquez sur un aéroports \nLes touristes arrivent automatiquement\nselon sa réputation (étoiles) et son niveau"}, 
+            {"Titre": "Créez une ligne de vol",    "Suivant":False,   "Texte": "Reliez 2 aeroports en cliquant sur l'un\nPuis en maintenant le clique droit vers l'autre\nValidez pour créer pour première ligne de vol."} ,
+            {"Titre": "Améliorez vos avions",      "Suivant":False,   "Texte":"Cliquez sur une ligne de vol.\nSélectionnez un avion.\nCliquez sur le bouton en bas à droite pour l'améliorer."},
+            {                                      "Suivant":True,    "Texte": "Bon vol sur FlightSim !"}
+            ]
+        )
+
 
     def get_width(self):
         return utils.MAP_WIDTH
@@ -73,8 +84,9 @@ class Game:
         # si il n'y a pas de menu d'affiché
         if not self.isHudShow and self.last_hover_check >= utils.HOVER_CHECK_DELAY: 
             # on verifie si un pays est hover
-            self.check_if_country_is_hover(mouse_in_world_pos)
-            self.check_if_airport_is_hover(mouse_in_world_pos)
+
+            self.check_if_country_is_hover(mouse_in_world_pos, mouse_pos)
+            self.check_if_airport_is_hover(mouse_in_world_pos, mouse_pos)
 
             self.last_hover_check=0
         else:
@@ -115,17 +127,19 @@ class Game:
                 if event.button == 1:
                     self.last_click_co = mouse_pos
                     """temportaire"""
-
-                    v= GreatCircle.cartesian_map_co_to_spherical_co(mouse_in_world_pos[0], mouse_in_world_pos[1])
-
                     # affiche la où on clique sur la carte
                     #v= GreatCircle.cartesian_map_co_to_spherical_co(mouse_in_world_pos[0], mouse_in_world_pos[1])
                     #print(f"{v[1]};{v[0]}")
 
                     ############
 
+                    # on gere si on clique sur la notification
+                    if self.notification:
+                        self.notification.handle_click(mouse_pos)
+                        
+
                     # on verifie si on a cliqué sur un pays
-                    country = self.check_if_country_is_clicked(mouse_in_world_pos)
+                    country = self.check_if_country_is_clicked(mouse_in_world_pos, mouse_pos)
                     if country and not self.isHudShow and not self.temporary_route:  # si c'est le cas
                         # si on a une rotue temporaire et qu'on la relache sur un pays, ca nous ouvre le menu, il ne faut pas
                         if country.getIsBuy() == False: # c'est c'est un pays pas encore acheté
@@ -135,14 +149,14 @@ class Game:
                             self.country_menu.setShow(True)
 
                     # on verifie si on a cliqu" sur un aeroport
-                    airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
+                    airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos, mouse_pos)
                     if airportSelected and not self.isHudShow: # si c'est le cas, on affiche son menu
                         self.airport_menu = AirportMenu(self.screen, airportSelected, self.player)
                         self.airport_menu.show = True
                         self.isHudShow = True
 
                     # on verifie si on a cliqué sur une route
-                    routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos)
+                    routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos, mouse_pos)
                     if routeSelected and not self.isHudShow: #on peut pas selectionné une route
                         # si c'est le cas, on affiche le menu de cette route
                         self.route_menu = RouteMenu(self.screen, self.map, routeSelected, isShow=True, wasBuy=True, player=self.player)
@@ -194,7 +208,7 @@ class Game:
                 # si c'est le clique gauche
                 if event.button == 1:
                     # on verifie si on est sur un aeroprot
-                    airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos)
+                    airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos, mouse_pos)
                     if airportSelected:
                         # si c'est le cas, peut etre qu'on veut creer une nouvelle ligne donc on verifie si c'est pas deja le cas
                         if not self.selected_first_airport: 
@@ -347,10 +361,6 @@ class Game:
                                 self.plane_menu = None
                                 self.route_menu.setShow(True) # on r'affiche le menu de la route
 
-
-                            
-
-
         if not self.isHudShow:
             self.map.translate_map_with_mouse_pos(mouse_pos) # pour savoir si la souris est en haut/bas/gauche/droite
             self.map.shift_arrow_key() # si on appuie sur les fleches directionnel, ca fait comme la fonction juste avant
@@ -370,11 +380,13 @@ class Game:
 
         self.routeASave = None
 
-        
-    def check_if_airport_is_clicked(self, mouse_in_world_pos):
+    def check_if_airport_is_clicked(self, mouse_in_world_pos, mouse_pos):
         """
         verifie si un aeroport a ete cliqué
         """
+        if self.notification and self.notification.detect_hover(mouse_pos): # a condition que le joueur ne soit pas sur la notif
+            return False
+        
         for airport in self.hoverCountry.getAirports():
             if airport.getRect().collidepoint(mouse_in_world_pos):
                 return airport
@@ -388,11 +400,14 @@ class Game:
                     return obj    
         return False
                 
-    def check_if_flightroute_is_clicked(self, mouse_in_world_pos):
+    def check_if_flightroute_is_clicked(self, mouse_in_world_pos, mouse_pos):
         """
         verifie si une route a ete cliqué
         """
         # les routes sont sur le layer 2
+        if self.notification and self.notification.detect_hover(mouse_pos): # a condition que le joueur ne soit pas sur la notif
+            return False
+        
         for obj in self.map.group.get_sprites_from_layer(2):
             if isinstance(obj, FlightRoute):
                 # 2 est la sensibilité de la detection car la ligne est fine
@@ -401,8 +416,11 @@ class Game:
                 
         return False
     
-    def check_if_country_is_clicked(self, mouse_in_world_pos):
+    def check_if_country_is_clicked(self, mouse_in_world_pos, mouse_pos):
         map_x, map_y = mouse_in_world_pos
+
+        if self.notification and self.notification.detect_hover(mouse_pos): # a condition que le joueur ne soit pas sur la notif
+            return False
 
         for country in self.map.countries:
             polygon = country.getPolygon()
@@ -413,8 +431,12 @@ class Game:
 
         return None
     
-    def check_if_country_is_hover(self, mouse_in_world_pos):
+    def check_if_country_is_hover(self, mouse_in_world_pos, mouse_pos):
         map_x, map_y = mouse_in_world_pos
+
+        if self.notification and self.notification.detect_hover(mouse_pos): # a condition que le joueur ne soit pas sur la notif
+            return False
+
         for country in self.map.countries:
             polygon = country.getPolygon()
             if self.point_in_polygon(map_x, map_y, polygon): # peux etre faudrait il mettre cette fonction en interne dans polygon
@@ -423,15 +445,16 @@ class Game:
             else:
                 country.setIsHover(False)
 
-    def check_if_airport_is_hover(self, mouse_in_world_pos):
-        map_x, map_y = mouse_in_world_pos         
-        
+    def check_if_airport_is_hover(self, mouse_in_world_pos, mouse_pos):
+        # on ne veut pas cliquer sur on survole le HUD (en particulier ici le systeme de notification)
+        if self.notification and self.notification.detect_hover(mouse_pos): # a condition que le joueur ne soit pas sur la notif
+            return False
+
         for airport in self.map.group.sprites():
             if isinstance(airport, Airport):
                 if airport.rect.collidepoint(mouse_in_world_pos):
                     #print(airport.getName())
                     airport.setHover(True)
-              
 
     
     def point_in_polygon(self, x, y, polygon):
@@ -473,6 +496,53 @@ class Game:
                         return False
         return True
     
+    def updateTuto(self):
+        """
+        Bienvenue sur FlightSim !
+        Je suis votre guide pour
+        cette aventure
+
+        1. Achetez un pays
+
+        Cliquez sur un pays pour commencer.
+        Puis achetez le
+
+        2. Développez vos aéroports
+
+        Cliquez sur un aéroport.
+        Les touristes arrivent automatiquement 
+        selon sa réputation (étoiles) et son niveau.
+
+        3. Créez une ligne de vol
+
+        Reliez deux aéroports en cliquant sur l'un, puis sur l'autre.
+        En maintenant le clique droit
+        Validez pour créer votre première ligne de vol.
+
+        4. Améliorez vos avions
+
+        Cliquez sur une ligne de vol.
+        Sélectionnez un avion.
+        Cliquez sur le bouton en bas à droite pour l'améliorer.
+
+        Bon vol dans FlightSim !
+        """
+
+        currentPage = self.notification.getPage()
+        if currentPage ==2 and self.player.get_nb_country_unlock() == 1:
+            self.notification.incrementPage()
+        elif currentPage==3:
+            if self.isHudShow and self.airport_menu:
+                self.notification.incrementPage()
+        elif currentPage == 4 and self.airportManager.getNumberOfCreatedRoutes()==1:
+            self.notification.incrementPage()
+        elif currentPage == 5:
+            # on recupere les routes et on regarde si il y a un avion de niveau 2
+            for route in self.airportManager.getRoutes():
+                for plane in route.getPlanes():
+                    if plane.getLevel() >= 2:
+                        self.notification.incrementPage()
+    
     def run(self):
         while self.running == False:
             action = self.menu.run()
@@ -495,11 +565,16 @@ class Game:
                 if self.country_menu:
                     self.country_menu.update()
 
+                if self.notification:
+                    self.notification.update()
+
+                    if self.notification.getType() == "tuto":
+                        self.updateTuto()
+
+                    if not self.notification.getShow():
+                            self.notification = None
+
                 self.screen.update()
 
             else:
                 sys.quit()
-
-                
-
-

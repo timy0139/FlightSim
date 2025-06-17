@@ -148,6 +148,7 @@ class Country(pygame.sprite.Sprite):
         # 
         # A FAIRE
         # FAIRE APPARAITRE LES AEROPORTS AU FUR ET A MESURE
+        # FAIT 
         #
         if self.isBuy:
             if self.indexAirport < len(self.airports):
