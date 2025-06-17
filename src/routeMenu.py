@@ -40,14 +40,10 @@ class RouteMenu:
         self.bg_image = pygame.transform.scale(self.bg_image, (self.width, self.height))
 
 
-        #self.initBuyButton_image = pygame.image.load(routeMenu_data["display"]["path"]["initBuyButton_image"]).convert_alpha()
-        #self.initBuyButton_height = int(routeMenu_data["display"]["position"]["initBuyButton_height"])
-        #self.initBuyButton_width = int(self.initBuyButton_height*routeMenu_data["display"]["position"]["initBuyButton_width"])
-
-        self.initBuyButton_image = pygame.image.load("../assets/images/enableButton.png").convert_alpha()
-        self.disabledInitBuyButton_image = pygame.image.load("../assets/images/disabledButton.png").convert_alpha()
-        self.initBuyButton_height = 55
-        self.initBuyButton_width = self.initBuyButton_height*76/16
+        self.initBuyButton_image = pygame.image.load(routeMenu_data["display"]["path"]["initBuyButton_image"]).convert_alpha()
+        self.disabledInitBuyButton_image = pygame.image.load(routeMenu_data["display"]["path"]["disabledInitBuyButton_image"]).convert_alpha()
+        self.initBuyButton_height = int(routeMenu_data["display"]["position"]["initBuyButton_height"])
+        self.initBuyButton_width = int(self.initBuyButton_height*routeMenu_data["display"]["position"]["initBuyButton_width"])
 
 
         self.initBuyButton_image = pygame.transform.scale(self.initBuyButton_image, (self.initBuyButton_width, self.initBuyButton_height))

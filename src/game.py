@@ -597,10 +597,6 @@ class Game:
                 if self.notification:
                     self.notification.update()
 
-
-            else:
-                sys.exit()
-
                     if self.notification.getType() == "tuto":
                         self.updateTuto()
 
