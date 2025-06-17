@@ -1,6 +1,7 @@
 import pygame
 from country import Country
 from player import Player
+from sql import Sql
 class CountryMenu:
     def __init__(self, screen, country,player):
         self.screen = screen
@@ -81,7 +82,7 @@ class CountryMenu:
             #self.player.win_gemme(1)
             self.show = False # on affiche plus le menu
             self.country.setIsBuy(True) # on change l'etat d'achat du pays selectionné
-
+            self.country.set_unlock()
             #for airport in self.country.getAirports(): finalement non, gestion en interne
             #    airport.setShow(True)
             #self.country.gestionApparitionAirport()

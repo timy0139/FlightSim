@@ -1,13 +1,14 @@
 # comme les kinders
 import pygame
+from sql import Sql
 
 class Country(pygame.sprite.Sprite):
-    def __init__(self, map, name, co, coText, polygon, isBuy=False, showFullText=True, personalizedText="", personalizedTextSize=36, airportManager=None):
+    def __init__(self, map, name, co, coText, polygon, isBuy=False, showFullText=True, personalizedText="", personalizedTextSize=36, airportManager=None, id=0):
         super().__init__()
 
         self.map = map
         self.name = name # nom de l'aeroport
-
+        self.id = id #id de la Data base
         self.isBuy = isBuy # si le pays a déjà été acheté
         self.lastBuyStatus = self.isBuy # pour detecter le moment pile où le pays sera acheter afin de lancer une fonction une seule fois
 
@@ -51,6 +52,8 @@ class Country(pygame.sprite.Sprite):
 
         self.drawCountryName()
 
+    def set_unlock(self):
+        Sql.unlock_countries(self.id)
 
     def setUpCountryText(self):
         co_textx, co_texty =self.coText[0]-self.co[0], self.coText[1]-self.co[1]
@@ -152,6 +155,7 @@ class Country(pygame.sprite.Sprite):
         if self.isBuy:
             if self.indexAirport < len(self.airports):
                 airport = self.airports[self.indexAirport]
+                airport.set_unlock()
                 airport.setShow(True)
                 self.airportManager.addUnloackedAirports(airport)
                 self.indexAirport += 1

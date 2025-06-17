@@ -2,13 +2,14 @@ import pygame
 import random
 from touristGroup import TouristGroup
 from touristGestion import TouristGestion
-
+from sql import Sql
 
 class Airport(pygame.sprite.Sprite):
-    def __init__(self, x, y, screen, name="Airport1",country_name="France", airport_manager=None):
+    def __init__(self,id, x, y, screen, name="Airport1",country_name="France", airport_manager=None):
         super().__init__()
         self.x = x
         self.y = y
+        self.id = id
        
         self.name:str = name
         self.country_name=country_name
@@ -57,6 +58,9 @@ class Airport(pygame.sprite.Sprite):
         self.rect = pygame.Rect(0,0,0,0) # mis a jour dans update
 
         self.draw()
+
+    def set_unlock(self):
+        Sql.unlock_airport(self.id)
 
     def getRect(self):
         return self.rect
