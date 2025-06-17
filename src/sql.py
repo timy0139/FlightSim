@@ -84,7 +84,15 @@ class Sql:
         con.close()
 
 
+    #Recuperation
+    @staticmethod
+    def recup_data(table, checker, values, data):
+        con, cur = Sql.connexion()
+        cur.execute(f"SELECT {data} FROM {table} WHERE {checker} = {values};")
+        donnees = cur.fetchall()
+        con.close()
 
+        return donnees
 
     #RESET
     @staticmethod

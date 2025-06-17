@@ -4,16 +4,16 @@ from button import Button
 from screen import Screen
 import utils
 from save import Save
-
+from load import Load
 class Menu:
-    def __init__(self, screen: Screen, airportManager, countryManager):
+    def __init__(self, screen: Screen, airportManager, countryManager, player):
         self.screen = screen  
         self.display = screen.get_display()
         self.clock = screen.clock
 
         self.airportManager = airportManager
         self.countryManager = countryManager
-
+        self.player = player
         self.BG = pygame.image.load("../assets/graphics/fond3.png")
         self.bg_height = utils.SCREEN_HEIGHT
         self.bg_width = self.bg_height*3420/1024
@@ -161,7 +161,6 @@ class Menu:
                 if event.type == pygame.MOUSEBUTTONUP:
                     if event.button == 1 :
                         if PLAY_BUTTON.checkForInput(MENU_MOUSE_POS):
-                            Save.reset_Save()
                             self.wantPlayGame = True
                         if OPTIONS_BUTTON.checkForInput(MENU_MOUSE_POS):
                             return self.options()
@@ -353,7 +352,8 @@ class Menu:
                         if SAVE_BUTTON.checkForInput(PAUSE_MOUSE_POS):
                             Save.Save_all(self.airportManager, self.countryManager)
                         if LOAD_BUTTON.checkForInput(PAUSE_MOUSE_POS):
-                            Save.reset_Save()
+                            print("chargement des données")
+                            Load.LoadData(self.countryManager, self.player)
 
 
             pygame.display.update()

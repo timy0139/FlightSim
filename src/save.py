@@ -70,3 +70,8 @@ class Save:
         Sql.resetRoad()
         #Tourists
         Sql.resetTouristes()
+
+
+    @staticmethod
+    def load_data():
+        pass

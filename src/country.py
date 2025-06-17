@@ -52,6 +52,9 @@ class Country(pygame.sprite.Sprite):
 
         self.drawCountryName()
 
+    def get_id(self):
+        return self.id
+
     def get_unlock(self):
         return self.unlock
     

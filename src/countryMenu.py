@@ -91,6 +91,7 @@ class CountryMenu:
 
 
 
+
     def handle_button(self, mouse_pos):
         if not self.backgroud_rect.collidepoint(mouse_pos): # si pas de collision avec le bg
             self.show = False
