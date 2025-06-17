@@ -7,14 +7,15 @@ from load_airports import load_airports
 import utils
 from country import Country
 from sql import Sql
+from countryManager import CountryManager
 class Map:
-    def __init__(self, screen: Screen, airportManager):
+    def __init__(self, screen: Screen, airportManager, countryManager):
         self.screen = screen
         self.tmx_data = None
         self.map_layer = None
         self.group = None 
         self.zoom_level = utils.INIT_ZOOM
-
+        self.countryManager = countryManager
         self.airportManager = airportManager
         self.countries = []
 
@@ -131,6 +132,7 @@ class Map:
                 
                 id_country =Linkcountry_id[country_name]
                 pays = Country(self, name=country_name, co=(pin_obj.x, pin_obj.y), coText=(textObj.x, textObj.y, textObj.textRotation) ,polygon=[(p.x, p.y) for p in delimitation_obj.points], showFullText=showFullText, personalizedText=personalizedText, personalizedTextSize=personalizedTextSize, airportManager=self.airportManager, id = id_country)
+                self.countryManager.addCountry(pays)
                 self.countries.append(pays)
                 self.group.add(pays, layer=1)
 

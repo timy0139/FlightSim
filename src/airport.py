@@ -10,7 +10,7 @@ class Airport(pygame.sprite.Sprite):
         self.x = x
         self.y = y
         self.id = id
-       
+        self.unlock = 0
         self.name:str = name
         self.country_name=country_name
         self.level:int = 1
@@ -60,7 +60,7 @@ class Airport(pygame.sprite.Sprite):
         self.draw()
 
     def set_unlock(self):
-        Sql.unlock_airport(self.id)
+        self.unlock = 1
 
     def getRect(self):
         return self.rect
@@ -68,6 +68,8 @@ class Airport(pygame.sprite.Sprite):
     def setShow(self, val):
         self.show = val
 
+    def getPopulation(self):
+        return self.population
 
     def draw(self):
         """"
@@ -91,6 +93,8 @@ class Airport(pygame.sprite.Sprite):
     def upgrade(self):
         if self.level < self.levelMax:
             self.level +=1
+            
+        
 
     def getRoutes(self):
         return self.routeList
@@ -179,7 +183,7 @@ class Airport(pygame.sprite.Sprite):
         self.population = 0
         for tourist in self.tourists:
             self.population += tourist.getPopulation()
-
+        
         #print(self.population)
 
     

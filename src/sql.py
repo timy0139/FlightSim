@@ -44,6 +44,12 @@ class Sql:
         con.commit()
         con.close()
 
+    @staticmethod
+    def update_table(table, element, values, object_id):
+        con, cur = Sql.connexion()
+        cur.execute(f"UPDATE {table} SET {element}={values} WHERE id={object_id}")
+        con.commit()
+        con.close()
 
         
         

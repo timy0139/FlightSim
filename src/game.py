@@ -15,7 +15,7 @@ from countryMenu import CountryMenu
 from country import Country
 from player import Player
 from greatcircle import GreatCircle
-
+from countryManager import CountryManager
 
 
 class Game:
@@ -24,8 +24,9 @@ class Game:
         self.screen = Screen()
         self.player:Player = Player(self.screen, self) # dans player on envoie game pour recuperer la position du dernier clique au moment de joueur l'animation
         self.menu = Menu(self.screen)
+        self.countryManager = CountryManager()
         self.airportManager = AirportManager()
-        self.map = Map(self.screen, self.airportManager)
+        self.map = Map(self.screen, self.airportManager, self.countryManager)
 
         self.dragging = False
         self.last_mouse_pos = (0, 0)

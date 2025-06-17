@@ -11,7 +11,7 @@ class Country(pygame.sprite.Sprite):
         self.id = id #id de la Data base
         self.isBuy = isBuy # si le pays a déjà été acheté
         self.lastBuyStatus = self.isBuy # pour detecter le moment pile où le pays sera acheter afin de lancer une fonction une seule fois
-
+        self.unlock = 0
         self.airports = [] # liste des aeroports
         # image du pays
         self.imageClassique = pygame.image.load(f"../assets/images/paysImage/{self.name}.png").convert_alpha()
@@ -53,7 +53,7 @@ class Country(pygame.sprite.Sprite):
         self.drawCountryName()
 
     def set_unlock(self):
-        Sql.unlock_countries(self.id)
+        self.unlock = 1
 
     def setUpCountryText(self):
         co_textx, co_texty =self.coText[0]-self.co[0], self.coText[1]-self.co[1]
