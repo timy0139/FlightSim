@@ -62,13 +62,6 @@
       "4": 120,
       "5": 160,
       "6": 220
-    },
-    "font_path": "../assets/fonts/PixelFont.ttf",
-    "font_sizes": {
-      "normal": 18,
-      "Small" : 16,
-      "Medium" : 22,
-      "Big" : 24
     }
   },
   "routeMenu":{
@@ -144,6 +137,33 @@
         "scrollIcon_image": "../assets/images/scroll.png",
         "upgradeButton_image": "../assets/images/enableButton.png",
         "boxRoute_image": "../assets/images/routeAirportBox.png"
+      }
+    }
+  },
+  "planeMenu":{
+    "font_path": "../assets/fonts/PixelFont.ttf",
+    "font_sizes": {
+      "normal": 18,
+      "Small" : 16,
+      "Medium" : 22,
+      "Big" : 24
+    },
+    "display": {
+      "height" : 550,
+      "plane_size": 145,
+      "progress_height": 65,
+      "position": {
+        "iconSize" : 56,
+        "moneyIconSize": 32,
+        "upgradeButton_height": 55
+      },
+      "path": {
+        "bg_image": "../assets/images/hud/designBoxPlane.png",
+        "iconPopulation_image": "../assets/images/iconPopulation.png",
+        "iconSpeed_image": "../assets/images/iconSpeed.png",
+        "moneyIcon_image": "../assets/images/money2.png",
+        "upgradeButton_image": "../assets/images/enableButton.png"
+
       }
     }
   }

@@ -13,46 +13,46 @@ class PlaneMenu:
         #lecture du fichier json
         with open("game_data.json") as f:
             data = json.load(f)
-        plane_data = data["plane"]
+        planeMenu_data = data["planeMenu"]
 
-        self.height = 550
+        self.height = int(planeMenu_data["display"]["height"])
         self.width = (self.height*112)/144
 
         self.screen_size = self.screen.get_size()
 
-        self.font = pygame.font.Font(plane_data["font_path"], plane_data["font_sizes"]["normal"])
-        self.fontLittle = pygame.font.Font(plane_data["font_path"], plane_data["font_sizes"]["Small"])
-        self.fontMedium = pygame.font.Font(plane_data["font_path"], plane_data["font_sizes"]["Medium"])
-        self.fontBig = pygame.font.Font(plane_data["font_path"], plane_data["font_sizes"]["Big"])
-        self.font_bold = pygame.font.Font(plane_data["font_path"], plane_data["font_sizes"]["normal"])
-        self.fontBig_bold = pygame.font.Font(plane_data["font_path"], plane_data["font_sizes"]["Big"])
+        self.font = pygame.font.Font(planeMenu_data["font_path"], planeMenu_data["font_sizes"]["normal"])
+        self.fontLittle = pygame.font.Font(planeMenu_data["font_path"], planeMenu_data["font_sizes"]["Small"])
+        self.fontMedium = pygame.font.Font(planeMenu_data["font_path"], planeMenu_data["font_sizes"]["Medium"])
+        self.fontBig = pygame.font.Font(planeMenu_data["font_path"], planeMenu_data["font_sizes"]["Big"])
+        self.font_bold = pygame.font.Font(planeMenu_data["font_path"], planeMenu_data["font_sizes"]["normal"])
+        self.fontBig_bold = pygame.font.Font(planeMenu_data["font_path"], planeMenu_data["font_sizes"]["Big"])
         self.font_bold.set_bold(True)
         self.fontBig_bold.set_bold(True)
 
 
-        self.bg_image = pygame.image.load("../assets/images/hud/designBoxPlane.png").convert_alpha()
+        self.bg_image = pygame.image.load(planeMenu_data["display"]["path"]["bg_image"]).convert_alpha()
         self.backgroud_rect = pygame.Rect((self.screen_size[0] - self.width) // 2, ((self.screen_size[1] - self.height) // 2)-10, self.width, self.height)
         self.bg_image = pygame.transform.scale(self.bg_image, (self.width, self.height))
 
     
         self.plane_imageList = []
-        self.plane_size = 145
+        self.plane_size = int(planeMenu_data["display"]["plane_size"])
         for i in range(1,7):
             img = pygame.image.load(f"../assets/images/planes/level{i}.png").convert_alpha()
             self.plane_imageList.append(pygame.transform.scale(img, (self.plane_size, self.plane_size)))
 
 
         self.progress_imageList = []
-        self.progress_height = 65
+        self.progress_height = int(planeMenu_data["display"]["progress_height"])
         self.progress_width = (self.progress_height*80)//16
         for i in range(1,13):
             img = pygame.image.load(f"../assets/images/progressbar_v_{i}.png").convert_alpha()
             self.progress_imageList.append(pygame.transform.scale(img, (self.progress_width, self.progress_height)))
 
 
-        self.iconPopulation_image = pygame.image.load("../assets/images/iconPopulation.png")
-        self.iconSpeed_image = pygame.image.load("../assets/images/iconSpeed.png")
-        self.iconSize = 56
+        self.iconPopulation_image = pygame.image.load(planeMenu_data["display"]["path"]["iconPopulation_image"])
+        self.iconSpeed_image = pygame.image.load(planeMenu_data["display"]["path"]["iconSpeed_image"])
+        self.iconSize = int(planeMenu_data["display"]["position"]["iconSize"])
 
         self.iconPopulation_image = pygame.transform.scale(self.iconPopulation_image, (self.iconSize, self.iconSize))
         self.iconSpeed_image = pygame.transform.scale(self.iconSpeed_image, (self.iconSize+2, self.iconSize+2))
@@ -61,13 +61,13 @@ class PlaneMenu:
         self.iconSpeed_rect = pygame.Rect(530, 440, self.iconSize, self.iconSize)
 
 
-        self.moneyIcon_image = pygame.image.load("../assets/images/money2.png").convert_alpha()
-        self.moneyIconSize = 32
+        self.moneyIcon_image = pygame.image.load(planeMenu_data["display"]["path"]["moneyIcon_image"]).convert_alpha()
+        self.moneyIconSize = int(planeMenu_data["display"]["position"]["moneyIconSize"])
         self.moneyIcon_image = pygame.transform.scale(self.moneyIcon_image, (self.moneyIconSize, self.moneyIconSize))
         self.moneyIcon_rect = pygame.Rect(0, 0, self.moneyIconSize, self.moneyIconSize) 
 
-        self.upgradeButton_image = pygame.image.load("../assets/images/enableButton.png").convert_alpha()
-        self.upgradeButton_height = 55
+        self.upgradeButton_image = pygame.image.load(planeMenu_data["display"]["path"]["upgradeButton_image"]).convert_alpha()
+        self.upgradeButton_height = int(planeMenu_data["display"]["position"]["upgradeButton_height"])
         self.upgradeButton_width = self.upgradeButton_height*76/16
         self.upgradeButton_image = pygame.transform.scale(self.upgradeButton_image, (self.upgradeButton_width, self.upgradeButton_height))
 
