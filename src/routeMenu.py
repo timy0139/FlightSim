@@ -69,8 +69,9 @@ class RouteMenu:
                             6: 0}
         
         self.price = self.route.getPrice()
-        for i in range(1,7):
-            img = pygame.image.load(f"../assets/images/planes/level{i}.png").convert_alpha()
+        for i in range(1,8):
+            niveau = "Bonus" if i == 7 else i
+            img = pygame.image.load(f"../assets/images/planes/level{niveau}.png").convert_alpha()
             self.plane_imageList.append(pygame.transform.scale(img, (self.plane_size, self.plane_size)))
 
 
