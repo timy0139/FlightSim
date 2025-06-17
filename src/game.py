@@ -133,6 +133,7 @@ class Game:
 
                     ############
 
+
                     # on gere si on clique sur la notification
                     if self.notification:
                         self.notification.handle_click(mouse_pos)
@@ -144,6 +145,7 @@ class Game:
                         # si on a une rotue temporaire et qu'on la relache sur un pays, ca nous ouvre le menu, il ne faut pas
                         if country.getIsBuy() == False: # c'est c'est un pays pas encore acheté
                             # alors on affiche son menu d'achat
+
                             self.country_menu = CountryMenu(self.screen, country, self.player)
                             self.isHudShow = True
                             self.country_menu.setShow(True)
@@ -238,6 +240,9 @@ class Game:
                     # Gestion de route_menu
                     elif self.route_menu:
                         self.route_menu.setShow(False)
+                        if not self.route_menu.wasBuy and self.routeASave:  
+                            self.map.group.remove(self.routeASave[0])
+                            self.routeASave = None
                         self.route_menu = None
                         self.isHudShow = False
                         #
@@ -248,23 +253,47 @@ class Game:
                         self.airport_menu = None
                         self.isHudShow = False
 
-                if event.key == pygame.K_RETURN and self.route_menu and self.route_menu.show == True:
-                    if not self.route_menu.wasBuy:
-                        self.route_menu.wasBuy = True
-                        #
-                        # bug ici, la route n'est pas une vrai route, c'est une route temporaire je pense, 
-                        # fonction save route
-                        # et ligne environ 137/160
-                        # ligne 305/306 :
-                        #if self.route_menu.wasBuy and self.route_menu.show == True and self.routeASave != None:
-                            #self.save_route()
+                if event.key == pygame.K_RETURN:
+                    if self.route_menu and self.route_menu.show == True:
+                        if not self.route_menu.wasBuy:
+                            self.route_menu.wasBuy = True
+                        if self.route_menu.wasBuy and not self.route_menu.wantBuyNewPlane and 0<self.route_menu.route.getNumberOfPlanes()<5:
+                            self.route_menu.wantBuyNewPlane = True
+                        if self.route_menu.wasBuy and self.route_menu.show == True and self.routeASave != None:
+                            if self.player.depense(self.route_menu.plane_price[self.route_menu.route.getNumberOfPlanes()+1]):
+                                self.save_route()
+                        if self.route_menu.wasBuy and self.route_menu.wantBuyNewPlane:
+                            if self.player.depense(self.route_menu.plane_price[self.route_menu.route.getNumberOfPlanes()+1]):
+                                plane = Plane(self.route_menu.route, screen=self.screen, player=self.player)
+                                self.map.group.add(plane, layer=4)
+                                self.route_menu.wantBuyNewPlane = False
+                        elif self.route_menu.route.getNumberOfPlanes() == 5:
+                            self.route_menu  = None
+                            self.isHudShow = False
+                        
+                    if self.plane_menu and self.plane_menu.show == True:
+                        if self.plane_menu.plane.getLevel() < self.plane_menu.plane.getLevelMax():
+                            if self.player.depense(self.plane_menu.plane.get_upgrade_price(self.plane_menu.plane.getLevel()+1)):
+                                self.plane_menu.plane.upgrade()
+                                self.plane_menu.plane.setprogress_per_second(self.plane_menu.plane.calculate_progress_per_second())
+                        else:
+                            self.plane_menu = None
+                            self.isHudShow = False
 
-                    if self.route_menu.wasBuy and not self.route_menu.wantBuyNewPlane and self.route_menu.route.getNumberOfPlanes()<5:
-                        self.route_menu.wantBuyNewPlane = True
-                    if self.route_menu.wasBuy and self.route_menu.wantBuyNewPlane:
-                        plane = Plane(self.route_menu.route, screen=self.screen, player=self.player)
-                        self.map.group.add(plane, layer=4)
-                        self.route_menu.wantBuyNewPlane = False
+                    if self.airport_menu and self.airport_menu.show == True:
+                        if self.airport_menu.airport.getLevel() < self.airport_menu.airport.getLevelMax():
+                            if self.player.depense(self.airport_menu.airport.upgrade_price[self.airport_menu.airport.getLevel()+1]):
+                                self.airport_menu.airport.upgrade()
+                        else:
+                            self.airport_menu = None
+                            self.isHudShow = False
+
+                    if self.country_menu and self.country_menu.show == True:
+                        self.country_menu.onBuy()
+                        if self.country_menu.getShow() == False:
+                            self.country_menu = None
+                            self.isHudShow = False
+
 
                     # il y a un troisieme bug, voir sur taiga
 
@@ -549,7 +578,7 @@ class Game:
             if action == "play":
                 self.running = True
             if action == "quit":
-                sys.quit()
+                sys.exit()
 
         while self.running == True:
             if self.running:
@@ -568,8 +597,13 @@ class Game:
                 if self.notification:
                     self.notification.update()
 
+
+            else:
+                sys.exit()
+
                     if self.notification.getType() == "tuto":
                         self.updateTuto()
+
 
                     if not self.notification.getShow():
                             self.notification = None

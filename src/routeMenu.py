@@ -3,6 +3,7 @@ from button import Button
 from plane import Plane
 from flightroute import FlightRoute
 from player import Player
+import json
 class RouteMenu:
     def __init__(self, screen, map, route, player, isShow=False, wasBuy=None):
         self.screen = screen
@@ -11,46 +12,60 @@ class RouteMenu:
         self.map = map
         self.player:Player = player
 
-        self.height = 350
-        self.width = (self.height*208)/100
+
+
+        #lecture du fichier json
+        with open("game_data.json") as f:
+            data = json.load(f)
+        routeMenu_data = data["routeMenu"]
+
+        self.height = int(routeMenu_data["display"]["height"])
+        self.width = int(self.height*routeMenu_data["display"]["width_ratio"])
 
         self.screen_size = self.screen.get_size()
+        #les clefs sont des strings donc on les convertit
+        self.plane_price = {int(clef): value for clef, value in routeMenu_data["plane_price"].items()}
 
-        self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 18)
-        self.fontSm = pygame.font.Font("../assets/fonts/PixelFont.ttf", 14)
-        self.fontBig = pygame.font.Font("../assets/fonts/PixelFont.ttf", 24)
-        self.fontBig_bold = pygame.font.Font("../assets/fonts/PixelFont.ttf", 24)
+        self.font = pygame.font.Font(routeMenu_data["font_path"], routeMenu_data["font_sizes"]["normal"])
+        self.fontSm = pygame.font.Font(routeMenu_data["font_path"], routeMenu_data["font_sizes"]["Small"])
+        self.fontMedium = pygame.font.Font(routeMenu_data["font_path"], routeMenu_data["font_sizes"]["Medium"])
+        self.fontBig = pygame.font.Font(routeMenu_data["font_path"], routeMenu_data["font_sizes"]["Big"])
+        self.font_bold = pygame.font.Font(routeMenu_data["font_path"], routeMenu_data["font_sizes"]["normal"])
+        self.fontBig_bold = pygame.font.Font(routeMenu_data["font_path"], routeMenu_data["font_sizes"]["Big"])
         self.fontBig_bold.set_bold(True)
-        self.fontMedium = pygame.font.Font("../assets/fonts/PixelFont.ttf", 22)
-
-        self.font_bold = pygame.font.Font("../assets/fonts/PixelFont.ttf", 18)
         self.font_bold.set_bold(True)
         
-        self.bg_image = pygame.image.load("../assets/images/hud/designBoxRoute.png").convert_alpha()
+        self.bg_image = pygame.image.load(routeMenu_data["display"]["path"]["bg_image"]).convert_alpha()
         self.backgroud_rect = pygame.Rect((self.screen_size[0] - self.width) // 2, ((self.screen_size[1] - self.height) // 2)-50, self.width, self.height)
         self.bg_image = pygame.transform.scale(self.bg_image, (self.width, self.height))
 
+
+        #self.initBuyButton_image = pygame.image.load(routeMenu_data["display"]["path"]["initBuyButton_image"]).convert_alpha()
+        #self.initBuyButton_height = int(routeMenu_data["display"]["position"]["initBuyButton_height"])
+        #self.initBuyButton_width = int(self.initBuyButton_height*routeMenu_data["display"]["position"]["initBuyButton_width"])
 
         self.initBuyButton_image = pygame.image.load("../assets/images/enableButton.png").convert_alpha()
         self.disabledInitBuyButton_image = pygame.image.load("../assets/images/disabledButton.png").convert_alpha()
         self.initBuyButton_height = 55
         self.initBuyButton_width = self.initBuyButton_height*76/16
+
+
         self.initBuyButton_image = pygame.transform.scale(self.initBuyButton_image, (self.initBuyButton_width, self.initBuyButton_height))
         self.disabledInitBuyButton_image = pygame.transform.scale(self.disabledInitBuyButton_image, (self.initBuyButton_width, self.initBuyButton_height))
 
         self.initBuyButton_rect = pygame.Rect(((self.screen_size[0] - self.initBuyButton_width) // 2), 408, self.initBuyButton_width, self.initBuyButton_height)
 
-        self.moneyIcon_image = pygame.image.load("../assets/images/money2.png").convert_alpha()
-        self.moneyIconSize = 32
+        self.moneyIcon_image = pygame.image.load(routeMenu_data["display"]["path"]["moneyIcon_image"]).convert_alpha()
+        self.moneyIconSize = int(routeMenu_data["display"]["position"]["moneyIconSize"])
         self.moneyIcon_image = pygame.transform.scale(self.moneyIcon_image, (self.moneyIconSize, self.moneyIconSize))
         self.moneyIcon_rect = pygame.Rect(685, 420, self.moneyIconSize, self.moneyIconSize)
 
-        self.moneyIcon_image_sm = pygame.image.load("../assets/images/money2.png").convert_alpha()
-        self.moneyIconSize_sm = 22
+        self.moneyIcon_image_sm = pygame.image.load(routeMenu_data["display"]["path"]["moneyIcon_image"]).convert_alpha()
+        self.moneyIconSize_sm = int(routeMenu_data["display"]["position"]["moneyIconSize_sm"])
         self.moneyIcon_image_sm = pygame.transform.scale(self.moneyIcon_image_sm, (self.moneyIconSize_sm, self.moneyIconSize_sm))
 
-        self.lockIcon_image = pygame.image.load("../assets/images/locked.png").convert_alpha()
-        self.lockIcon_size = 56
+        self.lockIcon_image = pygame.image.load(routeMenu_data["display"]["path"]["lockIcon_image"]).convert_alpha()
+        self.lockIcon_size = int(routeMenu_data["display"]["position"]["lockIcon_size"])
         self.lockIcon_image = pygame.transform.scale(self.lockIcon_image,(self.lockIcon_size, self.lockIcon_size))
 
                                             #x                                  #y
@@ -59,19 +74,16 @@ class RouteMenu:
         self.btnBuyPlaneLock_rect = pygame.Rect(0, 0, 0, 0)
 
         self.plane_imageList = []
-        self.plane_size = 75
 
-        self.plane_price = {1 : 0,
-                            2 : 600000,
-                            3 : 750000,
-                            4 : 1000000,
-                            5 : 1400000,
-                            6: 0}
+        self.plane_size = int(routeMenu_data["display"]["plane_size"])
+
+
         
         self.price = self.route.getPrice()
         for i in range(1,8):
             niveau = "Bonus" if i == 7 else i
             img = pygame.image.load(f"../assets/images/planes/level{niveau}.png").convert_alpha()
+
             self.plane_imageList.append(pygame.transform.scale(img, (self.plane_size, self.plane_size)))
 
 
@@ -190,7 +202,7 @@ class RouteMenu:
                 self.showLockedPlane(5-self.route.getNumberOfPlanes())  
         if self.wasBuy and not self.wantBuyNewPlane:
             self.showTitle()
-            #pygame.draw.rect(self.screen.get_display(), (255, 0, 0), self.btnBuy_rect)
+            #pygame.draw.rect(self.screen.get_display(), (255, 0, 0), self.btnBuy_rect)            
 
 
     def handle_button(self, mouse_pos):

@@ -4,7 +4,9 @@ from greatcircle import GreatCircle
 from touristGroup import TouristGroup
 from player import Player
 import math
+import json
 import numpy as np
+
 
 class Plane(pygame.sprite.Sprite):
     rotation_cache_liste = [] # liste de 7 sous listes pour stocker les images des 7 niveaux d'avion differents
@@ -31,6 +33,21 @@ class Plane(pygame.sprite.Sprite):
 
     def __init__(self, route:FlightRoute, screen, player,dir=1):
         super().__init__()
+
+        #lecture du fichier json
+        with open("game_data.json") as f:
+            data = json.load(f)
+        plane_data = data["plane"]
+
+        #les clefs sont des strings donc on les convertit
+        self.speedIni = {int(clef): value for clef, value in plane_data["speedIni"].items()}
+        self.speed = {int(clef): value for clef, value in plane_data["speed"].items()}
+        self.prix_amelioration = {int(clef): value for clef, value in plane_data["prix_amelioration"].items()}
+        self.cout_operationel = {int(clef): value for clef, value in plane_data["cout_operationel"].items()}
+        self.capacity = {int(clef): value for clef, value in plane_data["capacity"].items()}
+        self.routeLenght = self.route.length
+        self.direction = dir
+
         # on calcul les images en cache si on l'a jamais fait avant
         
 
@@ -91,6 +108,7 @@ class Plane(pygame.sprite.Sprite):
                                  7 : 80,
                                 }
 
+
         # image de l'avion
         
         self.image = Plane.rotation_cache_liste[self.level-1][0]
@@ -130,6 +148,7 @@ class Plane(pygame.sprite.Sprite):
         # temps qu'il reste pour charger les passagers
         self.stopTimeRemaining = 0.0 
 
+
         # capacité de l'avion en fonction de son niveau
         self.capacity = {1 : 20,
                          2 : 40,
@@ -140,6 +159,7 @@ class Plane(pygame.sprite.Sprite):
                          7 : 150
                          }
         # la liste de tous les touristes
+
         self.listeTouristes = []
         # nombre de touriste au total
         self.nbTourist = 0

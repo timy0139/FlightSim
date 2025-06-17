@@ -2,7 +2,11 @@ import pygame
 import random
 from touristGroup import TouristGroup
 from touristGestion import TouristGestion
+
+import json
+
 from airportName import AirportName
+
 
 class Airport(pygame.sprite.Sprite):
     def __init__(self, x, y, screen, name="Airport1",country_name="France", airport_manager=None):
@@ -15,23 +19,20 @@ class Airport(pygame.sprite.Sprite):
         self.level:int = 1
         self.levelMax:int = 5
         self.attractivity: float=1
-        self.capacity= {1 : 100,
-                            2 : 300,
-                            3 : 800,
-                            4 : 2000,
-                            5 : 5000
-                            }
+
+        #lecture du fichier json
+        with open("game_data.json") as f:
+            data = json.load(f)
+        airport_data = data["airport"]
+
+        #les clefs sont des strings donc on les convertit
+        self.capacity = {int(clef): value for clef, value in airport_data["capacity"].items()}
+        self.upgrade_price = {int(clef): value for clef, value in airport_data["upgrade_price"].items()}
+
         self.population:int = 0
         self.tourists = []
 
-        self.upgrade_price = {
-            1:0,
-            2:300000,
-            3:600000,
-            4:900000,
-            5:1200000,
-            6:1500000,
-        }
+
         self.airport_manager = airport_manager
 
         self.screen = screen
