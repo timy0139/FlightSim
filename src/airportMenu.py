@@ -400,7 +400,7 @@ class AirportMenu:
 
         self.isScrollButtonClicked = False
 
-        if not self.backgroud_rect.collidepoint(mouse_pos): # si pas de collision avec le bg
+        if not self.backgroud_rect.collidepoint(mouse_pos) or (mouse_pos[0] < self.backgroud_rect.left + 60) or (mouse_pos[0] > self.backgroud_rect.right - 60) or (mouse_pos[1] < self.backgroud_rect.top + 55) or (mouse_pos[1] > self.backgroud_rect.bottom - 35): # si pas de collision avec le bg
             self.show = False
 
         elif self.btnPage1_rect.collidepoint(mouse_pos):

@@ -12,7 +12,7 @@ class Player:
         self.nb_country_unlock = 0 # nombre de pays debloqué au total
         self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 22) # chargement de la font
 
-        self.hud_image = pygame.image.load("../assets/images/hud/hud2.png").convert_alpha()
+        self.hud_image = pygame.image.load("../assets/images/hud/hud.png").convert_alpha()
         self.bg_height = 32*3
         self.bg_width = self.bg_height*160/32-20
         self.hud_image = pygame.transform.scale(self.hud_image, (self.bg_width, self.bg_height))
