@@ -107,5 +107,44 @@
         "lockIcon_image": "../assets/images/locked.png"
       }
     }
+  },
+  "airportMenu":{
+    "colors": {
+      "background": [255, 255, 255],
+      "close_button_color": [255, 0, 0],
+      "text_color":[0, 0, 0]
+    },
+    "font_path": "../assets/fonts/PixelFont.ttf",
+      "font_sizes": {
+        "normal": 18,
+        "Small" : 16,
+        "Medium" : 22,
+        "Big" : 24
+    },
+    "display": {
+      "height" : 680,
+      "wight" : 550,
+      "progress_height": 75,
+      "emoji_size": 64,
+      "plane_size": 55,
+
+      "position": {
+        "star_image_size" : 36,
+        "moneyIconSize" : 32,
+        "scrollIcon_size" : 54,
+        "upgradeButton_height" : 55,
+        "boxRoute_width" : 350
+
+      },
+      "path": {
+        "star_image": "../assets/images/star.png",
+        "bg1_image": "../assets/images/hud/designBoxAirport.png",
+        "bg2_image": "../assets/images/hud/designBoxAirport2.png",
+        "moneyIcon_image": "../assets/images/money2.png",
+        "scrollIcon_image": "../assets/images/scroll.png",
+        "upgradeButton_image": "../assets/images/enableButton.png",
+        "boxRoute_image": "../assets/images/routeAirportBox.png"
+      }
+    }
   }
 } 

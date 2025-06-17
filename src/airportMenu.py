@@ -13,14 +13,14 @@ class AirportMenu:
         #lecture du fichier json
         with open("game_data.json") as f:
             data = json.load(f)
-        airport_data = data["airport"]
+        airportMenu_data = data["airportMenu"]
 
         self.width = 550
         self.height = 680
 
-        self.background_color = (255, 255, 255)  
-        self.close_button_color = (255, 0, 0)
-        self.text_color = (0, 0, 0) 
+        self.background_color = tuple(airportMenu_data["colors"]["background"])
+        self.close_button_color = tuple(airportMenu_data["colors"]["close_button_color"])
+        self.text_color = tuple(airportMenu_data["colors"]["text_color"]) 
 
         self.onglet = 1
         self.page = 1 # pour si on est dans l'onglet 2
@@ -31,21 +31,21 @@ class AirportMenu:
 
         self.screen_size = self.screen.get_size()
 
-        self.font = pygame.font.Font(airport_data["font_path"], airport_data["font_sizes"]["normal"])
-        self.fontLittle = pygame.font.Font(airport_data["font_path"], airport_data["font_sizes"]["Small"])
-        self.fontMedium = pygame.font.Font(airport_data["font_path"], airport_data["font_sizes"]["Medium"])
-        self.fontBig = pygame.font.Font(airport_data["font_path"], airport_data["font_sizes"]["Big"])
-        self.font_bold = pygame.font.Font(airport_data["font_path"], airport_data["font_sizes"]["normal"])
-        self.fontBig_bold = pygame.font.Font(airport_data["font_path"], airport_data["font_sizes"]["Big"])
+        self.font = pygame.font.Font(airportMenu_data["font_path"], airportMenu_data["font_sizes"]["normal"])
+        self.fontLittle = pygame.font.Font(airportMenu_data["font_path"], airportMenu_data["font_sizes"]["Small"])
+        self.fontMedium = pygame.font.Font(airportMenu_data["font_path"], airportMenu_data["font_sizes"]["Medium"])
+        self.fontBig = pygame.font.Font(airportMenu_data["font_path"], airportMenu_data["font_sizes"]["Big"])
+        self.font_bold = pygame.font.Font(airportMenu_data["font_path"], airportMenu_data["font_sizes"]["normal"])
+        self.fontBig_bold = pygame.font.Font(airportMenu_data["font_path"], airportMenu_data["font_sizes"]["Big"])
         self.font_bold.set_bold(True)
         self.fontBig_bold.set_bold(True)
 
-        self.star_image = pygame.image.load("../assets/images/star.png").convert_alpha()
-        self.star_image_size = 36
+        self.star_image = pygame.image.load(airportMenu_data["display"]["path"]["star_image"]).convert_alpha()
+        self.star_image_size = int(airportMenu_data["display"]["position"]["star_image_size"])
         self.star_image = pygame.transform.scale(self.star_image, (self.star_image_size, self.star_image_size))
 
-        self.bg1_image = pygame.image.load("../assets/images/hud/designBoxAirport.png").convert_alpha()
-        self.bg2_image = pygame.image.load("../assets/images/hud/designBoxAirport2.png").convert_alpha()
+        self.bg1_image = pygame.image.load(airportMenu_data["display"]["path"]["bg1_image"]).convert_alpha()
+        self.bg2_image = pygame.image.load(airportMenu_data["display"]["path"]["bg2_image"]).convert_alpha()
 
         self.backgroud_rect = pygame.Rect((self.screen_size[0] - self.width) // 2, (self.screen_size[1] - self.height) // 2, self.width, self.height)
         self.bg1_image = pygame.transform.scale(self.bg1_image, (self.width, self.height))
@@ -57,7 +57,7 @@ class AirportMenu:
         self.progress_imageList = []
 
         # taille de l'image initial : 80*16
-        self.progress_height = 75
+        self.progress_height = int(airportMenu_data["display"]["progress_height"])
         self.progress_width = (self.progress_height*80)//16
         for i in range(1,13):
             img = pygame.image.load(f"../assets/images/progressbar_v_{i}.png").convert_alpha()
@@ -65,7 +65,7 @@ class AirportMenu:
 
         self.emoji_imageList = []
         emoji_name = ["smile_left", "medium_left", "angry_left"]
-        self.emoji_size = 64
+        self.emoji_size = int(airportMenu_data["display"]["emoji_size"])
         for i in emoji_name:
             img = pygame.image.load(f"../assets/images/{i}.png").convert_alpha()
             self.emoji_imageList.append(pygame.transform.scale(img, (self.emoji_size, self.emoji_size)))
@@ -73,7 +73,7 @@ class AirportMenu:
         self.isScrollButtonClicked = False
 
         self.plane_imageList = []
-        self.plane_size = 55
+        self.plane_size = int(airportMenu_data["display"]["plane_size"])
         for i in range(1,7):
             img = pygame.image.load(f"../assets/images/planes/level{i}.png").convert_alpha()
             self.plane_imageList.append(pygame.transform.scale(img, (self.plane_size, self.plane_size)))
@@ -89,25 +89,25 @@ class AirportMenu:
         #except:
         #    self.close_button_image = pygame.Surface((self.close_button_size, self.close_button_size), pygame.SRCALPHA)
         #    self.close_button_image.fill(self.close_button_color)
-        self.moneyIcon_image = pygame.image.load("../assets/images/money2.png").convert_alpha()
-        self.moneyIconSize = 32
+        self.moneyIcon_image = pygame.image.load(airportMenu_data["display"]["path"]["moneyIcon_image"]).convert_alpha()
+        self.moneyIconSize = int(airportMenu_data["display"]["position"]["moneyIconSize"])
         self.moneyIcon_image = pygame.transform.scale(self.moneyIcon_image, (self.moneyIconSize, self.moneyIconSize))
         self.moneyIcon_rect = pygame.Rect(0, 0, self.moneyIconSize, self.moneyIconSize) 
 
-        self.scrollIcon_image = pygame.image.load("../assets/images/scroll.png").convert_alpha()
-        self.scrollIcon_size = 54
+        self.scrollIcon_image = pygame.image.load(airportMenu_data["display"]["path"]["scrollIcon_image"]).convert_alpha()
+        self.scrollIcon_size = int(airportMenu_data["display"]["position"]["scrollIcon_size"])
         self.scrollIcon_image = pygame.transform.scale(self.scrollIcon_image, (self.scrollIcon_size, self.scrollIcon_size))
 
         
 
-        self.upgradeButton_image = pygame.image.load("../assets/images/enableButton.png").convert_alpha()
-        self.upgradeButton_height = 55
+        self.upgradeButton_image = pygame.image.load(airportMenu_data["display"]["path"]["upgradeButton_image"]).convert_alpha()
+        self.upgradeButton_height = int(airportMenu_data["display"]["position"]["upgradeButton_height"])
         self.upgradeButton_width = self.upgradeButton_height*76/16
         self.upgradeButton_image = pygame.transform.scale(self.upgradeButton_image, (self.upgradeButton_width, self.upgradeButton_height))
 
 
-        self.boxRoute_image = pygame.image.load("../assets/images/routeAirportBox.png").convert_alpha()
-        self.boxRoute_width = 350
+        self.boxRoute_image = pygame.image.load(airportMenu_data["display"]["path"]["boxRoute_image"]).convert_alpha()
+        self.boxRoute_width = int(airportMenu_data["display"]["position"]["boxRoute_width"])
         self.boxRoute_height = (self.boxRoute_width*16)/80
         self.boxRoute_image = pygame.transform.scale(self.boxRoute_image, (self.boxRoute_width, self.boxRoute_height))
 
