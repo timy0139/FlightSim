@@ -73,6 +73,9 @@ class Airport(pygame.sprite.Sprite):
 
     def getId(self):
         return self.id
+    
+    def getTouristes(self):
+        return self.tourists
 
     def draw(self):
         """"

@@ -11,6 +11,8 @@ class Save:
         Save.save_airports(airportManager)
         Save.save_countries(countryManager)
         Save.save_route(airportManager)
+        Save.save_planes(airportManager)
+        Save.save_touristes(airportManager)
         print("Sauvegarde Terminé")
 
     @staticmethod
@@ -24,13 +26,36 @@ class Save:
     @staticmethod
     def save_countries(countryManager):
         for count in countryManager.getCountries():
-            Sql.unlock_countries(count.id)
+            if count.get_unlock() == 1:
+                Sql.unlock_countries(count.id)
 
     @staticmethod
     def save_route(airportManager):
         Sql.resetRoad()
-        for road in airportManager.routes:
-            Sql.unlock_route(road.getDeparture(), road.getArrival())
+        for road in airportManager.getRoutes():
+            Sql.unlock_route(road)
+
+
+    @staticmethod
+    def save_planes(airportManager):
+        for route in airportManager.getRoutes():
+            for plan in route.getPlanes():
+                Sql.unlock_plane(route, plan)
+        
+
+
+    @staticmethod
+    def save_touristes(airportManager):
+        for airp in airportManager.getAirports():
+            for tour in airp.getTouristes():
+                Sql.newtouriste(None, airp.getId(), tour.getDestination(), tour.getPopulation())
+        for route in airportManager.getRoutes():
+            for plan in route.getPlanes():
+                for tour in plan.getTouristes():
+                    Sql.newtouriste(plan.getId(), None, tour.getDestination(), tour.getPopulation())
+
+    
+
 
     @staticmethod
     def reset_Save():
@@ -40,3 +65,5 @@ class Save:
         Sql.resetCountries()
         #Roads
         Sql.resetRoad()
+        #Tourists
+        Sql.resetTouristes()

@@ -49,10 +49,28 @@ class Sql:
         con.close()
 
     @staticmethod
-    def unlock_route(airportFrom, airportTo):
+    def unlock_route(route):
         
         con, cur = Sql.connexion()
-        cur.execute(f"INSERT INTO Route (Airport1, Airport2) VALUES ({airportFrom.getId()},{airportTo.getId()});")
+        cur.execute(f"INSERT INTO Route (Airport1, Airport2, Id) VALUES ({route.getDeparture().getId()},{route.getArrival().getId()}, {route.getId()});")
+        con.commit()
+        con.close()
+
+    @staticmethod
+    def newtouriste(AvionId, AerportId, Destination, Nombre):
+        con, cur = Sql.connexion()
+        cur.execute(f"INSERT INTO Touristes (Avion, Aeroport, Destination, Nombre) VALUES ({AvionId},{AerportId},{Destination.getId()},{Nombre});")
+        con.commit()
+        con.close()
+
+    @staticmethod
+    def unlock_plane(route, plane):
+        con, cur = Sql.connexion()
+        print("route", route.getId())
+        print("direction", plane.getAirportDir().getId())
+        print("remplissage", plane.getNbTourist())
+        print("level", plane.getLevel())
+        cur.execute(f"INSERT INTO Planes (route, direction, remplissage, Level) VALUES ({route.getId()}, {plane.getAirportDir().getId()}, {plane.getNbTourist()}, {plane.getLevel()});")
         con.commit()
         con.close()
 
@@ -87,6 +105,13 @@ class Sql:
     def resetCountries():
         con, cur = Sql.connexion()
         cur.execute("UPDATE Countries SET Unlock = 0;")
+        con.commit()
+        con.close()
+
+    @staticmethod
+    def resetTouristes():
+        con, cur = Sql.connexion()
+        cur.execute("DELETE FROM Touristes;")
         con.commit()
         con.close()
         

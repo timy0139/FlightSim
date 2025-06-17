@@ -9,7 +9,7 @@ class FlightRoute(pygame.sprite.Sprite):
     COLOR_PERMANENT = (64, 64, 64) # couleur de la route permanente
     COLOR_TEMPORATY = (0,0,0) # couleur de la route temporaire
 
-    def __init__(self, start_airport: Airport, end_airport, end_point, is_temp=True):
+    def __init__(self, id, start_airport: Airport, end_airport, end_point, is_temp=True):
         super().__init__()
         self.start_airport:Airport = start_airport # aeroport de depart
         self.end_point = end_point # coordonné du point final si c'est une route temporaire
@@ -19,6 +19,7 @@ class FlightRoute(pygame.sprite.Sprite):
         self.length = None # longueur de la route
         self.planes = [] # tous les avions présent sur la route
         
+        self.id = id
 
         self.update_path_and_length()
 
@@ -50,6 +51,11 @@ class FlightRoute(pygame.sprite.Sprite):
     def getArrival(self):
         return self.end_airport
     
+    def getPlanes(self):
+        return self.planes
+    
+    def getId(self):
+        return self.id
     
     def calculate_surface_size(self):
         #xmin et y_min = minimum dans les points du chemin

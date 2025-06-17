@@ -23,7 +23,7 @@ class Plane(pygame.sprite.Sprite):
                 avion.rotation_cache[angle] = rotated_image
 
 
-    def __init__(self, route:FlightRoute, screen, player,dir=1):
+    def __init__(self, id, route:FlightRoute, screen, player,dir=1):
         super().__init__()
         # on calcul les images en cache si on l'a jamais fait avant
         if Plane.rotation_cache is None:
@@ -32,9 +32,9 @@ class Plane(pygame.sprite.Sprite):
         self.player:Player = player # data du player
         self.route = route # la route sur laquelle l'avion est
         self.screen = screen # screen
-
-        self.startAirPort = route.start_airport # aeroport de depart
-        self.endAirPort = route.end_airport # aeroport d'arrivé
+        self.id = id
+        self.startAirPort = route.getDeparture() # aeroport de depart
+        self.endAirPort = route.getArrival() # aeroport d'arrivé
 
         self.level = 1 # niveau de l'avion maximal
         self.levelMax = 6 # niveau de l'avion minimum
@@ -131,6 +131,11 @@ class Plane(pygame.sprite.Sprite):
         # on ajoute l'avion a une route
         self.route.addPlane(self)
 
+    def getAirportDir(self):
+        if self.direction == 1:
+            return self.route.getDeparture()
+        elif self.direction == -1:
+            return self.route.getArrival()
 
     def precalcul_trajectoire(self):
         pass
@@ -148,7 +153,11 @@ class Plane(pygame.sprite.Sprite):
         #self.position = GreatCircle.spherical_to_cartesian_co_2d(lon, lat)
 
         
-
+    def getId(self):
+        return self.id
+    
+    def getTouristes(self):
+        return self.listeTouristes
 
     def get_upgrade_price(self,new_level):
         return self.prix_amelioration[new_level]

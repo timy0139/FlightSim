@@ -154,7 +154,7 @@ class Game:
                                 # si ils sont differents, alors on verifie que cette route n'existe pas
                                 if self.not_already_route_exist(self.selected_first_airport.name, airportSelected.name):
                                     # on creer la route
-                                    self.routeASave = FlightRoute(self.selected_first_airport, airportSelected, None, is_temp=False)
+                                    self.routeASave = FlightRoute((self.selected_first_airport.getName()+airportSelected.getName()),self.selected_first_airport, airportSelected, None, is_temp=False)
                                     # on enregistre plus la route dès maintenant car il faut que le joueur achete la route
                                     self.map.group.add(self.routeASave, layer=2) # pour la laisser afficher quand meme
 
@@ -194,7 +194,7 @@ class Game:
                         if not self.selected_first_airport: 
                             self.selected_first_airport = airportSelected
                             # puis on creer une ligne temporaire qui relie cet aeroport a la souris
-                            self.temporary_route = FlightRoute(self.selected_first_airport,None, mouse_in_world_pos, is_temp=True)
+                            self.temporary_route = FlightRoute(None, self.selected_first_airport,None, mouse_in_world_pos, is_temp=True)
                             self.map.group.add(self.temporary_route, layer=2)
 
                     # on verifie si on a cliqué sur une route
@@ -358,7 +358,8 @@ class Game:
         self.airportManager.addRoute(final_route)
 
         # et on crée l'avion et on l'ajoute aussi
-        plane = Plane(final_route, screen=self.screen, player=self.player)
+        id = str(final_route.start_airport.getName())+str(final_route.end_airport.getName())+str(len(final_route.getPlanes())+1)
+        plane = Plane(id, final_route, screen=self.screen, player=self.player)
         
         self.map.group.add(plane, layer=4)
 
