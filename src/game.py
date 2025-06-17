@@ -26,7 +26,7 @@ class Game:
         self.countryManager = CountryManager()
         self.airportManager = AirportManager()
         self.map = Map(self.screen, self.airportManager, self.countryManager)
-        self.menu = Menu(self.screen, self.airportManager, self.countryManager, self.player)
+        self.menu = Menu(self.screen, self.airportManager, self.countryManager, self.player, self.map)
         self.dragging = False
         self.last_mouse_pos = (0, 0)
 

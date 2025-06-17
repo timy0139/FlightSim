@@ -59,9 +59,10 @@ class Sql:
     @staticmethod
     def newtouriste(AvionId, AirportId, Destination, Nombre):
         con, cur = Sql.connexion()
-        if AirportId == None:
+        
+        if AvionId != None:
             cur.execute(f"INSERT INTO Touristes (Avion, Destination, Nombre) VALUES ('{AvionId}',{Destination.getId()},{Nombre});")
-        if AvionId == None:
+        if AirportId != None:
             cur.execute(f"INSERT INTO Touristes (Aeroport, Destination, Nombre) VALUES ({AirportId},{Destination.getId()},{Nombre});")
 
         con.commit()
@@ -70,7 +71,7 @@ class Sql:
     @staticmethod
     def unlock_plane(route, plane):
         con, cur = Sql.connexion()
-        cur.execute(f"INSERT INTO Planes (id, route, direction, remplissage, Level) VALUES ('{plane.getId()}','{route.getId()}', {plane.getAirportDir().getId()}, {plane.getNbTourist()}, {plane.getLevel()});")
+        cur.execute(f"INSERT INTO Planes (id, route, direction, remplissage, Level) VALUES ('{plane.getId()}','{route.getId()}', {plane.getDir()}, {plane.getNbTourist()}, {plane.getLevel()});")
         con.commit()
         con.close()
 
@@ -93,11 +94,39 @@ class Sql:
         con.close()
 
         return donnees
+    
+    @staticmethod
+    def recup_routes():
+        con, cur = Sql.connexion()
+        cur.execute(f"SELECT * FROM Route;")
+        donnees = cur.fetchall()
+        con.close()
+
+        return donnees
+    
+    @staticmethod
+    def recupPlanes():
+        con, cur = Sql.connexion()
+        cur.execute(f"SELECT * FROM Planes;")
+        donnees = cur.fetchall()
+        con.close()
+
+        return donnees
+    
+    @staticmethod
+    def recupTourists():
+        con, cur = Sql.connexion()
+        cur.execute(f"SELECT * FROM Touristes;")
+        donnees = cur.fetchall()
+        con.close()
+
+        return donnees
 
     #RESET
     @staticmethod
     def resetRoad():
         con,cur = Sql.connexion()
+        print("delete route")
         cur.execute("DELETE FROM Route;")
         con.commit()
         con.close()

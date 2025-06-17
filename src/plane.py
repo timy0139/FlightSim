@@ -23,11 +23,11 @@ class Plane(pygame.sprite.Sprite):
                 avion.rotation_cache[angle] = rotated_image
 
 
-    def __init__(self, id, route:FlightRoute, screen, player,dir=1):
+    def __init__(self, id, route:FlightRoute, screen, player, dir=1, level = 1, nbTourist = 0):
         super().__init__()
         # on calcul les images en cache si on l'a jamais fait avant
         if Plane.rotation_cache is None:
-            Plane.initialize_rotation_cache()
+            Plane.initialize_rotation_cache() 
 
         self.player:Player = player # data du player
         self.route = route # la route sur laquelle l'avion est
@@ -36,7 +36,7 @@ class Plane(pygame.sprite.Sprite):
         self.startAirPort = route.getDeparture() # aeroport de depart
         self.endAirPort = route.getArrival() # aeroport d'arrivé
 
-        self.level = 1 # niveau de l'avion maximal
+        self.level = level # niveau de l'avion maximal
         self.levelMax = 6 # niveau de l'avion minimum
 
         # vitesse de l'avion en fonction des ameliorations en kmh
@@ -93,7 +93,7 @@ class Plane(pygame.sprite.Sprite):
             self.position = (self.startAirPort.x, self.startAirPort.y)
         else:
             self.end_lon, self.end_lat = GreatCircle.cartesian_map_co_to_spherical_co(self.startAirPort.x, self.startAirPort.y)
-            self.start_lat_lon, self.start_lat = GreatCircle.cartesian_map_co_to_spherical_co(self.endAirPort.x, self.endAirPort.y)
+            self.start_lon, self.start_lat = GreatCircle.cartesian_map_co_to_spherical_co(self.endAirPort.x, self.endAirPort.y)
             self.position = (self.endAirPort.x, self.endAirPort.y)
 
         # mise en place de constante pour le calcul du chemin à empreinter car le chemin n'est pas une droite etant donné que la terre est une sphere
@@ -125,17 +125,14 @@ class Plane(pygame.sprite.Sprite):
         # la liste de tous les touristes
         self.listeTouristes = []
         # nombre de touriste au total
-        self.nbTourist = 0
+        self.nbTourist = nbTourist
 
         self.update()
         # on ajoute l'avion a une route
         self.route.addPlane(self)
 
-    def getAirportDir(self):
-        if self.direction == 1:
-            return self.route.getDeparture()
-        elif self.direction == -1:
-            return self.route.getArrival()
+    def getDir(self):
+        return self.direction
 
     def precalcul_trajectoire(self):
         pass

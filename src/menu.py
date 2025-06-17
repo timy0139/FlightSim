@@ -6,11 +6,11 @@ import utils
 from save import Save
 from load import Load
 class Menu:
-    def __init__(self, screen: Screen, airportManager, countryManager, player):
+    def __init__(self, screen: Screen, airportManager, countryManager, player, map):
         self.screen = screen  
         self.display = screen.get_display()
         self.clock = screen.clock
-
+        self.map = map
         self.airportManager = airportManager
         self.countryManager = countryManager
         self.player = player
@@ -353,7 +353,7 @@ class Menu:
                             Save.Save_all(self.airportManager, self.countryManager)
                         if LOAD_BUTTON.checkForInput(PAUSE_MOUSE_POS):
                             print("chargement des données")
-                            Load.LoadData(self.countryManager, self.player)
+                            Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen)
 
 
             pygame.display.update()
