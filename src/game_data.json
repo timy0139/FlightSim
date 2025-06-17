@@ -86,6 +86,26 @@
       "Small" : 14,
       "Medium" : 22,
       "Big" : 24
+    },
+    "display": {
+      "height" : 350,
+      "width_ratio": 2.08,
+      "plane_size" : 75,
+
+      "position": {
+        "initBuyButton_height" : 55,
+        "initBuyButton_width" : 4.75,
+        "moneyIconSize" : 32,
+        "moneyIconSize_sm" : 22,
+        "lockIcon_size" : 56
+
+      },
+      "path": {
+        "bg_image": "../assets/images/hud/designBoxRoute.png",
+        "initBuyButton_image": "../assets/images/enableButton.png",
+        "moneyIcon_image": "../assets/images/money2.png",
+        "lockIcon_image": "../assets/images/locked.png"
+      }
     }
   }
-}
+} 
