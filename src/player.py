@@ -44,6 +44,13 @@ class Player:
         self.startAnimation = False
 
 
+
+    def set_coin(self, value):
+        self.argent = value
+
+    def set_gemme(self, value):
+        self.gemme = value
+        
     def get_nb_country_unlock(self):
         return self.nb_country_unlock
     

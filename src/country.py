@@ -1,16 +1,17 @@
 # comme les kinders
 import pygame
+from sql import Sql
 
 class Country(pygame.sprite.Sprite):
-    def __init__(self, map, name, co, coText, polygon, isBuy=False, showFullText=True, personalizedText="", personalizedTextSize=36, airportManager=None):
+    def __init__(self, map, name, co, coText, polygon, isBuy=False, showFullText=True, personalizedText="", personalizedTextSize=36, airportManager=None, id=0):
         super().__init__()
 
         self.map = map
         self.name = name # nom de l'aeroport
-
+        self.id = id #id de la Data base
         self.isBuy = isBuy # si le pays a déjà été acheté
         self.lastBuyStatus = self.isBuy # pour detecter le moment pile où le pays sera acheter afin de lancer une fonction une seule fois
-
+        self.unlock = 0
         self.airports = [] # liste des aeroports
         # image du pays
         self.imageClassique = pygame.image.load(f"../assets/images/paysImage/{self.name}.png").convert_alpha()
@@ -51,6 +52,14 @@ class Country(pygame.sprite.Sprite):
 
         self.drawCountryName()
 
+    def get_id(self):
+        return self.id
+
+    def get_unlock(self):
+        return self.unlock
+    
+    def set_unlock(self):
+        self.unlock = 1
 
     def setUpCountryText(self):
         co_textx, co_texty =self.coText[0]-self.co[0], self.coText[1]-self.co[1]
@@ -105,7 +114,7 @@ class Country(pygame.sprite.Sprite):
             if self.indexAirport < len(self.airports) and self.startTimer: # si il y a toujours des pays a afficher
                 self.deltatime += self.screen.get_delta_time()
 
-            if self.deltatime > 300: # = 3 sec
+            if self.deltatime > 5000: # = 3 sec
                 self.gestionApparitionAirport()
 
 
@@ -145,14 +154,11 @@ class Country(pygame.sprite.Sprite):
 
 
     def gestionApparitionAirport(self):
-        # 
-        # A FAIRE
-        # FAIRE APPARAITRE LES AEROPORTS AU FUR ET A MESURE
-        # FAIT 
-        #
+
         if self.isBuy:
             if self.indexAirport < len(self.airports):
                 airport = self.airports[self.indexAirport]
+                airport.set_unlock()
                 airport.setShow(True)
                 self.airportManager.addUnloackedAirports(airport)
                 self.indexAirport += 1

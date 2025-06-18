@@ -3,13 +3,17 @@ import sys
 from button import Button
 from screen import Screen
 import utils
-
+from save import Save
+from load import Load
 class Menu:
-    def __init__(self, screen: Screen):
+    def __init__(self, screen: Screen, airportManager, countryManager, player, map):
         self.screen = screen  
         self.display = screen.get_display()
         self.clock = screen.clock
-
+        self.map = map
+        self.airportManager = airportManager
+        self.countryManager = countryManager
+        self.player = player
         self.BG = pygame.image.load("../assets/graphics/fond3.png")
         self.bg_height = utils.SCREEN_HEIGHT
         self.bg_width = self.bg_height*3420/1024
@@ -177,8 +181,10 @@ class Menu:
 
     def animationPlayGame(self):
         if self.wantPlayGame:
+
             
             if self.animationProgress > 4: # ne pas oublier de remetre a 4
+
                 self.animationFinish = True
 
             self.animationProgress += self.clock.get_time()/1000
@@ -347,6 +353,12 @@ class Menu:
                             paused = False  # Reprendre le jeu
                         if BACK_TO_MENU_BUTTON.checkForInput(PAUSE_MOUSE_POS):
                             return "menu"  # Retourner au menu principal
+                        if SAVE_BUTTON.checkForInput(PAUSE_MOUSE_POS):
+                            Save.Save_all(self.airportManager, self.countryManager, self.player)
+                        if LOAD_BUTTON.checkForInput(PAUSE_MOUSE_POS):
+                            print("chargement des données")
+                            Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen)
+
 
             pygame.display.update()
             self.clock.tick(60)

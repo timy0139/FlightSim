@@ -2,18 +2,18 @@ import pygame
 import random
 from touristGroup import TouristGroup
 from touristGestion import TouristGestion
-
+from sql import Sql
 import json
-
 from airportName import AirportName
 
 
 class Airport(pygame.sprite.Sprite):
-    def __init__(self, x, y, screen, name="Airport1",country_name="France", airport_manager=None):
+    def __init__(self,id, x, y, screen, name="Airport1",country_name="France", airport_manager=None):
         super().__init__()
         self.x = x
         self.y = y
-       
+        self.id = id
+        self.unlock = 0
         self.name:str = name
         self.country_name=country_name
         self.level:int = 1
@@ -65,8 +65,13 @@ class Airport(pygame.sprite.Sprite):
 
         self.draw()
 
+
+    def set_unlock(self):
+        self.unlock = 1
+
     def getHover(self):
         return self.wasHover
+      
     def setHover(self, val):
         self.wasHover=val
 
@@ -76,6 +81,14 @@ class Airport(pygame.sprite.Sprite):
     def setShow(self, val):
         self.show = val
 
+    def getPopulation(self):
+        return self.population
+
+    def getId(self):
+        return self.id
+    
+    def getTouristes(self):
+        return self.tourists
 
     def draw(self):
         """"
@@ -99,6 +112,8 @@ class Airport(pygame.sprite.Sprite):
     def upgrade(self):
         if self.level < self.levelMax:
             self.level +=1
+            
+        
 
     def getRoutes(self):
         return self.routeList
@@ -137,7 +152,9 @@ class Airport(pygame.sprite.Sprite):
     def getProportionRemplissage(self):
         return self.population / self.capacity[self.level]
 
-
+    def addTouriste(self, touriste):
+        self.tourists.append(touriste)
+        self.population += touriste.getPopulation()
     
 
     # on recupere tous les touristes
@@ -152,6 +169,10 @@ class Airport(pygame.sprite.Sprite):
                 if tourist.nextConnection.name == conne.name:
                     liste.append(tourist)
         return liste
+
+    def resetTourist(self):
+        self.tourists.clear()
+        self.population = 0
 
     def removeTourist(self, touristList):
         # liste initial : [paris:10, lyon, 5, dijon : 21]
@@ -189,7 +210,7 @@ class Airport(pygame.sprite.Sprite):
         self.population = 0
         for tourist in self.tourists:
             self.population += tourist.getPopulation()
-
+        
         #print(self.population)
 
     
