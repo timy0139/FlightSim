@@ -179,6 +179,10 @@ class FlightRoute(pygame.sprite.Sprite):
 
             self.image.blit(text_surface, text_rect)
 
+
+    def resetPlane(self):
+        self.planes.clear()
+
     def addPlane(self, plane):
         self.planes.append(plane)
 

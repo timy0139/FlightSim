@@ -48,7 +48,9 @@ class Game:
 
         self.last_click_co = (0,0) # on recupere ici les coordonnées du dernier clique afin de gerer une animation avec les gemmes
         # (au clique gauche)
-   
+
+
+
 
     def get_width(self):
         return utils.MAP_WIDTH

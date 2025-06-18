@@ -340,6 +340,10 @@ class Plane(pygame.sprite.Sprite):
         #print(f" => {[str(tourist) for tourist in touristsList]}")
         #print(touristsFromAirport)
 
+    def addTouriste(self, tour):
+        self.listeTouristes.append(tour)
+        self.nbTourist += tour.getPopulation()
+
     def draw(self):
         # mise a jour du barycentre de notre avion
         self.rect.center=self.position

@@ -26,6 +26,9 @@ class AirportManager:
         # on n'enregistrera que paris newyork et si on a besoin de newyork paris, on retournera la jamais paris newyork[::-1]
 
 
+    def resetRoutes(self):
+        self.routes = []
+        
     def getRoutes(self):
         return self.routes
     

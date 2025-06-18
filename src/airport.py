@@ -138,7 +138,9 @@ class Airport(pygame.sprite.Sprite):
     def getProportionRemplissage(self):
         return self.population / self.capacity[self.level]
 
-
+    def addTouriste(self, touriste):
+        self.tourists.append(touriste)
+        self.population += touriste.getPopulation()
     
 
     # on recupere tous les touristes
@@ -153,6 +155,10 @@ class Airport(pygame.sprite.Sprite):
                 if tourist.nextConnection.name == conne.name:
                     liste.append(tourist)
         return liste
+
+    def resetTourist(self):
+        self.tourists.clear()
+        self.population = 0
 
     def removeTourist(self, touristList):
         # liste initial : [paris:10, lyon, 5, dijon : 21]

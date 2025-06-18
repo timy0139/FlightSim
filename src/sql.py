@@ -126,7 +126,6 @@ class Sql:
     @staticmethod
     def resetRoad():
         con,cur = Sql.connexion()
-        print("delete route")
         cur.execute("DELETE FROM Route;")
         con.commit()
         con.close()

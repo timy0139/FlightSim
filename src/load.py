@@ -1,18 +1,32 @@
-from save import Save
 from sql import Sql
-from countryManager import CountryManager
 from flightroute import FlightRoute
 from plane import Plane
+from touristGroup import TouristGroup
+
 
 class Load:
 
     @staticmethod
     def LoadData(countryManager, player, airportsManager, map, screen):
+        
+        for airport in airportsManager.getAirports():
+            airport.resetTourist()
+
+        for route in airportsManager.getRoutes():
+
+            for plane in route.getPlanes():
+                map.group.remove(plane)
+            route.resetPlane()
+            map.group.remove(route)
+
+        airportsManager.resetRoutes()
+
         Load.loadCountry(countryManager, player)
         Load.loadAirports(airportsManager)
         Load.loadRoutes(airportsManager, map)
         Load.loadPlanes(airportsManager, map, player, screen)
-        Load.LoadTourists()
+        Load.LoadTourists(airportsManager)   
+            
 
     @staticmethod
     def loadCountry(countryManager, player):
@@ -52,7 +66,7 @@ class Load:
                     arrivee = airport
             route = FlightRoute(id = route[2], start_airport=depart, end_airport=arrivee,end_point=None, is_temp=False)
             map.group.add(route, layer = 2)
-            #airportsManager.addRoute(route)
+            airportsManager.addRoute(route)
 
 
     @staticmethod
@@ -63,9 +77,31 @@ class Load:
                 if route.getId() == avion[1]:
                     plane = Plane(avion[0],route, dir= avion[2], nbTourist=avion[3], level=avion[4], player=player, screen=screen)
                     map.group.add(plane, layer=4)
-                    route.addPlane(plane)
         
     @staticmethod
-    def LoadTourists():
+    def LoadTourists(airportsManager):
         data = Sql.recupTourists()
         print(data)
+        for tourist in data:
+            if tourist[1] != None:
+                for airport in airportsManager.getAirports():
+                    if airport.getId() == tourist[3]:
+                        dest = airport
+                    if airport.getId() == tourist[2]:
+                        lieu = airport
+                
+                
+            
+            elif tourist[0] != None:
+                for airport in airportsManager.getAirports():
+                    if airport.getId() == tourist[3]:
+                        dest = airport
+                for route in airportsManager.getRoutes():
+                    for plane in route.getPlanes():
+                        if plane.getId() == tourist[0]:
+                            lieu = plane
+            
+            tour = TouristGroup(tourist[4], dest)
+            lieu.addTouriste(tour)   
+
+

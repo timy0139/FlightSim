@@ -13,3 +13,6 @@ class CountryManager:
     
     def addCountry(self, country):
         self.countries.append(country)
+
+    def resetCountries(self):
+        self.countries = []

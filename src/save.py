@@ -1,8 +1,5 @@
 from sql import Sql
-from airport import Airport
-from country import Country
-from airportManager import AirportManager
-from countryManager import CountryManager
+
 class Save:
     
     @staticmethod
@@ -33,8 +30,6 @@ class Save:
     @staticmethod
     def save_route(airportManager):
         Sql.resetRoad()
-        print('kdfgdfgdfgfgdfg')
-        print(airportManager.getRoutes())
         for road in airportManager.getRoutes():
             Sql.unlock_route(road)
 
@@ -42,6 +37,10 @@ class Save:
     @staticmethod
     def save_planes(airportManager):
         Sql.resetPlane()
+        n=0
+        for route in airportManager.getRoutes():
+            for plan in route.getPlanes():
+                n+=1
         for route in airportManager.getRoutes():
             for plan in route.getPlanes():
                 Sql.unlock_plane(route, plan)
@@ -52,7 +51,6 @@ class Save:
     def save_touristes(airportManager):
         for airp in airportManager.getAirports():
             for tour in airp.getTouristes():
-                print(tour.getDestination())
                 Sql.newtouriste(None, airp.getId(), tour.getDestination(), tour.getPopulation())
 
         for route in airportManager.getRoutes():
@@ -74,4 +72,7 @@ class Save:
         Sql.resetRoad()
         #Tourists
         Sql.resetTouristes()
+        #planes
+        Sql.resetPlane()
+
 
