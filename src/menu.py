@@ -350,7 +350,7 @@ class Menu:
                         if BACK_TO_MENU_BUTTON.checkForInput(PAUSE_MOUSE_POS):
                             return "menu"  # Retourner au menu principal
                         if SAVE_BUTTON.checkForInput(PAUSE_MOUSE_POS):
-                            Save.Save_all(self.airportManager, self.countryManager)
+                            Save.Save_all(self.airportManager, self.countryManager, self.player)
                         if LOAD_BUTTON.checkForInput(PAUSE_MOUSE_POS):
                             print("chargement des données")
                             Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen)

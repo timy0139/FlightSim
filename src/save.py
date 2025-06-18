@@ -3,7 +3,7 @@ from sql import Sql
 class Save:
     
     @staticmethod
-    def Save_all(airportManager, countryManager):
+    def Save_all(airportManager, countryManager, player):
         print("Sauvegarde en cours...")
         Save.reset_Save()
         Save.save_airports(airportManager)
@@ -11,6 +11,7 @@ class Save:
         Save.save_route(airportManager)
         Save.save_planes(airportManager)
         Save.save_touristes(airportManager)
+        Save.save_argent(player)
         print("Sauvegarde Terminé")
 
     @staticmethod
@@ -58,7 +59,9 @@ class Save:
                 for tour in plan.getTouristes():
                     Sql.newtouriste(plan.getId(), None, tour.getDestination(), tour.getPopulation())
 
-    
+    @staticmethod
+    def save_argen(player):
+        Sql.save
 
 
     @staticmethod

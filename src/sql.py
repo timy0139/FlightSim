@@ -75,6 +75,12 @@ class Sql:
         con.commit()
         con.close()
 
+    @staticmethod
+    def save_argent(player):
+        con, cur = Sql.connexion()
+        cur.execute(f"INSERT INTO Player (Money, Gemmes) VALUES ({player.get_argent()},{player.get_gemme()});")
+        con.commit()
+        con.close()
 
     #Modification
     @staticmethod

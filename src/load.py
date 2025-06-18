@@ -82,23 +82,31 @@ class Load:
     def LoadTourists(airportsManager):
         data = Sql.recupTourists()
         print(data)
+        lieu = None
         for tourist in data:
-            if tourist[1] != None:
+            print("\n\nANALYSE D'UN TOURISTE")
+            if tourist[2] != None:
+                print("IL SE TROUVE DANS UN AEROPORT")
                 for airport in airportsManager.getAirports():
                     if airport.getId() == tourist[3]:
+                        print("DEST", airport.getId())
                         dest = airport
                     if airport.getId() == tourist[2]:
+                        print("IL SE TROUVE A", airport.getId())
                         lieu = airport
                 
                 
             
-            elif tourist[0] != None:
+            elif tourist[1] != None:
+                print("IL SE TROUVE DANS UN AVION")
                 for airport in airportsManager.getAirports():
                     if airport.getId() == tourist[3]:
+                        print("DEST", airport.getId())
                         dest = airport
                 for route in airportsManager.getRoutes():
                     for plane in route.getPlanes():
                         if plane.getId() == tourist[0]:
+                            print("IL SE TROUVE A", plane.getId())
                             lieu = plane
             
             tour = TouristGroup(tourist[4], dest)
