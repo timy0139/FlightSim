@@ -154,7 +154,7 @@ class Country(pygame.sprite.Sprite):
 
 
     def gestionApparitionAirport(self):
-        
+
         if self.isBuy:
             if self.indexAirport < len(self.airports):
                 airport = self.airports[self.indexAirport]

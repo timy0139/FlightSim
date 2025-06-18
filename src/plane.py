@@ -4,30 +4,36 @@ from greatcircle import GreatCircle
 from touristGroup import TouristGroup
 from player import Player
 import math
+import json
 import numpy as np
 
+
 class Plane(pygame.sprite.Sprite):
-    rotation_cache = None
+    rotation_cache_liste = [] # liste de 7 sous listes pour stocker les images des 7 niveaux d'avion differents
     angle_step = 5
 
     @classmethod
     def initialize_rotation_cache(avion):
         # on precalcul toutes les images de rotation pour aller plus vite plus tard
         # et on les stockes avant le init, comme ca, on le realise une seule fois et apres c'est bon
-        if avion.rotation_cache is None:
-            avion.rotation_cache = {}
-            image_init = pygame.Surface((10, 10), pygame.SRCALPHA)
-            pygame.draw.polygon(image_init, (255, 0, 0), [(5, 0), (0, 10), (10, 10)])  # Triangle pointant vers le haut
-            for angle in range(0, 360, avion.angle_step):
-                rotated_image = pygame.transform.rotate(image_init, -angle).convert_alpha()
-                avion.rotation_cache[angle] = rotated_image
+        if avion.rotation_cache_liste == []:
+            for i in range(1,8):
+                rotation_cache = {}
+
+                niveau = "Bonus" if i == 7 else i
+                image_init = pygame.Surface((10, 10), pygame.SRCALPHA)
+                image_init = pygame.image.load(f"../assets/images/planes/level{niveau}.png").convert_alpha()
+                #pygame.draw.polygon(image_init, (255, 0, 0), [(5, 0), (0, 10), (10, 10)])  # Triangle pointant vers le haut
+                for angle in range(0, 360, avion.angle_step):
+                    rotated_image = pygame.transform.rotate(image_init, -angle).convert_alpha()
+                    image_scaled = pygame.transform.smoothscale(rotated_image, (30,30))
+                    rotation_cache[angle] = image_scaled
+                avion.rotation_cache_liste.append(rotation_cache)
 
 
     def __init__(self, id, route:FlightRoute, screen, player, dir=1, level = 1, nbTourist = 0):
         super().__init__()
-        # on calcul les images en cache si on l'a jamais fait avant
-        if Plane.rotation_cache is None:
-            Plane.initialize_rotation_cache() 
+
 
         self.player:Player = player # data du player
         self.route = route # la route sur laquelle l'avion est
@@ -35,6 +41,7 @@ class Plane(pygame.sprite.Sprite):
         self.id = id
         self.startAirPort = route.getDeparture() # aeroport de depart
         self.endAirPort = route.getArrival() # aeroport d'arrivé
+
 
         self.level = level # niveau de l'avion maximal
         self.levelMax = 6 # niveau de l'avion minimum
@@ -53,6 +60,31 @@ class Plane(pygame.sprite.Sprite):
                     4 : 700000,
                     5 : 800000,
                     6 : 1000000}
+
+        self.startAirPort = route.start_airport # aeroport de depart
+        self.endAirPort = route.end_airport # aeroport d'arrivé
+
+        self.level = 1 # niveau de l'avion maximal
+        self.levelMax = 7 # niveau de l'avion minimum
+
+        if Plane.rotation_cache_liste == []:
+            Plane.initialize_rotation_cache()
+            
+        #lecture du fichier json
+        with open("game_data.json") as f:
+            data = json.load(f)
+        plane_data = data["plane"]
+
+        #les clefs sont des strings donc on les convertit
+        self.speedIni = {int(clef): value for clef, value in plane_data["speedIni"].items()}
+        self.speed = {int(clef): value for clef, value in plane_data["speed"].items()}
+        self.prix_amelioration = {int(clef): value for clef, value in plane_data["prix_amelioration"].items()}
+        self.cout_operationel = {int(clef): value for clef, value in plane_data["cout_operationel"].items()}
+        self.capacity = {int(clef): value for clef, value in plane_data["capacity"].items()}
+        self.routeLenght = self.route.length
+        self.direction = dir
+
+
         
         # longueur de la route
         self.routeLenght = self.route.getLength()
@@ -60,24 +92,11 @@ class Plane(pygame.sprite.Sprite):
         self.last_angle = None  # on stock le dernier angle, comme ca on ne met pas a jour l'angle a chaque fois pour optimiser 
         self.seuil_angle = 5  # seuil pour changement le chgmt d'angle
 
-        # prix de l'avion en fonction du niveau
-        self.prix_amelioration = {2 : 800000,
-                                  3 : 1200000,
-                                  4 : 1800000,
-                                  5 : 2500000,
-                                  6 : 3500000
-                                 }
-        # combien coute l'avion par km de fonctionnement afin de calculer combien ca rapporte
-        self.cout_operationel = {1 : 30,
-                                 2 : 35,
-                                 3 : 40,
-                                 4 : 50,
-                                 5 : 60,
-                                 6 : 75
-                                }
+
 
         # image de l'avion
-        self.image = Plane.rotation_cache[0]
+        
+        self.image = Plane.rotation_cache_liste[self.level-1][0]
         #pygame.draw.polygon(self.image, (255, 0, 0), [(5, 0), (0, 10), (10, 10)])  # Triangle pointant vers le haut
         # image copier pour y operer une rotation
         self.image = self.image.copy()
@@ -112,17 +131,12 @@ class Plane(pygame.sprite.Sprite):
         # bool pour savoir si l'avion est en train de charger des passagers
         self.isLoadingTourists = False
         # temps qu'il reste pour charger les passagers
-        self.stopTimeRemaining = 0.0 # A FAIRE : NE FONCTIONNE PAS TOUJOURS
+        self.stopTimeRemaining = 0.0 
 
-        # capacité de l'avion en fonction de son niveau
-        self.capacity = {1 : 20,
-                         2 : 40,
-                         3 : 75,
-                         4 : 120,
-                         5 : 160,
-                         6 : 220
-                         }
+
+
         # la liste de tous les touristes
+
         self.listeTouristes = []
         # nombre de touriste au total
         self.nbTourist = nbTourist
@@ -189,6 +203,14 @@ class Plane(pygame.sprite.Sprite):
     def upgrade(self):
         if self.level < self.levelMax:
             self.level += 1
+
+            self.image = Plane.rotation_cache_liste[self.level-1][self.last_angle or 0].copy()
+            old_center = self.rect.center
+            self.rect = self.image.get_rect()
+            self.rect.center = old_center
+
+
+
 
     def getProportionRemplissage(self):
         return self.nbTourist / self.capacity[self.level]
@@ -268,7 +290,8 @@ class Plane(pygame.sprite.Sprite):
         # on limite le calcul
         if self.last_angle == None or abs(angle_round - self.last_angle) >= self.seuil_angle:
             #self.image = pygame.transform.rotate(self.imageInit, -angle)
-            self.image = self.rotation_cache[angle_round]
+            #self.image = self.rotation_cache[angle_round]
+            self.image = self.rotation_cache_liste[self.level-1][angle_round]
             #evite que la position de l'avion soit impacté par sa rotation (probleme de barycentre sinon)
             old_center = self.rect.center
             self.rect = self.image.get_rect()

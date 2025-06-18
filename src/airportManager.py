@@ -41,6 +41,9 @@ class AirportManager:
     def getRoutes(self):
         return self.routes
     
+    def getNumberOfCreatedRoutes(self):
+        return len(self.routes)
+    
     def addAirport(self, airport):
         self.airports.append(airport)
 

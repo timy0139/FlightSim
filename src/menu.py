@@ -160,14 +160,15 @@ class Menu:
                     sys.exit()
                 if event.type == pygame.MOUSEBUTTONUP:
                     if event.button == 1 :
-                        if PLAY_BUTTON.checkForInput(MENU_MOUSE_POS):
-                            self.wantPlayGame = True
-                        if OPTIONS_BUTTON.checkForInput(MENU_MOUSE_POS):
-                            return self.options()
-                        if QUIT_BUTTON.checkForInput(MENU_MOUSE_POS):
-                            return "quit"
-                        if LOAD_BUTTON.checkForInput(MENU_MOUSE_POS):
-                            return self.load_menu()
+                        if not self.wantPlayGame:
+                            if PLAY_BUTTON.checkForInput(MENU_MOUSE_POS):
+                                self.wantPlayGame = True
+                            if OPTIONS_BUTTON.checkForInput(MENU_MOUSE_POS):
+                                return self.options()
+                            if QUIT_BUTTON.checkForInput(MENU_MOUSE_POS):
+                                return "quit"
+                            if LOAD_BUTTON.checkForInput(MENU_MOUSE_POS):
+                                return self.load_menu()
                         
             if self.wantPlayGame:
                 self.animationPlayGame()
@@ -181,7 +182,9 @@ class Menu:
     def animationPlayGame(self):
         if self.wantPlayGame:
 
-            if self.animationProgress > utils.ANIMATION_DELAY: 
+            
+            if self.animationProgress > 4: # ne pas oublier de remetre a 4
+
                 self.animationFinish = True
 
             self.animationProgress += self.clock.get_time()/1000
@@ -345,6 +348,7 @@ class Menu:
                     sys.exit()
                 if event.type == pygame.MOUSEBUTTONUP:
                     if event.button == 1 :
+                        
                         if CONTINUE_BUTTON.checkForInput(PAUSE_MOUSE_POS):
                             paused = False  # Reprendre le jeu
                         if BACK_TO_MENU_BUTTON.checkForInput(PAUSE_MOUSE_POS):
