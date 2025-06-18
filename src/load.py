@@ -26,6 +26,7 @@ class Load:
         Load.loadRoutes(airportsManager, map)
         Load.loadPlanes(airportsManager, map, player, screen)
         Load.LoadTourists(airportsManager)   
+        Load.loadArgent(player)
             
 
     @staticmethod
@@ -81,35 +82,33 @@ class Load:
     @staticmethod
     def LoadTourists(airportsManager):
         data = Sql.recupTourists()
-        print(data)
         lieu = None
         for tourist in data:
-            print("\n\nANALYSE D'UN TOURISTE")
             if tourist[2] != None:
-                print("IL SE TROUVE DANS UN AEROPORT")
                 for airport in airportsManager.getAirports():
                     if airport.getId() == tourist[3]:
-                        print("DEST", airport.getId())
                         dest = airport
                     if airport.getId() == tourist[2]:
-                        print("IL SE TROUVE A", airport.getId())
                         lieu = airport
                 
                 
             
             elif tourist[1] != None:
-                print("IL SE TROUVE DANS UN AVION")
                 for airport in airportsManager.getAirports():
                     if airport.getId() == tourist[3]:
-                        print("DEST", airport.getId())
                         dest = airport
                 for route in airportsManager.getRoutes():
                     for plane in route.getPlanes():
                         if plane.getId() == tourist[0]:
-                            print("IL SE TROUVE A", plane.getId())
                             lieu = plane
             
             tour = TouristGroup(tourist[4], dest)
             lieu.addTouriste(tour)   
+
+    @staticmethod
+    def loadArgent(player):
+        data = Sql.recup_argent()
+        player.set_coin(data[0][0])
+        player.set_gemme(data[0][1])
 
 

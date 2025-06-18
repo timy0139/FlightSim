@@ -127,6 +127,15 @@ class Sql:
         con.close()
 
         return donnees
+    
+    @staticmethod
+    def recup_argent():
+        con, cur = Sql.connexion()
+        cur.execute(f"SELECT Money,Gemmes FROM Player;")
+        donnees = cur.fetchall()
+        con.close()
+
+        return donnees
 
     #RESET
     @staticmethod

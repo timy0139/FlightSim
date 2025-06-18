@@ -60,8 +60,8 @@ class Save:
                     Sql.newtouriste(plan.getId(), None, tour.getDestination(), tour.getPopulation())
 
     @staticmethod
-    def save_argen(player):
-        Sql.save
+    def save_argent(player):
+        Sql.save_argent(player)
 
 
     @staticmethod
