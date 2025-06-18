@@ -93,10 +93,10 @@ class CountryMenu:
     def handle_button(self, mouse_pos):
         
 
-        if self.buyButton_rect.collidepoint(mouse_pos): # si on appuie sur le bouton d'achat
+        if self.buyButton_rect.collidepoint(mouse_pos) and (mouse_pos[0] > self.buyButton_rect.left + 42) and (mouse_pos[0] < self.buyButton_rect.right - 42): # si on appuie sur le bouton d'achat
             self.onBuy()
 
-        elif not self.backgroud_rect.collidepoint(mouse_pos) or (mouse_pos[0] < self.backgroud_rect.left + 38) or (mouse_pos[0] > self.backgroud_rect.right - 38) or (mouse_pos[1] < self.backgroud_rect.top + 32): # si pas de collision avec le bg
+        elif not self.backgroud_rect.collidepoint(mouse_pos) or (mouse_pos[0] < self.backgroud_rect.left + 38) or (mouse_pos[0] > self.backgroud_rect.right - 38) or (mouse_pos[1] < self.backgroud_rect.top + 32) or (mouse_pos[1] > self.backgroud_rect.bottom - 32): # si pas de collision avec le bg
             self.show = False
 
     def draw(self):

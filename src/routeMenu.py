@@ -202,15 +202,15 @@ class RouteMenu:
 
 
     def handle_button(self, mouse_pos):
-        if not self.backgroud_rect.collidepoint(mouse_pos) or (mouse_pos[0] < self.backgroud_rect.left + 60) or (mouse_pos[0] > self.backgroud_rect.right - 60) or (mouse_pos[1] < self.backgroud_rect.top + 50) or (mouse_pos[1] > self.backgroud_rect.bottom - 15): # si pas de collision avec le bg
+        if not self.backgroud_rect.collidepoint(mouse_pos) or (mouse_pos[0] < self.backgroud_rect.left + 60) or (mouse_pos[0] > self.backgroud_rect.right - 60) or (mouse_pos[1] < self.backgroud_rect.top + 50) or (mouse_pos[1] > self.backgroud_rect.bottom - 50): # si pas de collision avec le bg
             self.show = False
 
-        if not self.wasBuy and self.btnBuy_rect.collidepoint(mouse_pos) and not self.btnBuyPlaneLock_rect:
+        if not self.wasBuy and self.btnBuy_rect.collidepoint(mouse_pos) and not self.btnBuyPlaneLock_rect and (mouse_pos[0] > self.btnBuy_rect.left + 41) and (mouse_pos[0] < self.btnBuy_rect.right - 41):
             valid = self.player.depense(self.price)
             if valid:       
                 self.wasBuy = True
 
-        if self.wasBuy and self.btnBuy_rect.collidepoint(mouse_pos) and self.btnBuyPlaneLock_rect: # si on veut acheter un avion :
+        if self.wasBuy and self.btnBuy_rect.collidepoint(mouse_pos) and self.btnBuyPlaneLock_rect and (mouse_pos[0] > self.btnBuy_rect.left + 41) and (mouse_pos[0] < self.btnBuy_rect.right - 41): # si on veut acheter un avion :
              # deja on remet a false pour pas en acheté a l'infini
             # puis on ajoute un nouvel avion
             #
