@@ -66,7 +66,7 @@ class Game:
 
 
         # menu des statistiques :
-        self.statistics = StatisticsMenu(self.screen)
+        self.statistics = StatisticsMenu(self.screen, self)
 
         self.cursor_image = pygame.image.load("../assets/images/cursor.png")
 
@@ -449,7 +449,7 @@ class Game:
         for airport in self.hoverCountry.getAirports():
             if airport.getRect().collidepoint(mouse_in_world_pos):
                 return airport
-            
+       
         # on garde quand meme la deuxieme comme mesure de secours car certains aeroports sont frontaliers avec d'autres
         # par exemple geneve, un bout est en france donc on peut cliquer sur geneve, le tout en etant sur hoverCountry = france
         # de plus, les detourages ne sont pas parfais donc on sait jamais
