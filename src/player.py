@@ -160,14 +160,14 @@ class Player:
     def money_draw(self):
         # cette classe met à l'affichage de la money
         #print("player.py -> money_draw appelé")
-        self.argentText = str(self.argent)
+        self.argentText = str(int(self.argent))
         self.moneyText = self.font.render(self.argentText, True, (0,0,0)).convert_alpha()
         self.moneyText_rect = self.moneyText.get_rect(topright=(self.argent_rect.left-5, 10))
 
     def gemme_draw(self):
         # cette classe met à l'affichage des gemmes
         #print("player.py -> gemme_draw appelé")
-        self.gemmeText = str(self.gemme)
+        self.gemmeText = str(int(self.gemme))
         self.moneyGemmeText = self.font.render(self.gemmeText, True, (0,0,0)).convert_alpha()
         self.moneyGemmeText_rect = self.moneyGemmeText.get_rect(topright=(self.gemme_rect.left-5, 10))
 
