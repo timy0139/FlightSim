@@ -17,6 +17,7 @@ class Notification:
         self.text = self.text.replace("\n", "")
 
         self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 19)
+        self.little_font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 16)
 
         self.width = 144*4
         self.height = self.width*42/144
@@ -68,6 +69,18 @@ class Notification:
 
 
         self.char_rect = pygame.Rect(self.bg_xpos + 15, utils.SCREEN_HEIGHT - self.height+5, self.head_size, self.head_size)
+
+
+        self.skipButton_image = pygame.image.load("../assets/images/hud/skipButton.png")
+        self.skipButton_width = 38*2
+        self.skipButton_height = 16*self.skipButton_width/38
+        self.skipButton_image = pygame.transform.scale(self.skipButton_image, (self.skipButton_width, self.skipButton_height))
+
+        self.skipButton_rect = pygame.Rect(self.bg_xpos + 550, utils.SCREEN_HEIGHT - self.height-10, self.skipButton_width, self.skipButton_height)
+
+        self.skip_text = self.little_font.render("Skip", True, (0, 0, 0))  
+        self.skip_text_rect = self.skip_text.get_rect()
+        self.skip_text_rect.center = self.skipButton_rect.center
 
 
     def getType(self):
@@ -164,11 +177,14 @@ class Notification:
             self.delta_time += self.screen.get_delta_time()/1000
 
         if self.textList != self.listeText_show:
+            self.char_rect = pygame.Rect(self.bg_xpos + 15, utils.SCREEN_HEIGHT - self.height+5, self.head_size, self.head_size) # copier coller de la ligne du init pour que ca mette a jour pendant l'animation ou sa supprime
+
             self.listeText_show = self.setListeText_show()
             self.screen.get_display().blit(self.char_speak_frames[self.char_speak_index], self.char_rect)
             self.char_wait_index=0
 
         else:
+           
             self.char_rect = pygame.Rect(self.bg_xpos + 15, utils.SCREEN_HEIGHT - self.height+5, self.head_size, self.head_size) # copier coller de la ligne du init pour que ca mette a jour pendant l'animation ou sa supprime
             self.nextTextIcon_rect = pygame.Rect(self.bg_xpos+500, (utils.SCREEN_HEIGHT - 70), self.iconSize, self.iconSize) # pareil
 
@@ -185,7 +201,10 @@ class Notification:
 
         
     def handle_click(self, mouse_pos):
-        if self.backgroud_rect.collidepoint(mouse_pos):
+        if self.skip_text_rect.collidepoint(mouse_pos):
+            self.animationStatus = -1 # animation de fermeture
+
+        elif self.backgroud_rect.collidepoint(mouse_pos):
            
             if self.textList != self.listeText_show: # si on a pas fini d'afficher le texte
                 # alors on a fini
@@ -214,6 +233,13 @@ class Notification:
                 curseur = 0
                 break
         return liste
+    
+
+    def drawSkipButton(self):
+        self.skip_text_rect.center = self.skipButton_rect.center
+        self.skipButton_rect = pygame.Rect(self.bg_xpos + 490, utils.SCREEN_HEIGHT - self.height, self.skipButton_width, self.skipButton_height)
+        self.screen.get_display().blit(self.skipButton_image, self.skipButton_rect)
+        self.screen.get_display().blit(self.skip_text, self.skip_text_rect)
 
 
     def drawTitle(self):
@@ -227,10 +253,9 @@ class Notification:
 
         if self.animationStatus==0 or self.animationStatus==-1:
             self.drawText()
-
             self.drawTitle()
+            self.drawSkipButton()
             
-
 
     def update(self):
         self.draw()
