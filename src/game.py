@@ -63,7 +63,11 @@ class Game:
             ]
         )
 
+        self.cursor_image = pygame.image.load("../assets/images/cursor.png")
 
+        self.cursor_image = pygame.transform.scale(self.cursor_image, (32, 32))  
+        pygame.mouse.set_visible(False)  
+        
 
     def get_width(self):
         return utils.MAP_WIDTH
@@ -84,6 +88,7 @@ class Game:
         # et sur la carte
         mouse_in_world_pos = self.map.screen_co_to_map_co(mouse_pos)
 
+        
 
         # si il n'y a pas de menu d'affiché
         if not self.isHudShow and self.last_hover_check >= utils.HOVER_CHECK_DELAY: 
@@ -605,10 +610,11 @@ class Game:
                     if self.notification.getType() == "tuto":
                         self.updateTuto()
 
-
                     if not self.notification.getShow():
                             self.notification = None
 
+                mouse_pos = (pygame.mouse.get_pos()[0]-6,pygame.mouse.get_pos()[1]-6)
+                self.screen.get_display().blit(self.cursor_image, mouse_pos)
                 self.screen.update()
 
             else:

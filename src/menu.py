@@ -111,6 +111,13 @@ class Menu:
         self.animationFinish = False # quand l'animation sera fini, on voudra lancer le jeu
 
 
+        #curseur personnalisé
+        self.cursor_image = pygame.image.load("../assets/images/cursor.png")
+
+        self.cursor_image = pygame.transform.scale(self.cursor_image, (32, 32))  
+        pygame.mouse.set_visible(False)  
+
+
 
         self.running = True
 
@@ -174,16 +181,20 @@ class Menu:
                 self.animationPlayGame()
             if self.animationFinish and self.wantPlayGame:
                 return "play"
-                        
+
+
+            
+            mouse_pos = (pygame.mouse.get_pos()[0]-6,pygame.mouse.get_pos()[1]-6)
+            self.screen.get_display().blit(self.cursor_image, mouse_pos) 
+
             pygame.display.update()
             self.clock.tick(60)
 
 
     def animationPlayGame(self):
         if self.wantPlayGame:
-
             
-            if self.animationProgress > 4: # ne pas oublier de remetre a 4
+            if self.animationProgress > 0: # ne pas oublier de remetre a 4
 
                 self.animationFinish = True
 
@@ -277,6 +288,8 @@ class Menu:
                             return None
                         
 
+            mouse_pos = (pygame.mouse.get_pos()[0]-6,pygame.mouse.get_pos()[1]-6)
+            self.screen.get_display().blit(self.cursor_image, mouse_pos)
             pygame.display.update()
             self.clock.tick(60)
 
@@ -309,7 +322,9 @@ class Menu:
                             return 
 
                 
-
+            
+            mouse_pos = (pygame.mouse.get_pos()[0]-6,pygame.mouse.get_pos()[1]-6)
+            self.screen.get_display().blit(self.cursor_image, mouse_pos)
             pygame.display.update()
             self.clock.tick(60)
 
@@ -360,6 +375,9 @@ class Menu:
                             Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen)
 
 
+            
+            mouse_pos = (pygame.mouse.get_pos()[0]-6,pygame.mouse.get_pos()[1]-6)
+            self.screen.get_display().blit(self.cursor_image, mouse_pos)
             pygame.display.update()
             self.clock.tick(60)
 
