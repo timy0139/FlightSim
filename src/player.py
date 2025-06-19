@@ -119,7 +119,6 @@ class Player:
 
 
 
-
     def depense(self,cout):
         if cout <= self.argent:
             self.argent -= cout
@@ -201,6 +200,8 @@ class Player:
         for i in range(nbGemme):
             self.gemmeAnimationList.append([self.game.get_last_click(), 0+0.15*i, 0]) #coordonnées, delay de debut, progression de 0 a animationDelay
         
+
+    
 
         
 

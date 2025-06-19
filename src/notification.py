@@ -76,7 +76,7 @@ class Notification:
         self.skipButton_height = 16*self.skipButton_width/38
         self.skipButton_image = pygame.transform.scale(self.skipButton_image, (self.skipButton_width, self.skipButton_height))
 
-        self.skipButton_rect = pygame.Rect(self.bg_xpos + 550, utils.SCREEN_HEIGHT - self.height-10, self.skipButton_width, self.skipButton_height)
+        self.skipButton_rect = pygame.Rect(self.bg_xpos + 490, utils.SCREEN_HEIGHT - self.height+2, self.skipButton_width, self.skipButton_height)
 
         self.skip_text = self.little_font.render("Skip", True, (0, 0, 0))  
         self.skip_text_rect = self.skip_text.get_rect()
@@ -92,6 +92,12 @@ class Notification:
         return self.show
     def getPage(self):
         return self.page
+    
+    def setAnimationStatus(self, val):
+        self.animationStatus = val
+
+    def getAnimationStatus(self):
+        return self.animationStatus
     
     def setPage(self, val):
         self.page = val
@@ -120,7 +126,9 @@ class Notification:
         else: # sinon on supprime la notification
             self.animationStatus = -1
 
-    def apparitionAnimation(self):
+
+
+    def apparitionAnimation(self, init, final):
         animation_duration = 0.5
 
         self.animationProgress += self.screen.get_delta_time()/1000
@@ -128,15 +136,18 @@ class Notification:
         t = min(self.animationProgress/animation_duration, 1.0)
         t_eased = (t)**3* (5 - 2 * t) /3
 
-        xi, xf  = -500, self.bg_xpos
+        xi, xf  = init, final
         xpos = xi + (xf - xi) * t_eased
+        self.bg_xpos = xpos
         self.backgroud_rect = pygame.Rect(xpos, (utils.SCREEN_HEIGHT - self.height), self.width, self.height)
+
+        
 
         if t >= 1.0:
             self.animationStatus = 0
-            self.backgroud_rect.x = self.bg_xpos
+            self.backgroud_rect.x = final #self.bg_xpos
 
-    def disparitionAnimation(self):
+    def disparitionAnimation(self, init, final):
         animation_duration = 0.5
 
         self.animationProgress += self.screen.get_delta_time()/1000
@@ -144,7 +155,7 @@ class Notification:
         t = min(self.animationProgress/animation_duration, 1.0)
         t_eased = (t)**3* (5 - 2 * t) /3
 
-        xi, xf  = self.bg_xpos, -800
+        xi, xf  = init, final
         xpos = xi + (xf - xi) * t_eased
         self.bg_xpos = xpos
         self.backgroud_rect = pygame.Rect(xpos, (utils.SCREEN_HEIGHT - self.height), self.width, self.height)
@@ -201,7 +212,7 @@ class Notification:
 
         
     def handle_click(self, mouse_pos):
-        if self.skip_text_rect.collidepoint(mouse_pos):
+        if self.skipButton_rect.collidepoint(mouse_pos):
             self.animationStatus = -1 # animation de fermeture
 
         elif self.backgroud_rect.collidepoint(mouse_pos):
@@ -236,8 +247,10 @@ class Notification:
     
 
     def drawSkipButton(self):
+
+        self.skipButton_rect = pygame.Rect(self.bg_xpos + 490, utils.SCREEN_HEIGHT - self.height+2, self.skipButton_width, self.skipButton_height)
         self.skip_text_rect.center = self.skipButton_rect.center
-        self.skipButton_rect = pygame.Rect(self.bg_xpos + 490, utils.SCREEN_HEIGHT - self.height, self.skipButton_width, self.skipButton_height)
+
         self.screen.get_display().blit(self.skipButton_image, self.skipButton_rect)
         self.screen.get_display().blit(self.skip_text, self.skip_text_rect)
 
@@ -251,7 +264,7 @@ class Notification:
     def draw(self):
         self.screen.get_display().blit(self.bg_image, self.backgroud_rect)
 
-        if self.animationStatus==0 or self.animationStatus==-1:
+        if self.animationStatus!=1 :
             self.drawText()
             self.drawTitle()
             self.drawSkipButton()
@@ -264,6 +277,11 @@ class Notification:
             self.animationProgress=0.0
 
         elif self.animationStatus ==1:
-            self.apparitionAnimation()
+            self.apparitionAnimation(-500, 0)
         elif self.animationStatus==-1:
-            self.disparitionAnimation()
+            self.disparitionAnimation(self.bg_xpos, -800)
+
+        elif self.animationStatus==2:
+            self.apparitionAnimation(0, 308)
+        elif self.animationStatus==-2:
+            self.apparitionAnimation(308, 0)
