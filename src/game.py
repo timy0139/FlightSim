@@ -66,7 +66,7 @@ class Game:
             {"Titre": "Améliorez vos avions",      "Suivant":False,   "Texte": "Cliquez sur une ligne de vol.\nSélectionnez un avion. Cliquez sur le bouton\nen bas à droite pour l'améliorer."},
             {                                      "Suivant":True,    "Texte": "Bon vol sur FlightSim !"}
 
-            ]
+            ], animationStatus=1
         )
 
         # menu des statistiques :
@@ -436,8 +436,9 @@ class Game:
                     self.airportFull.append(obj)
         if self.airportFull and (not self.notification or self.notification.getType() == "tuto") and self.timer >= 2:
             airport = random.choice(self.airportFull)
+            animStat = 1 if not self.statistics.getShow() else 3
             self.notification = Notification(self.screen,
-            "airport_full", [{"Titre": "Aéroport plein", "Texte": f"L'aéroport {airport.name} est plein \nPensez à l'améliorer !", "Suivant": True}], airport, self.map)
+            "airport_full", [{"Titre": "Aéroport plein", "Texte": f"L'aéroport {airport.name} est plein \nPensez à l'améliorer !", "Suivant": True}], animStat, airport, self.map)
 
     def save_route(self):
         final_route = self.routeASave
@@ -648,7 +649,7 @@ class Game:
             action = self.menu.run()
             if action == "play":
                 self.running = True
-                print(self.loading)
+                #print(self.loading)
             if action == "quit":
                 sys.exit()
 
@@ -675,7 +676,7 @@ class Game:
                         self.updateTuto()
 
                     if self.notification.getType() == "airport_full":
-                        if self.notification.getNotification_timer() >= self.notification.getDuration()::
+                        if self.notification.getNotification_timer() >= self.notification.getDuration():
                             self.notification.animationStatus = -1 # a faire apres le merge, si les statistiques sont montrés, c'est l'animation -2
 
                     if not self.notification.getShow():

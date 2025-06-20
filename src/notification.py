@@ -1,13 +1,11 @@
 import pygame
 import utils
 class Notification:
-    def __init__(self, screen, type, texts, *args):
+    def __init__(self, screen, type, texts, animationStatus, *args):
         self.screen = screen
         self.allText = texts
 
         self.args = args
-
-        print("Initialisation")
 
         # si type = airport_full
         # args 0 = airport
@@ -53,7 +51,7 @@ class Notification:
         self.duration = 10.0
 
         # variable animation
-        self.animationStatus = 1 # 1 = apparition -1 = disparition
+        self.animationStatus = animationStatus# 1 = apparition -1 = disparition 2 (apparition quand il y a les stats) -2 (disparition avec stat)
         self.animationProgress = 0.0
 
 
@@ -86,6 +84,7 @@ class Notification:
         self.skipButton_height = 16*self.skipButton_width/38
         self.skipButton_image = pygame.transform.scale(self.skipButton_image, (self.skipButton_width, self.skipButton_height))
 
+        #
         self.skipButton_rect = pygame.Rect(self.bg_xpos + 490, utils.SCREEN_HEIGHT - self.height+2, self.skipButton_width, self.skipButton_height)
 
         self.skip_text = self.little_font.render("Skip", True, (0, 0, 0))  
@@ -152,6 +151,7 @@ class Notification:
 
 
     def apparitionAnimation(self, init, final):
+        
         animation_duration = 0.5
 
         self.animationProgress += self.screen.get_delta_time()/1000
@@ -164,7 +164,6 @@ class Notification:
         self.bg_xpos = xpos
         self.backgroud_rect = pygame.Rect(xpos, (utils.SCREEN_HEIGHT - self.height), self.width, self.height)
 
-        
 
         if t >= 1.0:
             self.animationStatus = 0
@@ -235,10 +234,11 @@ class Notification:
 
         
     def handle_click(self, mouse_pos):
+        if self.skipButton_rect.collidepoint(mouse_pos):
+            self.animationStatus = -1 # animation de fermeture
 
         if self.animationStatus == 0:
-            if self.skipButton_rect.collidepoint(mouse_pos):
-                self.animationStatus = -1 # animation de fermeture
+            
           
             if self.backgroud_rect.collidepoint(mouse_pos):
             
@@ -248,7 +248,6 @@ class Notification:
                 elif self.type == "airport_full":
                     
                     self.wantGoToAirport = True
-                    print(self.args)
 
                     self.initCo = self.args[1].getCameraPos()
                     self.finalCo = self.args[0].x, self.args[0].y
@@ -321,7 +320,7 @@ class Notification:
     def draw(self):
         self.screen.get_display().blit(self.bg_image, self.backgroud_rect)
 
-        if self.animationStatus!=1 :
+        if self.animationStatus!=1 and self.animationStatus != 3:
             self.drawText()
             self.drawTitle()
             self.drawSkipButton()
@@ -343,6 +342,9 @@ class Notification:
             self.apparitionAnimation(0, 308)
         elif self.animationStatus==-2:
             self.apparitionAnimation(308, 0)
+
+        elif self.animationStatus==3:
+            self.apparitionAnimation(-500, 308)
   
 
         if self.type == "airport_full":

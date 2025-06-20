@@ -106,7 +106,8 @@ class StatisticsMenu():
         self.animationProgress = 0.0
 
 
-        
+    def getShow(self):
+        return self.show
 
     def update_stat_text_value(self):
         nb_route, nb_plane, nb_touriste, nb_touriste_destination = self.getAirportManagerData()
