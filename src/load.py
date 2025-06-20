@@ -7,7 +7,7 @@ from touristGroup import TouristGroup
 class Load:
 
     @staticmethod
-    def LoadData(countryManager, player, airportsManager, map, screen):
+    def LoadData(countryManager, player, airportsManager, map, screen, activePlayer):
         
         for airport in airportsManager.getAirports():
             airport.resetTourist()
@@ -21,17 +21,17 @@ class Load:
 
         airportsManager.resetRoutes()
 
-        Load.loadCountry(countryManager, player)
-        Load.loadAirports(airportsManager)
-        Load.loadRoutes(airportsManager, map)
-        Load.loadPlanes(airportsManager, map, player, screen)
-        Load.LoadTourists(airportsManager)   
-        Load.loadDataPlayer(player, airportsManager)
+        Load.loadCountry(countryManager, player, activePlayer)
+        Load.loadAirports(airportsManager, activePlayer)
+        Load.loadRoutes(airportsManager, map, activePlayer)
+        Load.loadPlanes(airportsManager, map, player, screen, activePlayer)
+        Load.LoadTourists(airportsManager, activePlayer)   
+        Load.loadDataPlayer(player, airportsManager, activePlayer)
             
 
     @staticmethod
-    def loadCountry(countryManager, player):
-        idUnlock = Sql.recup_data("Countries", "Unlock", 1, "Id")
+    def loadCountry(countryManager, player, activePlayer):
+        idUnlock = Sql.recup_countries(activePlayer)
         idToUnlock = []
         for id in idUnlock:
             idToUnlock.append(id[0])
@@ -44,21 +44,21 @@ class Load:
                 player.new_country()
     
     @staticmethod
-    def loadAirports(airportsManager):
-        data = Sql.recup_airports()
+    def loadAirports(airportsManager, activePlayer):
+        data = Sql.recup_airports(activePlayer)
         airportList = airportsManager.getAirports()
         for air_load in data:
-            if air_load[4] == 1:
+            if air_load[5] == 1:
                 for airport in airportList:
                     if airport.getId() == air_load[0]:
                         airport.set_unlock()
-                        airport.set_level(air_load[2])
+                        airport.set_level(air_load[3])
                         airport.setShow(True)
                         airportsManager.addUnloackedAirports(airport)
 
     @staticmethod
-    def loadRoutes(airportsManager, map):
-        data = Sql.recup_routes()
+    def loadRoutes(airportsManager, map, activePlayer):
+        data = Sql.recup_routes(activePlayer)
         for route in data:   
             for airport in airportsManager.getAirports():
                 if airport.getId() == route[0]:
@@ -71,17 +71,17 @@ class Load:
 
 
     @staticmethod
-    def loadPlanes(airportsManager, map, player, screen):
-        data = Sql.recupPlanes()
+    def loadPlanes(airportsManager, map, player, screen, activePlayer):
+        data = Sql.recupPlanes(activePlayer)
         for avion in data:
             for route in airportsManager.getRoutes():
-                if route.getId() == avion[1]:
-                    plane = Plane(avion[0],route, dir= avion[2], nbTourist=avion[3], level=avion[4], player=player, screen=screen)
+                if route.getId() == avion[2]:
+                    plane = Plane(avion[0],route, dir= avion[3], nbTourist=avion[4], level=avion[5], player=player, screen=screen)
                     map.group.add(plane, layer=4)
         
     @staticmethod
-    def LoadTourists(airportsManager):
-        data = Sql.recupTourists()
+    def LoadTourists(airportsManager, activePlayer):
+        data = Sql.recupTourists(activePlayer)
         lieu = None
         for tourist in data:
             if tourist[2] != None:
@@ -106,8 +106,8 @@ class Load:
             lieu.addTouriste(tour)   
 
     @staticmethod
-    def loadDataPlayer(player, airportManager):
-        data = Sql.recup_dataPlayer()
+    def loadDataPlayer(player, airportManager, activePlayer):
+        data = Sql.recup_dataPlayer(activePlayer)
         player.set_coin(data[0][1])
         player.set_gemme(data[0][2])
         player.setTemps_de_jeu(data[0][3])

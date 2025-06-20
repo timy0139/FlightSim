@@ -6,7 +6,8 @@ import utils
 from save import Save
 from load import Load
 class Menu:
-    def __init__(self, screen: Screen, airportManager, countryManager, player, map):
+    def __init__(self, screen: Screen, airportManager, countryManager, player, map, activePlayer):
+        self.activePlayer = activePlayer
         self.screen = screen  
         self.display = screen.get_display()
         self.clock = screen.clock
@@ -369,10 +370,10 @@ class Menu:
                         if BACK_TO_MENU_BUTTON.checkForInput(PAUSE_MOUSE_POS):
                             return "menu"  # Retourner au menu principal
                         if SAVE_BUTTON.checkForInput(PAUSE_MOUSE_POS):
-                            Save.Save_all(self.airportManager, self.countryManager, self.player)
+                            Save.Save_all(self.airportManager, self.countryManager, self.player, self.activePlayer)
                         if LOAD_BUTTON.checkForInput(PAUSE_MOUSE_POS):
                             print("chargement des données")
-                            Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen)
+                            Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen, self.activePlayer)
 
 
             

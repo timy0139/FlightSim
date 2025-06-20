@@ -21,13 +21,14 @@ from statisticsMenu import StatisticsMenu
 
 class Game:
     def __init__(self):
+        self.activePlayer = 2
         self.running = False
         self.screen = Screen()
         self.player:Player = Player(self.screen, self) # dans player on envoie game pour recuperer la position du dernier clique au moment de joueur l'animation
         self.countryManager = CountryManager()
         self.airportManager = AirportManager()
-        self.map = Map(self.screen, self.airportManager, self.countryManager)
-        self.menu = Menu(self.screen, self.airportManager, self.countryManager, self.player, self.map)
+        self.map = Map(self.screen, self.airportManager, self.countryManager, self.activePlayer)
+        self.menu = Menu(self.screen, self.airportManager, self.countryManager, self.player, self.map, self.activePlayer)
         self.dragging = False
         self.last_mouse_pos = (0, 0)
 
