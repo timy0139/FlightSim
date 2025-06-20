@@ -22,6 +22,8 @@ from statisticsMenu import StatisticsMenu
 class Game:
     def __init__(self):
         self.running = False
+        self.loading = True
+
         self.screen = Screen()
         self.player:Player = Player(self.screen, self) # dans player on envoie game pour recuperer la position du dernier clique au moment de joueur l'animation
         self.countryManager = CountryManager()
@@ -612,14 +614,28 @@ class Game:
                         self.notification.incrementPage()
     
     def run(self):
-        while self.running == False:
+        #while self.running == False:
+        #    action = self.menu.run()
+        #    if action == "play":
+        #        self.running = True
+        #    if action == "quit":
+        #        sys.exit()
+        while self.loading == True:
+            action = self.menu.loadingMenu()
+            if action == "run":
+                self.loading = False
+                break
+                
+        while self.running == False and self.loading == False:
             action = self.menu.run()
             if action == "play":
                 self.running = True
+                print(self.loading)
             if action == "quit":
                 sys.exit()
 
-        while self.running == True:
+
+        while self.running == True and self.loading == False:
             if self.running:
                 self.handle_events()
                 self.map.update()
