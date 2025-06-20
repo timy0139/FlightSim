@@ -244,23 +244,25 @@ class Airport(pygame.sprite.Sprite):
     def update_population(self):
 
         if self.time > self.deltatimeBetweenAddPpl: #nombre au hasard autour de 2 sec
-            self.update_deltatimeBetweenAddPpl()
-            self.update_addPplCsteFactor()
-            quantity = self.level*3*self.attractivity + self.addPplCsteFactor
+            # il faut verifier si il y a plusieurs aeroports, si il n'y en a que un, on genere pas de touriste
+            if self.airport_manager.getNumberOfUnloackedAirport() >1:
+                self.update_deltatimeBetweenAddPpl()
+                self.update_addPplCsteFactor()
+                quantity = self.level*3*self.attractivity + self.addPplCsteFactor
 
-            self.population += quantity # on ajoute du monde
-            destination = TouristGestion.getRandomAirportDest(self, self.airport_manager) # destination au hasard pour l'instant
-            # plus tard, la destination sera pondéré en fonction du nombre d'escale, de la distance, etc (algo a definir)
-            # on calcul le chemin que le touriste va empreinter
-            
+                self.population += quantity # on ajoute du monde
+                destination = TouristGestion.getRandomAirportDest(self, self.airport_manager) # destination au hasard pour l'instant
+                # plus tard, la destination sera pondéré en fonction du nombre d'escale, de la distance, etc (algo a definir)
+                # on calcul le chemin que le touriste va empreinter
+                
 
-            self.tourists.append(TouristGroup(quantity, destination))
-            self.tourists = TouristGestion.removeDuplicateGroups(self.tourists) # on enlève les duplications des grps de touriste
+                self.tourists.append(TouristGroup(quantity, destination))
+                self.tourists = TouristGestion.removeDuplicateGroups(self.tourists) # on enlève les duplications des grps de touriste
 
 
 
             # C'EST ICI QU'IL FAUT FAIRE LE CALCUL ET PAS AVANT, ON MET A JOUR TOUT LE MONDE EN CAS D'UPDATE DES ROUTES
-            self.update_nextConnection()
+                self.update_nextConnection()
 
             self.time = 0
 

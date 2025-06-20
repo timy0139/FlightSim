@@ -38,6 +38,9 @@ class AirportManager:
     def getUnloackedAirports(self):
         return self.unloackedAirports
     
+    def getNumberOfUnloackedAirport(self):
+        return len(self.unloackedAirports)
+    
     def getRoutes(self):
         return self.routes
     
