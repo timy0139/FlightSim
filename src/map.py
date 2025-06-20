@@ -53,6 +53,17 @@ class Map:
         load_airports(self.screen, self.group, self.airportManager, map=self, activePlayer= self.activePlayer)
         self.load_all_countries()
 
+    def getZoom(self):
+        return self.map_layer.zoom
+
+    def camera(self, x, y, zoom):
+        self.scroll_pos = [x, y]
+        self.map_layer.zoom = zoom
+        self.group.center((x, y))
+
+    def getCameraPos(self):
+        return (self.scroll_pos[0], self.scroll_pos[1])
+
 
     def zoom_in(self):
         """
@@ -83,6 +94,7 @@ class Map:
         view.y += dy / self.zoom_level
         self.scroll_pos = [view.centerx, view.centery]
         self.group.center((view.centerx, view.centery))
+
     def translate_map_with_mouse_pos(self, mouse_pos:tuple[int]):
         """
         Detecte la necessité d'une translation de la map tiled en fonction de la souris et de comment elle se deplace

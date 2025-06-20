@@ -10,10 +10,12 @@ from airportName import AirportName
 class Airport(pygame.sprite.Sprite):
     def __init__(self,id, x, y, screen, name="Airport1",country_name="France", airport_manager=None):
         super().__init__()
+
         self.x = x
         self.y = y
         self.id = id
         self.unlock = 0
+
         self.name:str = name
         self.country_name=country_name
         self.level:int = 1
@@ -37,9 +39,6 @@ class Airport(pygame.sprite.Sprite):
 
         self.screen = screen
 
-        self.x:int = x
-        self.y:int = y
-        
 
         self.time = 0.0
         self.deltatimeBetweenAddPpl = 2

@@ -5,6 +5,14 @@ class Notification:
         self.screen = screen
         self.allText = texts
 
+        self.args = args
+
+        print("Initialisation")
+
+        # si type = airport_full
+        # args 0 = airport
+        #args 1 = map
+
         self.textTitle= texts[0].get("Titre", None) # si on a un titre, sinon on met a None
 
         self.text = texts[0]["Texte"]
@@ -16,14 +24,15 @@ class Notification:
         self.textList = self.text.split("\n") # le texte selectionné ou on split par \n
         self.text = self.text.replace("\n", "")
 
-        self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 19)
+        self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 18)
         self.little_font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 16)
+
 
         self.width = 144*4
         self.height = self.width*42/144
         self.bg_image = pygame.image.load("../assets/images/hud/designBoxNotif.png").convert_alpha()
         self.bg_xpos = 0
-        self.backgroud_rect = pygame.Rect(self.bg_xpos, (utils.SCREEN_HEIGHT - self.height), self.width, self.height)
+        self.backgroud_rect = pygame.Rect(-500, (utils.SCREEN_HEIGHT - self.height), self.width, self.height)
         self.bg_image = pygame.transform.scale(self.bg_image, (self.width, self.height))
 
         self.iconSize = 64
@@ -40,6 +49,8 @@ class Notification:
 
         self.show = True # cette valeur = False quand on veut supprimer la notification
 
+        self.notification_timer = 0
+        self.duration = 10.0
 
         # variable animation
         self.animationStatus = 1 # 1 = apparition -1 = disparition
@@ -63,14 +74,13 @@ class Notification:
             frame_speak = self.spritesheet.subsurface(pygame.Rect(i * self.spritesheet_size, 0, self.spritesheet_size, self.spritesheet_size))
             self.char_speak_frames.append(pygame.transform.scale(frame_speak, (self.head_size, self.head_size)))
 
-
             frame_wait = self.spritesheet.subsurface(pygame.Rect(i * self.spritesheet_size, self.spritesheet_size, self.spritesheet_size, self.spritesheet_size))
             self.char_wait_frames.append(pygame.transform.scale(frame_wait, (self.head_size, self.head_size)))
 
 
         self.char_rect = pygame.Rect(self.bg_xpos + 15, utils.SCREEN_HEIGHT - self.height+5, self.head_size, self.head_size)
-
-
+        
+        # bouton de skip
         self.skipButton_image = pygame.image.load("../assets/images/hud/skipButton.png")
         self.skipButton_width = 38*2
         self.skipButton_height = 16*self.skipButton_width/38
@@ -82,7 +92,20 @@ class Notification:
         self.skip_text_rect = self.skip_text.get_rect()
         self.skip_text_rect.center = self.skipButton_rect.center
 
+        # variables pour l'animation quand on clique sur une notif qui dit qu'un aeroport est plein
+        self.wantGoToAirport = False # pour savoir si on veut faire l'animation vers l'aeroport plein, si de type airport_full
+        self.animationWantGoToAirportProgress = 0.0
+        self.initCo = (0,0)
+        self.finalCo = (0,0)
+        self.initZoom = 0
+        self.finalZoom = 3
 
+    def getNotification_timer(self):
+        return self.notification_timer
+    
+    def getDuration(self):
+        return self.duration 
+ 
     def getType(self):
         return self.type
     def setShow(self, val):
@@ -212,17 +235,51 @@ class Notification:
 
         
     def handle_click(self, mouse_pos):
-        if self.skipButton_rect.collidepoint(mouse_pos):
-            self.animationStatus = -1 # animation de fermeture
 
-        elif self.backgroud_rect.collidepoint(mouse_pos):
-           
-            if self.textList != self.listeText_show: # si on a pas fini d'afficher le texte
-                # alors on a fini
-                self.listeText_show = self.textList
-            else:# sinon, on passe a la page suivant
-                if self.allText[self.page-1]["Suivant"] == True:
-                    self.incrementPage()
+        if self.animationStatus == 0:
+            if self.skipButton_rect.collidepoint(mouse_pos):
+                self.animationStatus = -1 # animation de fermeture
+          
+            if self.backgroud_rect.collidepoint(mouse_pos):
+            
+                if self.textList != self.listeText_show: # si on a pas fini d'afficher le texte
+                    # alors on a fini
+                    self.listeText_show = self.textList
+                elif self.type == "airport_full":
+                    
+                    self.wantGoToAirport = True
+                    print(self.args)
+
+                    self.initCo = self.args[1].getCameraPos()
+                    self.finalCo = self.args[0].x, self.args[0].y
+                    self.initZoom = self.args[1].getZoom()
+
+                    #self.args[1].camera(self.args[0].x, self.args[0].y)
+                    
+                    
+                else:# sinon, on passe a la page suivant
+                    if self.allText[self.page-1]["Suivant"] == True:
+                        self.incrementPage()
+                  
+                        
+                        
+    def goToAirportAnimation(self):
+        animationDelay = 0.5
+        self.animationWantGoToAirportProgress += self.screen.get_delta_time() / 1000
+        xpos = self.initCo[0] + (self.finalCo[0] - self.initCo[0]) * (self.animationWantGoToAirportProgress/animationDelay)
+        ypos = self.initCo[1] + (self.finalCo[1] - self.initCo[1]) * (self.animationWantGoToAirportProgress/animationDelay) 
+        zoom = self.initZoom + (self.finalZoom - self.initZoom) * (self.animationWantGoToAirportProgress/animationDelay) 
+
+        self.args[1].camera(xpos, ypos, zoom)
+
+        if self.animationWantGoToAirportProgress/animationDelay > 1:
+            self.wantGoToAirport = False
+            self.animationWantGoToAirportProgress=0
+
+
+
+
+
 
     def detect_hover(self, mouse_pos):
         if self.backgroud_rect.collidepoint(mouse_pos):
@@ -279,9 +336,18 @@ class Notification:
         elif self.animationStatus ==1:
             self.apparitionAnimation(-500, 0)
         elif self.animationStatus==-1:
-            self.disparitionAnimation(self.bg_xpos, -800)
 
+           self.disparitionAnimation(self.bg_xpos, -800)
+  
         elif self.animationStatus==2:
             self.apparitionAnimation(0, 308)
         elif self.animationStatus==-2:
             self.apparitionAnimation(308, 0)
+  
+
+        if self.type == "airport_full":
+            self.notification_timer += self.screen.get_delta_time() / 1000 
+
+            if self.wantGoToAirport:
+                self.goToAirportAnimation()
+

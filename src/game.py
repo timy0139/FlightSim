@@ -16,6 +16,7 @@ from player import Player
 from greatcircle import GreatCircle
 from countryManager import CountryManager
 from notification import Notification
+import random
 from statisticsMenu import StatisticsMenu
 
 
@@ -52,6 +53,8 @@ class Game:
 
         self.last_click_co = (0,0) # on recupere ici les coordonnées du dernier clique afin de gerer une animation avec les gemmes
         # (au clique gauche)
+        self.airportFull = []
+        self.timer = 0.0
 
         # creation du tuto
         # suivant = False, cela signifie que on peut pas aller sur la box de dialogue suivante, il faut réaliser la mission
@@ -59,9 +62,10 @@ class Game:
             {"Titre": "Bienvenue !",               "Suivant":True,    "Texte":"Bienvenue sur FlightSim !\nJe suis votre guide pour\ncette aventure !"},
             {"Titre": "Achetez un pays",           "Suivant":False,   "Texte":"Cliquez sur un pays pour commencer.\nPuis, achetez le"},
             {"Titre": "Développez vos aéroports",  "Suivant":False,   "Texte":"Cliquez sur un aéroports \nLes touristes arrivent automatiquement\nselon sa réputation (étoiles) et son niveau"}, 
-            {"Titre": "Créez une ligne de vol",    "Suivant":False,   "Texte":"Reliez 2 aeroports en cliquant sur l'un\nPuis en maintenant le clique gauche vers l'autre\nValidez pour créer pour première ligne de vol."} ,
-            {"Titre": "Améliorez vos avions",      "Suivant":False,   "Texte":"Cliquez sur une ligne de vol.\nSélectionnez un avion.\nCliquez sur le bouton en bas à droite pour l'améliorer."},
-            {                                      "Suivant":True,    "Texte":"Bon vol sur FlightSim !"}
+            {"Titre": "Créez une ligne de vol",    "Suivant":False,   "Texte": "Reliez 2 aeroports en cliquant sur l'un\nPuis en maintenant le clique gauche vers l'autre\nValidez pour créer pour première ligne de vol."} ,
+            {"Titre": "Améliorez vos avions",      "Suivant":False,   "Texte": "Cliquez sur une ligne de vol.\nSélectionnez un avion. Cliquez sur le bouton\nen bas à droite pour l'améliorer."},
+            {                                      "Suivant":True,    "Texte": "Bon vol sur FlightSim !"}
+
             ]
         )
 
@@ -293,13 +297,17 @@ class Game:
                             self.isHudShow = False
                         
                     if self.plane_menu and self.plane_menu.show == True:
-                        if self.plane_menu.plane.getLevel() < self.plane_menu.plane.getLevelMax():
+                        if self.plane_menu.plane.getLevelMax() == self.plane_menu.plane.getLevel():
+                            self.plane_menu = None
+                            self.isHudShow = False
+                        elif self.plane_menu.plane.getLevel() < 6 :
                             if self.player.depense(self.plane_menu.plane.get_upgrade_price(self.plane_menu.plane.getLevel()+1)):
                                 self.plane_menu.plane.upgrade()
                                 self.plane_menu.plane.setprogress_per_second(self.plane_menu.plane.calculate_progress_per_second())
-                        else:
-                            self.plane_menu = None
-                            self.isHudShow = False
+                        elif self.plane_menu.plane.getLevel() ==6 :
+                            if self.player.loose_gemme(100):
+                                self.plane_menu.plane.upgrade()
+                                self.plane_menu.plane.setprogress_per_second(self.plane_menu.plane.calculate_progress_per_second())
 
                     if self.airport_menu and self.airport_menu.show == True:
                         if self.airport_menu.airport.getLevel() < self.airport_menu.airport.getLevelMax():
@@ -420,7 +428,16 @@ class Game:
             self.map.translate_map_with_mouse_pos(mouse_pos) # pour savoir si la souris est en haut/bas/gauche/droite
             self.map.shift_arrow_key() # si on appuie sur les fleches directionnel, ca fait comme la fonction juste avant
 
-
+    def airport_is_full(self):
+        #met tous les aéroports plein dans une liste
+        for obj in self.map.group.sprites():
+            if isinstance(obj, Airport):
+                if obj.population >= obj.capacity[obj.level]:
+                    self.airportFull.append(obj)
+        if self.airportFull and (not self.notification or self.notification.getType() == "tuto") and self.timer >= 2:
+            airport = random.choice(self.airportFull)
+            self.notification = Notification(self.screen,
+            "airport_full", [{"Titre": "Aéroport plein", "Texte": f"L'aéroport {airport.name} est plein \nPensez à l'améliorer !", "Suivant": True}], airport, self.map)
 
     def save_route(self):
         final_route = self.routeASave
@@ -651,13 +668,24 @@ class Game:
                     self.country_menu.update()
 
                 if self.notification:
+                    self.timer = 0.0
                     self.notification.update()
 
                     if self.notification.getType() == "tuto":
                         self.updateTuto()
 
+                    if self.notification.getType() == "airport_full":
+                        if self.notification.getNotification_timer() >= self.notification.getDuration()::
+                            self.notification.animationStatus = -1 # a faire apres le merge, si les statistiques sont montrés, c'est l'animation -2
+
                     if not self.notification.getShow():
                             self.notification = None
+
+                else:
+                    self.timer += self.screen.get_delta_time()/1000
+
+                self.airport_is_full()
+
 
                 if self.statistics:
                     self.statistics.update()
@@ -673,6 +701,7 @@ class Game:
 
                 mouse_pos = (pygame.mouse.get_pos()[0]-6,pygame.mouse.get_pos()[1]-6)
                 self.screen.get_display().blit(self.cursor_image, mouse_pos)
+
                 self.screen.update()
 
             else:
