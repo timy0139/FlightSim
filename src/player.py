@@ -3,6 +3,10 @@ from screen import Screen
 import utils
 class Player:
     def __init__(self,screen, game):
+        self.totalGain = 0
+        self.totalDepense = 0
+        self.temps_de_jeu = 350.0
+
         self.argent = 400000000 # argent du joueur
         self.previousArgent = self.argent # nombre d'argent a la frame d'avant 
         self.gemme = 20 # nombre de gemme
@@ -43,6 +47,12 @@ class Player:
         self.gemmeAnimationList = [] # on stock les gemmes avec le delay de depart 
         self.startAnimation = False
 
+    def getTotalGain(self):
+        return self.totalGain
+    def getTotalDepense(self):
+        return self.totalDepense
+    def getTemps_de_jeu(self):
+        return self.temps_de_jeu
 
 
     def set_coin(self, value):
@@ -122,6 +132,7 @@ class Player:
     def depense(self,cout):
         if cout <= self.argent:
             self.argent -= cout
+            self.totalDepense += cout
             #print("achat effectué")
             return True
         else:
@@ -129,6 +140,7 @@ class Player:
             return False
 
     def gain(self, revenu):
+        self.totalGain += revenu
         self.argent += revenu
 
     def get_gemme(self):
@@ -148,6 +160,9 @@ class Player:
         
     
     def update(self):
+
+        self.temps_de_jeu += self.screen.get_delta_time()/1000
+
         self.hud()
 
         if self.startAnimation ==True: # si on veut commencer l'animation

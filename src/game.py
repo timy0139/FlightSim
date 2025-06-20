@@ -50,8 +50,6 @@ class Game:
         self.last_click_co = (0,0) # on recupere ici les coordonnées du dernier clique afin de gerer une animation avec les gemmes
         # (au clique gauche)
 
-
-
         # creation du tuto
         # suivant = False, cela signifie que on peut pas aller sur la box de dialogue suivante, il faut réaliser la mission
         self.notification = Notification(self.screen, "tuto", [
@@ -64,14 +62,13 @@ class Game:
             ]
         )
 
-
         # menu des statistiques :
-        self.statistics = StatisticsMenu(self.screen, self)
+        self.statistics = StatisticsMenu(self.screen, self.player, self.airportManager)
 
         self.cursor_image = pygame.image.load("../assets/images/cursor.png")
 
         self.cursor_image = pygame.transform.scale(self.cursor_image, (32, 32))  
-        pygame.mouse.set_visible(False)  
+        pygame.mouse.set_visible(False)
         
 
     def get_width(self):

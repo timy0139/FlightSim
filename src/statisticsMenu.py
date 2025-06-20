@@ -1,10 +1,13 @@
 import pygame
 import utils
 from screen import Screen
+from player import Player
+from airportManager import AirportManager
 class StatisticsMenu():
-    def __init__(self, screen, game, show=False):
+    def __init__(self, screen, player, airportManager, show=False):
         self.screen:Screen = screen
-        self.game = game
+        self.player:Player = player
+        self.airportManager:AirportManager = airportManager
 
         # fond du menu
         self.background_height = utils.SCREEN_HEIGHT*0.95
@@ -25,53 +28,184 @@ class StatisticsMenu():
         self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 18)
         #Titre principal
         self.title_text = self.title_font.render("Statistiques", True, (0, 0, 0))  
-        self.title_text_rect = self.title_text.get_rect(topleft=(self.x_pos+(self.background_width-self.title_text.get_width())//2-15,50))
 
         # data avion
         self.nb_avion_title_text = self.font.render("Nombre d'avion :", True, (0, 0, 0))  
-        self.nb_avion_title_text_rect = self.nb_avion_title_text.get_rect(topleft=(self.x_pos+10,110))
 
-        self.nbr_avion = 999
-        self.nb_avion_text = self.font.render(str(self.nbr_avion), True, (0, 0, 0))  
-        self.nb_avion_text_rect = self.nb_avion_text.get_rect(topleft=(self.nb_avion_title_text_rect.right+5,self.nb_avion_title_text_rect.top))
+        self.nbr_avion = 0
+        self.nb_avion_text = self.font.render(self.traductionNombre(self.nbr_avion), True, (0, 0, 0))  
 
         # data ligne
         self.nb_ligne_title_text = self.font.render("Nombre de ligne :", True, (0, 0, 0))  
-        self.nb_ligne_title_text_rect = self.nb_ligne_title_text.get_rect(topleft=(self.x_pos+10,140))
 
-        self.nbr_ligne = 999
-        self.nb_ligne_text = self.font.render(str(self.nbr_ligne), True, (0, 0, 0))  
-        self.nb_ligne_text_rect = self.nb_ligne_text.get_rect(topleft=(self.nb_ligne_title_text_rect.right+5,self.nb_ligne_title_text_rect.top))
+        self.nbr_ligne = 0
+        self.nb_ligne_text = self.font.render(self.traductionNombre(self.nbr_ligne), True, (0, 0, 0))  
 
         # data touriste
         self.nb_touriste_title_text = self.font.render("Total touriste :", True, (0, 0, 0))  
-        self.nb_touriste_title_text_rect = self.nb_touriste_title_text.get_rect(topleft=(self.x_pos+10,170))
 
-        self.nbr_touriste = 999999999 # mettre sous forme 10k, M, B et quand c'est dans cette forme, faire en sorte que au hover, ca zffiche le texte exacte
-        self.nb_touriste_text = self.font.render(str(self.nbr_touriste), True, (0, 0, 0))  
-        self.nb_touriste_text_rect = self.nb_touriste_text.get_rect(topleft=(self.nb_touriste_title_text_rect.right+5,self.nb_touriste_title_text_rect.top))
+        self.nbr_touriste = 0 # mettre sous forme 10k, M, B et quand c'est dans cette forme, faire en sorte que au hover, ca zffiche le texte exacte
+        self.nb_touriste_text = self.font.render(self.traductionNombre(self.nbr_touriste), True, (0, 0, 0))  
+
+        # data pays acheté
+        self.nb_pays_achete_title_text = self.font.render("Pays acheté :", True, (0, 0, 0))  
+
+        self.nbr_pays_achete = 0 # mettre sous forme 10k, M, B et quand c'est dans cette forme, faire en sorte que au hover, ca zffiche le texte exacte
+        self.nb_pays_achete_text = self.font.render(self.traductionNombre(self.nbr_pays_achete), True, (0, 0, 0))  
+
+        # data pays a debloquer
+        self.nb_pays_a_debloquer_title_text = self.font.render("Pays a debloquer :", True, (0, 0, 0))  
+
+        self.nbr_pays_a_debloquer = 40 - self.nbr_pays_achete
+        self.nb_pays_a_debloquer_text = self.font.render(self.traductionNombre(self.nbr_pays_a_debloquer), True, (0, 0, 0))  
 
 
+        # data temps de jeu
+        self.temps_de_jeu_title_text = self.font.render("Temps de jeu :", True, (0, 0, 0))  
 
+        self.temps_de_jeu = 0 # en sec
+        self.temps_de_jeu_text = self.font.render(self.traductionNombre(self.temps_de_jeu), True, (0, 0, 0))  
+
+
+        # data argent depense
+        self.argent_depense_title_text = self.font.render("Argent depensé:", True, (0, 0, 0))  
+
+        self.argent_depense = 0
+        self.argent_depense_text = self.font.render(self.traductionNombre(self.argent_depense), True, (0, 0, 0))  
+
+        # data argent gagné
+        self.argent_gagne_title_text = self.font.render("Argent Gagné :", True, (0, 0, 0))  
+
+        self.argent_gagne = 0
+        self.argent_gagne_text = self.font.render(self.traductionNombre(self.argent_gagne), True, (0, 0, 0))  
+
+
+        # ligne 
+        self.ligne_width = self.background_width*0.75
+        self.ligne_height = (self.ligne_width*5/31)*0.8
+
+        self.ligne_image = pygame.image.load("../assets/images/hud/statistics/ligne.png").convert_alpha()
+        self.ligne_image = pygame.transform.scale(self.ligne_image, (self.ligne_width, self.ligne_height))
 
         self.show = False
 
         self.animationStatus = 0 # 1 = apparition -1 = disparition, 0 = rien
         self.animationProgress = 0.0
 
+    def update_stat_text_value(self):
+        nb_route, nb_plane, nb_touriste = self.getAirportManagerData()
+
+        self.nbr_avion = nb_plane
+        self.nbr_ligne = nb_route
+        self.nbr_touriste = nb_touriste 
+        self.nbr_pays_achete = self.player.get_nb_country_unlock()
+        self.nbr_pays_a_debloquer = 40 - self.nbr_pays_achete
+        self.temps_de_jeu = int(self.player.getTemps_de_jeu())
+        self.argent_depense = self.player.getTotalDepense()
+        self.argent_gagne = self.player.getTotalGain()
+
+        self.update_text()
+        self.update_rect()
+       
+
+    def update_text(self):
+        self.nb_avion_text = self.font.render(self.traductionNombre(self.nbr_avion), True, (0, 0, 0)) 
+        self.nb_ligne_text = self.font.render(self.traductionNombre(self.nbr_ligne), True, (0, 0, 0))  
+        self.nb_touriste_text = self.font.render(self.traductionNombre(self.nbr_touriste), True, (0, 0, 0))  
+        self.nb_pays_achete_text = self.font.render(self.traductionNombre(self.nbr_pays_achete), True, (0, 0, 0))  
+        self.nb_pays_a_debloquer_text = self.font.render(self.traductionNombre(self.nbr_pays_a_debloquer), True, (0, 0, 0))  
+        self.temps_de_jeu_text = self.font.render(self.traductionTemps(self.temps_de_jeu), True, (0, 0, 0))  
+        self.argent_depense_text = self.font.render(self.traductionNombre(self.argent_depense), True, (0, 0, 0))  
+        self.argent_gagne_text = self.font.render(self.traductionNombre(self.argent_gagne), True, (0, 0, 0))  
+    
 
     def update_rect(self): # update pour mettre la jour la position en cas d'animation
-        self.title_text_rect = self.title_text.get_rect(topleft=(self.x_pos+(self.background_width-self.title_text.get_width())//2-15,50))
+        self.title_text_rect = self.title_text.get_rect(topleft=(self.x_pos+(self.background_width-self.title_text.get_width())//2-15,65))
         
-        self.nb_avion_title_text_rect = self.nb_avion_title_text.get_rect(topleft=(self.x_pos+10,110))
+        self.nb_avion_title_text_rect = self.nb_avion_title_text.get_rect(topleft=(self.x_pos+25,140))
         self.nb_avion_text_rect = self.nb_avion_text.get_rect(topleft=(self.nb_avion_title_text_rect.right+5,self.nb_avion_title_text_rect.top))
                    
-        self.nb_ligne_title_text_rect = self.nb_ligne_title_text.get_rect(topleft=(self.x_pos+10,140))
+        self.nb_ligne_title_text_rect = self.nb_ligne_title_text.get_rect(topleft=(self.x_pos+25,180))
         self.nb_ligne_text_rect = self.nb_ligne_text.get_rect(topleft=(self.nb_ligne_title_text_rect.right+5,self.nb_ligne_title_text_rect.top))
 
-        self.nb_touriste_title_text_rect = self.nb_touriste_title_text.get_rect(topleft=(self.x_pos+10,170))
+        self.nb_touriste_title_text_rect = self.nb_touriste_title_text.get_rect(topleft=(self.x_pos+25,220))
         self.nb_touriste_text_rect = self.nb_touriste_text.get_rect(topleft=(self.nb_touriste_title_text_rect.right+5,self.nb_touriste_title_text_rect.top))
 
+
+        self.nb_pays_achete_title_text_rect = self.nb_pays_achete_title_text.get_rect(topleft=(self.x_pos+25,280))
+        self.nb_pays_achete_text_rect = self.nb_pays_achete_text.get_rect(topleft=(self.nb_pays_achete_title_text_rect.right+5,self.nb_pays_achete_title_text_rect.top))
+
+        self.nb_pays_a_debloquer_title_text_rect = self.nb_pays_a_debloquer_title_text.get_rect(topleft=(self.x_pos+25,320))
+        self.nb_pays_a_debloquer_text_rect = self.nb_pays_a_debloquer_text.get_rect(topleft=(self.nb_pays_a_debloquer_title_text_rect.right+5,self.nb_pays_a_debloquer_title_text_rect.top))
+
+
+        self.temps_de_jeu_title_text_rect = self.temps_de_jeu_title_text.get_rect(topleft=(self.x_pos+25,380))
+        self.temps_de_jeu_text_rect = self.temps_de_jeu_text.get_rect(topleft=(self.temps_de_jeu_title_text_rect.right+5,self.temps_de_jeu_title_text_rect.top))
+
+        self.argent_depense_title_text_rect = self.argent_depense_title_text.get_rect(topleft=(self.x_pos+25,420))
+        self.argent_depense_text_rect = self.argent_depense_title_text.get_rect(topleft=(self.argent_depense_title_text_rect.right+5,self.argent_depense_title_text_rect.top))
+
+        self.argent_gagne_title_text_rect = self.argent_gagne_title_text.get_rect(topleft=(self.x_pos+25,460))
+        self.argent_gagne_text_rect = self.argent_gagne_title_text.get_rect(topleft=(self.argent_gagne_title_text_rect.right+5,self.argent_gagne_title_text_rect.top))
+
+        #lignes
+        self.ligne1_rect = pygame.Rect(self.x_pos, 120, self.ligne_width, self.ligne_height)
+        self.ligne2_rect = pygame.Rect(self.x_pos, 260, self.ligne_width, self.ligne_height)
+        self.ligne3_rect = pygame.Rect(self.x_pos, 360, self.ligne_width, self.ligne_height)
+
+
+    def getAirportManagerData(self):
+        nb_route = 0
+        nb_plane = 0
+        nb_touriste = 0
+
+        for route in self.airportManager.getRoutes():
+            nb_route+=1
+            for plane in route.getPlanes():
+                nb_plane += 1
+                
+                nb_touriste += plane.getNbTourist()
+
+                
+        for airport in self.airportManager.getAirports():
+                nb_touriste += airport.getPopulation()
+
+        return (nb_route, nb_plane, nb_touriste)
+
+    def traductionNombre(self, nbr):
+        if nbr > 1000000000:
+            return str(nbr//1000000000)+"B"
+        elif nbr > 1000000:
+            return str(nbr//1000000)+"M"
+        elif nbr > 1000:
+            return str(nbr//1000)+"k"
+        else:
+            return str(nbr)
+     
+    def traductionTemps(self, tps):
+        jours = tps // (24 * 3600)
+        tps %= (24 * 3600)
+
+        heures = tps // 3600 
+        tps %= 3600  
+        minutes = tps // 60
+        tps %= 60 
+
+        if jours >=1:
+            heures = "0"+str(heures) if heures < 10 else heures
+            val = str(jours)+"d "+str(heures)+"h"
+        elif heures >= 1:
+            minutes = "0"+str(minutes) if minutes < 10 else minutes
+            val = str(heures)+"h "+str(minutes)+"m"
+        elif minutes >=1:
+            tps = "0"+str(tps) if tps < 10 else tps
+            val = str(minutes)+"m "+str(tps)+"s"
+        else:
+            val = str(tps)+" sec"
+
+        return val
+
+    
     def getAnimationStatus(self):
         return self.animationStatus
 
@@ -150,9 +284,35 @@ class StatisticsMenu():
         self.screen.get_display().blit(self.nb_touriste_title_text, self.nb_touriste_title_text_rect)
         self.screen.get_display().blit(self.nb_touriste_text, self.nb_touriste_text_rect)
 
+
+        self.screen.get_display().blit(self.nb_pays_achete_title_text, self.nb_pays_achete_title_text_rect)
+        self.screen.get_display().blit(self.nb_pays_achete_text, self.nb_pays_achete_text_rect)
+
+        self.screen.get_display().blit(self.nb_pays_a_debloquer_title_text, self.nb_pays_a_debloquer_title_text_rect)
+        self.screen.get_display().blit(self.nb_pays_a_debloquer_text, self.nb_pays_a_debloquer_text_rect)
+
+        self.screen.get_display().blit(self.temps_de_jeu_title_text, self.temps_de_jeu_title_text_rect)
+        self.screen.get_display().blit(self.temps_de_jeu_text, self.temps_de_jeu_text_rect)
+
+        self.screen.get_display().blit(self.argent_depense_title_text, self.argent_depense_title_text_rect)
+        self.screen.get_display().blit(self.argent_depense_text, self.argent_depense_text_rect)
+
+        self.screen.get_display().blit(self.argent_gagne_title_text, self.argent_gagne_title_text_rect)
+        self.screen.get_display().blit(self.argent_gagne_text, self.argent_gagne_text_rect)
+
+        self.screen.get_display().blit(self.ligne_image, self.ligne1_rect)
+        self.screen.get_display().blit(self.ligne_image, self.ligne2_rect)
+        self.screen.get_display().blit(self.ligne_image, self.ligne3_rect)
+
+
+
+
+
+
+
     
     def update(self):
-        self.update_rect()
+        self.update_stat_text_value()
 
         self.draw()
         self.draw_title()
