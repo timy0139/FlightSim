@@ -410,9 +410,7 @@ class Game:
         if self.airportFull and (not self.notification or self.notification.getType() == "tuto") and self.timer >= 2:
             airport = random.choice(self.airportFull)
             self.notification = Notification(self.screen,
-            "airport_full", [{"Titre": "aéroport plein", "Texte": f"l'aéroport {airport.name} est plein \n Pensez à l'améliorer !", "Suivant": True}])
-                    
-
+            "airport_full", [{"Titre": "aéroport plein", "Texte": f"l'aéroport {airport.name} est plein \n Pensez à l'améliorer !", "Suivant": True}], airport, self.map)
 
     def save_route(self):
         final_route = self.routeASave

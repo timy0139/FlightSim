@@ -5,6 +5,8 @@ class Notification:
         self.screen = screen
         self.allText = texts
 
+        self.args = args
+
         self.textTitle= texts[0].get("Titre", None) # si on a un titre, sinon on met a None
 
         self.text = texts[0]["Texte"]
@@ -198,6 +200,13 @@ class Notification:
                 if self.textList != self.listeText_show: # si on a pas fini d'afficher le texte
                     # alors on a fini
                     self.listeText_show = self.textList
+                elif self.type == "airport_full":
+                    # args 0 = airport
+                    #args 1 = map
+                    print(self.args)
+                    self.args[1].camera(self.args[0].x, self.args[0].y)
+                    
+                    
                 else:# sinon, on passe a la page suivant
                     if self.allText[self.page-1]["Suivant"] == True:
                         self.incrementPage()

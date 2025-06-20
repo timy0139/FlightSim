@@ -11,8 +11,6 @@ from airportName import AirportName
 class Airport(pygame.sprite.Sprite):
     def __init__(self, x, y, screen, name="Airport1",country_name="France", airport_manager=None):
         super().__init__()
-        self.x = x
-        self.y = y
        
         self.name:str = name
         self.country_name=country_name
@@ -225,7 +223,7 @@ class Airport(pygame.sprite.Sprite):
         if self.time > self.deltatimeBetweenAddPpl: #nombre au hasard autour de 2 sec
             self.update_deltatimeBetweenAddPpl()
             self.update_addPplCsteFactor()
-            quantity = self.level*3*self.attractivity + self.addPplCsteFactor
+            quantity = self.level*20*self.attractivity + self.addPplCsteFactor
 
             self.population += quantity # on ajoute du monde
             destination = TouristGestion.getRandomAirportDest(self, self.airport_manager) # destination au hasard pour l'instant

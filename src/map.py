@@ -50,6 +50,11 @@ class Map:
         load_airports(self.screen, self.group, self.airportManager, map=self)
         self.load_all_countries()
 
+    def camera(self, x, y):
+        self.scroll_pos = [x, y]
+        self.map_layer.zoom = 3
+        self.group.center((x, y))
+
 
     def zoom_in(self):
         """
