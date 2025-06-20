@@ -174,11 +174,11 @@ class StatisticsMenu():
 
     def traductionNombre(self, nbr):
         if nbr > 1000000000:
-            return str(nbr//1000000000)+"B"
+            return str(round(nbr/1000000000, 2))+"B"
         elif nbr > 1000000:
-            return str(nbr//1000000)+"M"
+            return str(round(nbr/1000000, 2))+"M"
         elif nbr > 1000:
-            return str(nbr//1000)+"k"
+            return str(round(nbr/1000, 1))+"k"
         else:
             return str(nbr)
      
