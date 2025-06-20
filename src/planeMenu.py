@@ -240,7 +240,7 @@ class PlaneMenu:
     def handle_button(self, mouse_pos):
         
 
-        if self.upgradeButton_rect.collidepoint(mouse_pos):
+        if self.upgradeButton_rect.collidepoint(mouse_pos) and (mouse_pos[0] > self.upgradeButton_rect.left + 39) and (mouse_pos[0] < self.upgradeButton_rect.right - 39):
   
             if self.plane.getLevel() < self.plane.getLevelMax():
                 if self.plane.getLevel()<6:
@@ -259,7 +259,7 @@ class PlaneMenu:
                         self.plane.setprogress_per_second(self.plane.calculate_progress_per_second())
 
 
-        if not self.backgroud_rect.collidepoint(mouse_pos) or (mouse_pos[0] < self.backgroud_rect.left + 58) or (mouse_pos[0] > self.backgroud_rect.right - 58) or (mouse_pos[1] < self.backgroud_rect.top + 40) or (mouse_pos[1] > self.backgroud_rect.bottom - 25): # si pas de collision avec le bg
+        elif not self.backgroud_rect.collidepoint(mouse_pos) or (mouse_pos[0] < self.backgroud_rect.left + 58) or (mouse_pos[0] > self.backgroud_rect.right - 58) or (mouse_pos[1] < self.backgroud_rect.top + 40) or (mouse_pos[1] > self.backgroud_rect.bottom - 40): # si pas de collision avec le bg
             self.show = False
 
 

@@ -400,10 +400,8 @@ class AirportMenu:
 
         self.isScrollButtonClicked = False
 
-        if not self.backgroud_rect.collidepoint(mouse_pos) or (mouse_pos[0] < self.backgroud_rect.left + 60) or (mouse_pos[0] > self.backgroud_rect.right - 60) or (mouse_pos[1] < self.backgroud_rect.top + 55) or (mouse_pos[1] > self.backgroud_rect.bottom - 35): # si pas de collision avec le bg
-            self.show = False
-
-        elif self.btnPage1_rect.collidepoint(mouse_pos):
+        
+        if self.btnPage1_rect.collidepoint(mouse_pos):
             self.bg_image = self.bg1_image
             self.onglet = 1
             self.page = 1
@@ -412,7 +410,7 @@ class AirportMenu:
             self.bg_image = self.bg2_image
             self.onglet = 2
 
-        elif self.upgradeButton_rect.collidepoint(mouse_pos):
+        elif self.upgradeButton_rect.collidepoint(mouse_pos) and (mouse_pos[0] > self.upgradeButton_rect.left + 39) and (mouse_pos[0] < self.upgradeButton_rect.right - 39):
             if self.airport.getLevel() < self.airport.getLevelMax():
                 price = self.airport.upgrade_price[self.airport.getLevel()+1]
                 valid = self.player.depense(price)
@@ -420,6 +418,8 @@ class AirportMenu:
                     self.airport.upgrade()
                     if self.airport.getLevel() == 5:
                         self.player.win_gemme(5)
+
+        
 
         elif self.buttonIncreasePage.collidepoint(mouse_pos):
             self.increasePage()
@@ -436,6 +436,12 @@ class AirportMenu:
             self.showRouteHUDAfterClickOnBox(3)
         elif self.route4_select_rect.collidepoint(mouse_pos) and mouse_pos[0] < self.route4_select_rect.right - 20:
             self.showRouteHUDAfterClickOnBox(4)
+        
+
+
+        elif not self.backgroud_rect.collidepoint(mouse_pos) or (mouse_pos[0] < self.backgroud_rect.left + 60) or (mouse_pos[0] > self.backgroud_rect.right - 60) or (mouse_pos[1] < self.backgroud_rect.top + 55) or (mouse_pos[1] > self.backgroud_rect.bottom - 55): # si pas de collision avec le bg
+            self.show = False
+
 
     def handle_button_press(self, mouse_pos):
         if self.maxPage>1:

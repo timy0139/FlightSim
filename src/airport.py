@@ -2,16 +2,20 @@ import pygame
 import random
 from touristGroup import TouristGroup
 from touristGestion import TouristGestion
-
+from sql import Sql
 import json
-
 from airportName import AirportName
 
 
 class Airport(pygame.sprite.Sprite):
-    def __init__(self, x, y, screen, name="Airport1",country_name="France", airport_manager=None):
+    def __init__(self,id, x, y, screen, name="Airport1",country_name="France", airport_manager=None):
         super().__init__()
-       
+
+        self.x = x
+        self.y = y
+        self.id = id
+        self.unlock = 0
+
         self.name:str = name
         self.country_name=country_name
         self.level:int = 1
@@ -35,9 +39,6 @@ class Airport(pygame.sprite.Sprite):
 
         self.screen = screen
 
-        self.x:int = x
-        self.y:int = y
-        
 
         self.time = 0.0
         self.deltatimeBetweenAddPpl = 2
@@ -63,8 +64,20 @@ class Airport(pygame.sprite.Sprite):
 
         self.draw()
 
+
+
+    def set_remplissage(self, value):
+        self.population = value
+
+    def set_unlock(self):
+        self.unlock = 1
+
+    def set_level(self, value):
+        self.level = value
+
     def getHover(self):
         return self.wasHover
+      
     def setHover(self, val):
         self.wasHover=val
 
@@ -74,6 +87,14 @@ class Airport(pygame.sprite.Sprite):
     def setShow(self, val):
         self.show = val
 
+    def getPopulation(self):
+        return self.population
+
+    def getId(self):
+        return self.id
+    
+    def getTouristes(self):
+        return self.tourists
 
     def draw(self):
         """"
@@ -97,6 +118,8 @@ class Airport(pygame.sprite.Sprite):
     def upgrade(self):
         if self.level < self.levelMax:
             self.level +=1
+            
+        
 
     def getRoutes(self):
         return self.routeList
@@ -135,7 +158,9 @@ class Airport(pygame.sprite.Sprite):
     def getProportionRemplissage(self):
         return self.population / self.capacity[self.level]
 
-
+    def addTouriste(self, touriste):
+        self.tourists.append(touriste)
+        self.population += touriste.getPopulation()
     
 
     # on recupere tous les touristes
@@ -150,6 +175,10 @@ class Airport(pygame.sprite.Sprite):
                 if tourist.nextConnection.name == conne.name:
                     liste.append(tourist)
         return liste
+
+    def resetTourist(self):
+        self.tourists.clear()
+        self.population = 0
 
     def removeTourist(self, touristList):
         # liste initial : [paris:10, lyon, 5, dijon : 21]
@@ -174,6 +203,11 @@ class Airport(pygame.sprite.Sprite):
         for tourist in touristList:
             if tourist.getDestination().name != self.name:
                 self.tourists.append(TouristGroup(tourist.getPopulation(), tourist.getDestination()))
+            else: # alors les touristes sont arrivés a destination
+                self.airport_manager.increaseNombreTotalDeTouristeArriveADestination(tourist.getPopulation())
+                #print("airport, touristes arrivés", tourist.getPopulation())
+                
+
 
         self.tourists = TouristGestion.removeDuplicateGroups(self.tourists)
         self.update_nextConnection()
@@ -187,7 +221,7 @@ class Airport(pygame.sprite.Sprite):
         self.population = 0
         for tourist in self.tourists:
             self.population += tourist.getPopulation()
-
+        
         #print(self.population)
 
     
@@ -221,23 +255,25 @@ class Airport(pygame.sprite.Sprite):
     def update_population(self):
 
         if self.time > self.deltatimeBetweenAddPpl: #nombre au hasard autour de 2 sec
-            self.update_deltatimeBetweenAddPpl()
-            self.update_addPplCsteFactor()
-            quantity = self.level*3*self.attractivity + self.addPplCsteFactor
+            # il faut verifier si il y a plusieurs aeroports, si il n'y en a que un, on genere pas de touriste
+            if self.airport_manager.getNumberOfUnloackedAirport() >1:
+                self.update_deltatimeBetweenAddPpl()
+                self.update_addPplCsteFactor()
+                quantity = self.level*3*self.attractivity + self.addPplCsteFactor
 
-            self.population += quantity # on ajoute du monde
-            destination = TouristGestion.getRandomAirportDest(self, self.airport_manager) # destination au hasard pour l'instant
-            # plus tard, la destination sera pondéré en fonction du nombre d'escale, de la distance, etc (algo a definir)
-            # on calcul le chemin que le touriste va empreinter
-            
+                self.population += quantity # on ajoute du monde
+                destination = TouristGestion.getRandomAirportDest(self, self.airport_manager) # destination au hasard pour l'instant
+                # plus tard, la destination sera pondéré en fonction du nombre d'escale, de la distance, etc (algo a definir)
+                # on calcul le chemin que le touriste va empreinter
+                
 
-            self.tourists.append(TouristGroup(quantity, destination))
-            self.tourists = TouristGestion.removeDuplicateGroups(self.tourists) # on enlève les duplications des grps de touriste
+                self.tourists.append(TouristGroup(quantity, destination))
+                self.tourists = TouristGestion.removeDuplicateGroups(self.tourists) # on enlève les duplications des grps de touriste
 
 
 
             # C'EST ICI QU'IL FAUT FAIRE LE CALCUL ET PAS AVANT, ON MET A JOUR TOUT LE MONDE EN CAS D'UPDATE DES ROUTES
-            self.update_nextConnection()
+                self.update_nextConnection()
 
             self.time = 0
 

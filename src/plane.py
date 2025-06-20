@@ -31,12 +31,16 @@ class Plane(pygame.sprite.Sprite):
                 avion.rotation_cache_liste.append(rotation_cache)
 
 
-    def __init__(self, route:FlightRoute, screen, player,dir=1):
+    def __init__(self, id, route:FlightRoute, screen, player, dir=1, level = 1, nbTourist = 0):
         super().__init__()
+
 
         self.player:Player = player # data du player
         self.route = route # la route sur laquelle l'avion est
         self.screen = screen # screen
+        self.id = id
+        self.startAirPort = route.getDeparture() # aeroport de depart
+        self.endAirPort = route.getArrival() # aeroport d'arrivé
 
         self.startAirPort = route.start_airport # aeroport de depart
         self.endAirPort = route.end_airport # aeroport d'arrivé
@@ -60,6 +64,7 @@ class Plane(pygame.sprite.Sprite):
         self.capacity = {int(clef): value for clef, value in plane_data["capacity"].items()}
         self.routeLenght = self.route.length
         self.direction = dir
+
 
         
         # longueur de la route
@@ -88,7 +93,7 @@ class Plane(pygame.sprite.Sprite):
             self.position = (self.startAirPort.x, self.startAirPort.y)
         else:
             self.end_lon, self.end_lat = GreatCircle.cartesian_map_co_to_spherical_co(self.startAirPort.x, self.startAirPort.y)
-            self.start_lat_lon, self.start_lat = GreatCircle.cartesian_map_co_to_spherical_co(self.endAirPort.x, self.endAirPort.y)
+            self.start_lon, self.start_lat = GreatCircle.cartesian_map_co_to_spherical_co(self.endAirPort.x, self.endAirPort.y)
             self.position = (self.endAirPort.x, self.endAirPort.y)
 
         # mise en place de constante pour le calcul du chemin à empreinter car le chemin n'est pas une droite etant donné que la terre est une sphere
@@ -115,12 +120,14 @@ class Plane(pygame.sprite.Sprite):
 
         self.listeTouristes = []
         # nombre de touriste au total
-        self.nbTourist = 0
+        self.nbTourist = nbTourist
 
         self.update()
         # on ajoute l'avion a une route
         self.route.addPlane(self)
 
+    def getDir(self):
+        return self.direction
 
     def precalcul_trajectoire(self):
         pass
@@ -138,7 +145,11 @@ class Plane(pygame.sprite.Sprite):
         #self.position = GreatCircle.spherical_to_cartesian_co_2d(lon, lat)
 
         
-
+    def getId(self):
+        return self.id
+    
+    def getTouristes(self):
+        return self.listeTouristes
 
     def get_upgrade_price(self,new_level):
         return self.prix_amelioration[new_level]
@@ -332,6 +343,10 @@ class Plane(pygame.sprite.Sprite):
 
         #print(f" => {[str(tourist) for tourist in touristsList]}")
         #print(touristsFromAirport)
+
+    def addTouriste(self, tour):
+        self.listeTouristes.append(tour)
+        self.nbTourist += tour.getPopulation()
 
     def draw(self):
         # mise a jour du barycentre de notre avion

@@ -3,12 +3,26 @@ import sys
 from button import Button
 from screen import Screen
 import utils
-
+from save import Save
+from load import Load
 class Menu:
-    def __init__(self, screen: Screen):
+    def __init__(self, screen: Screen, airportManager, countryManager, player, map, activePlayer):
+        self.activePlayer = activePlayer
         self.screen = screen  
         self.display = screen.get_display()
         self.clock = screen.clock
+        self.map = map
+        self.airportManager = airportManager
+        self.countryManager = countryManager
+        self.player = player
+
+        self.loadingTimer = 0.0
+
+        self.logo_image = pygame.image.load("../assets/graphics/logo/logo.png")
+        self.logo_size = 512
+        self.logo_image = pygame.transform.scale(self.logo_image, (self.logo_size, self.logo_size))
+        self.bg_position = 0
+        self.logo_rect = pygame.Rect((utils.SCREEN_WIDTH-self.logo_size)//2, (utils.SCREEN_HEIGHT-self.logo_size)//2, self.logo_size, self.logo_size)
 
         self.BG = pygame.image.load("../assets/graphics/fond3.png")
         self.bg_height = utils.SCREEN_HEIGHT
@@ -30,7 +44,6 @@ class Menu:
         self.bg_save_height = 1024*self.bg_save_width/1536
         self.bg_save = pygame.transform.scale(self.bg_save, (self.bg_save_width, self.bg_save_height))
         self.backgroud_save_rect = pygame.Rect(0, 0, self.bg_save_width, self.bg_save_height)
-
 
 
         self.avion_height = 255
@@ -107,12 +120,55 @@ class Menu:
         self.animationFinish = False # quand l'animation sera fini, on voudra lancer le jeu
 
 
+        #curseur personnalisé
+        self.cursor_image = pygame.image.load("../assets/images/cursor.png")
+
+        self.cursor_image = pygame.transform.scale(self.cursor_image, (32, 32))  
+        pygame.mouse.set_visible(False)  
+
+
 
         self.running = True
 
     def get_font(self, size):
         return pygame.font.Font(self.font_path, size)
+    
 
+    def loadingMenu(self):
+        loadingMenu = True
+        alpha = 0
+        while loadingMenu:
+            loading_delay = 5
+            self.loadingTimer += self.clock.get_time()/1000
+
+            self.display.fill((235, 234, 228))
+
+            if self.loadingTimer < 5:
+                alpha = int(255 * (self.loadingTimer / 5))
+            else:
+                alpha = 255
+
+            logo_opacity = self.logo_image.copy()
+            logo_opacity.set_alpha(alpha)
+            self.display.blit(logo_opacity, self.logo_rect)
+
+           
+
+            if self.loadingTimer > loading_delay:
+                loadingMenu = False
+                return "run"
+
+            
+           
+        
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    sys.exit()
+
+            pygame.display.update()
+            self.clock.tick(60)
+               
     def run(self):
         while self.running:
             self.display.blit(self.ciel, self.ciel_rect)
@@ -121,7 +177,6 @@ class Menu:
             self.display.blit(self.nuage3, self.nuage3_rect)
             self.display.blit(self.nuage4, self.nuage4_rect)
             self.display.blit(self.herbe, self.herbe_rect)
-
             self.display.blit(self.BG, self.backgroud_rect)
 
 
@@ -170,15 +225,24 @@ class Menu:
                 self.animationPlayGame()
             if self.animationFinish and self.wantPlayGame:
                 return "play"
-                        
+
+
+            
+            mouse_pos = (pygame.mouse.get_pos()[0]-6,pygame.mouse.get_pos()[1]-6)
+            self.screen.get_display().blit(self.cursor_image, mouse_pos) 
+
             pygame.display.update()
             self.clock.tick(60)
+
+
+    
 
 
     def animationPlayGame(self):
         if self.wantPlayGame:
             
             if self.animationProgress > 4: # ne pas oublier de remetre a 4
+
                 self.animationFinish = True
 
             self.animationProgress += self.clock.get_time()/1000
@@ -271,6 +335,8 @@ class Menu:
                             return None
                         
 
+            mouse_pos = (pygame.mouse.get_pos()[0]-6,pygame.mouse.get_pos()[1]-6)
+            self.screen.get_display().blit(self.cursor_image, mouse_pos)
             pygame.display.update()
             self.clock.tick(60)
 
@@ -303,7 +369,9 @@ class Menu:
                             return 
 
                 
-
+            
+            mouse_pos = (pygame.mouse.get_pos()[0]-6,pygame.mouse.get_pos()[1]-6)
+            self.screen.get_display().blit(self.cursor_image, mouse_pos)
             pygame.display.update()
             self.clock.tick(60)
 
@@ -347,7 +415,16 @@ class Menu:
                             paused = False  # Reprendre le jeu
                         if BACK_TO_MENU_BUTTON.checkForInput(PAUSE_MOUSE_POS):
                             return "menu"  # Retourner au menu principal
+                        if SAVE_BUTTON.checkForInput(PAUSE_MOUSE_POS):
+                            Save.Save_all(self.airportManager, self.countryManager, self.player, self.activePlayer)
+                        if LOAD_BUTTON.checkForInput(PAUSE_MOUSE_POS):
+                            print("chargement des données")
+                            Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen, self.activePlayer)
 
+
+            
+            mouse_pos = (pygame.mouse.get_pos()[0]-6,pygame.mouse.get_pos()[1]-6)
+            self.screen.get_display().blit(self.cursor_image, mouse_pos)
             pygame.display.update()
             self.clock.tick(60)
 

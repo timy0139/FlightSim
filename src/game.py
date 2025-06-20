@@ -13,19 +13,25 @@ from routeMenu import RouteMenu
 from planeMenu import PlaneMenu
 from countryMenu import CountryMenu
 from player import Player
+from greatcircle import GreatCircle
+from countryManager import CountryManager
 from notification import Notification
 import random
+from statisticsMenu import StatisticsMenu
 
 
 class Game:
     def __init__(self):
+        self.activePlayer = 2
         self.running = False
+        self.loading = True
+
         self.screen = Screen()
         self.player:Player = Player(self.screen, self) # dans player on envoie game pour recuperer la position du dernier clique au moment de joueur l'animation
-        self.menu = Menu(self.screen)
+        self.countryManager = CountryManager()
         self.airportManager = AirportManager()
-        self.map = Map(self.screen, self.airportManager)
-
+        self.map = Map(self.screen, self.airportManager, self.countryManager, self.activePlayer)
+        self.menu = Menu(self.screen, self.airportManager, self.countryManager, self.player, self.map, self.activePlayer)
         self.dragging = False
         self.last_mouse_pos = (0, 0)
 
@@ -50,19 +56,27 @@ class Game:
         self.airportFull = []
         self.timer = 0.0
 
-
         # creation du tuto
         # suivant = False, cela signifie que on peut pas aller sur la box de dialogue suivante, il faut réaliser la mission
         self.notification = Notification(self.screen, "tuto", [
             {"Titre": "Bienvenue !",               "Suivant":True,    "Texte":"Bienvenue sur FlightSim !\nJe suis votre guide pour\ncette aventure !"},
             {"Titre": "Achetez un pays",           "Suivant":False,   "Texte":"Cliquez sur un pays pour commencer.\nPuis, achetez le"},
             {"Titre": "Développez vos aéroports",  "Suivant":False,   "Texte":"Cliquez sur un aéroports \nLes touristes arrivent automatiquement\nselon sa réputation (étoiles) et son niveau"}, 
-            {"Titre": "Créez une ligne de vol",    "Suivant":False,   "Texte": "Reliez 2 aeroports en cliquant sur l'un\nPuis en maintenant le clique droit vers l'autre\nValidez pour créer pour première ligne de vol."} ,
+            {"Titre": "Créez une ligne de vol",    "Suivant":False,   "Texte": "Reliez 2 aeroports en cliquant sur l'un\nPuis en maintenant le clique gauche vers l'autre\nValidez pour créer pour première ligne de vol."} ,
             {"Titre": "Améliorez vos avions",      "Suivant":False,   "Texte": "Cliquez sur une ligne de vol.\nSélectionnez un avion. Cliquez sur le bouton\nen bas à droite pour l'améliorer."},
             {                                      "Suivant":True,    "Texte": "Bon vol sur FlightSim !"}
+
             ]
         )
 
+        # menu des statistiques :
+        self.statistics = StatisticsMenu(self.screen, self.player, self.airportManager)
+
+        self.cursor_image = pygame.image.load("../assets/images/cursor.png")
+
+        self.cursor_image = pygame.transform.scale(self.cursor_image, (32, 32))  
+        pygame.mouse.set_visible(False)
+        
 
     def get_width(self):
         return utils.MAP_WIDTH
@@ -83,6 +97,7 @@ class Game:
         # et sur la carte
         mouse_in_world_pos = self.map.screen_co_to_map_co(mouse_pos)
 
+        
 
         # si il n'y a pas de menu d'affiché
         if not self.isHudShow and self.last_hover_check >= utils.HOVER_CHECK_DELAY: 
@@ -140,6 +155,10 @@ class Game:
                     # on gere si on clique sur la notification
                     if self.notification:
                         self.notification.handle_click(mouse_pos)
+
+                    if self.statistics:
+                        isSkipNotificationButtonClicked = True if self.notification and self.notification.detect_hover(mouse_pos) else False
+                        self.statistics.handle_click(isSkipNotificationButtonClicked, mouse_pos)
                         
 
                     # on verifie si on a cliqué sur un pays
@@ -155,10 +174,13 @@ class Game:
 
                     # on verifie si on a cliqu" sur un aeroport
                     airportSelected = self.check_if_airport_is_clicked(mouse_in_world_pos, mouse_pos)
-                    if airportSelected and not self.isHudShow: # si c'est le cas, on affiche son menu
-                        self.airport_menu = AirportMenu(self.screen, airportSelected, self.player)
-                        self.airport_menu.show = True
-                        self.isHudShow = True
+                    
+                    
+                    if self.statistics.getAnimationStatus()!=-1:
+                        if airportSelected and not self.isHudShow: # si c'est le cas, on affiche son menu
+                            self.airport_menu = AirportMenu(self.screen, airportSelected, self.player)
+                            self.airport_menu.show = True
+                            self.isHudShow = True
 
                     # on verifie si on a cliqué sur une route
                     routeSelected = self.check_if_flightroute_is_clicked(mouse_in_world_pos, mouse_pos)
@@ -179,7 +201,7 @@ class Game:
                                 # si ils sont differents, alors on verifie que cette route n'existe pas
                                 if self.not_already_route_exist(self.selected_first_airport.name, airportSelected.name):
                                     # on creer la route
-                                    self.routeASave = FlightRoute(self.selected_first_airport, airportSelected, None, is_temp=False)
+                                    self.routeASave = FlightRoute((self.selected_first_airport.getName()+airportSelected.getName()),self.selected_first_airport, airportSelected, None, is_temp=False)
                                     # on enregistre plus la route dès maintenant car il faut que le joueur achete la route
                                     self.map.group.add(self.routeASave, layer=2) # pour la laisser afficher quand meme
 
@@ -219,7 +241,7 @@ class Game:
                         if not self.selected_first_airport: 
                             self.selected_first_airport = airportSelected
                             # puis on creer une ligne temporaire qui relie cet aeroport a la souris
-                            self.temporary_route = FlightRoute(self.selected_first_airport,None, mouse_in_world_pos, is_temp=True)
+                            self.temporary_route = FlightRoute(None, self.selected_first_airport,None, mouse_in_world_pos, is_temp=True)
                             self.map.group.add(self.temporary_route, layer=2)
 
                     # on verifie si on a cliqué sur une route
@@ -339,6 +361,11 @@ class Game:
                 #
                 # si on appuie et qu'on est dans un menu
                 if event.button == 1:
+
+                    if self.notification: # les notifs sont toujours utilisables meme quand il y a un menu, pour le skip par exemple
+                        self.notification.handle_click(mouse_pos)
+
+
                     # si on est dans le menu aeroport
                     if self.airport_menu:
                         # on regarde quelle action a ete faite
@@ -419,7 +446,8 @@ class Game:
         self.airportManager.addRoute(final_route)
 
         # et on crée l'avion et on l'ajoute aussi
-        plane = Plane(final_route, screen=self.screen, player=self.player)
+        id = str(final_route.start_airport.getName())+str(final_route.end_airport.getName())+str(len(final_route.getPlanes())+1)
+        plane = Plane(id, final_route, screen=self.screen, player=self.player)
         
         self.map.group.add(plane, layer=4)
 
@@ -431,11 +459,14 @@ class Game:
         """
         if self.notification and self.notification.detect_hover(mouse_pos): # a condition que le joueur ne soit pas sur la notif
             return False
+        if self.statistics.detect_hover(mouse_pos):
+            return False
+        
         
         for airport in self.hoverCountry.getAirports():
             if airport.getRect().collidepoint(mouse_in_world_pos):
                 return airport
-            
+       
         # on garde quand meme la deuxieme comme mesure de secours car certains aeroports sont frontaliers avec d'autres
         # par exemple geneve, un bout est en france donc on peut cliquer sur geneve, le tout en etant sur hoverCountry = france
         # de plus, les detourages ne sont pas parfais donc on sait jamais
@@ -452,6 +483,9 @@ class Game:
         # les routes sont sur le layer 2
         if self.notification and self.notification.detect_hover(mouse_pos): # a condition que le joueur ne soit pas sur la notif
             return False
+        if self.statistics.detect_hover(mouse_pos):
+            return False
+
         
         for obj in self.map.group.get_sprites_from_layer(2):
             if isinstance(obj, FlightRoute):
@@ -465,6 +499,10 @@ class Game:
         map_x, map_y = mouse_in_world_pos
 
         if self.notification and self.notification.detect_hover(mouse_pos): # a condition que le joueur ne soit pas sur la notif
+            return False
+        if self.statistics.detect_hover(mouse_pos):
+            return False
+        if self.statistics.getAnimationStatus()==-1:
             return False
 
         for country in self.map.countries:
@@ -481,6 +519,9 @@ class Game:
 
         if self.notification and self.notification.detect_hover(mouse_pos): # a condition que le joueur ne soit pas sur la notif
             return False
+        if self.statistics.detect_hover(mouse_pos):
+            return False
+        
 
         for country in self.map.countries:
             polygon = country.getPolygon()
@@ -493,6 +534,8 @@ class Game:
     def check_if_airport_is_hover(self, mouse_in_world_pos, mouse_pos):
         # on ne veut pas cliquer sur on survole le HUD (en particulier ici le systeme de notification)
         if self.notification and self.notification.detect_hover(mouse_pos): # a condition que le joueur ne soit pas sur la notif
+            return False
+        if self.statistics.detect_hover(mouse_pos):
             return False
 
         for airport in self.map.group.sprites():
@@ -589,14 +632,28 @@ class Game:
                         self.notification.incrementPage()
     
     def run(self):
-        while self.running == False:
+        #while self.running == False:
+        #    action = self.menu.run()
+        #    if action == "play":
+        #        self.running = True
+        #    if action == "quit":
+        #        sys.exit()
+        while self.loading == True:
+            action = self.menu.loadingMenu()
+            if action == "run":
+                self.loading = False
+                break
+                
+        while self.running == False and self.loading == False:
             action = self.menu.run()
             if action == "play":
                 self.running = True
+                print(self.loading)
             if action == "quit":
                 sys.exit()
 
-        while self.running == True:
+
+        while self.running == True and self.loading == False:
             if self.running:
                 self.handle_events()
                 self.map.update()
@@ -618,8 +675,8 @@ class Game:
                         self.updateTuto()
 
                     if self.notification.getType() == "airport_full":
-                        if self.notification.getNotification_timer() >= self.notification.getDuration():
-                            self.notification.animationStatus = -1
+                        if self.notification.getNotification_timer() >= self.notification.getDuration()::
+                            self.notification.animationStatus = -1 # a faire apres le merge, si les statistiques sont montrés, c'est l'animation -2
 
                     if not self.notification.getShow():
                             self.notification = None
@@ -628,6 +685,23 @@ class Game:
                     self.timer += self.screen.get_delta_time()/1000
 
                 self.airport_is_full()
+
+
+                if self.statistics:
+                    self.statistics.update()
+
+                    if self.notification:
+                        if self.statistics.getAnimationStatus()==1:
+                        
+                            self.notification.setAnimationStatus(2)
+                        if self.statistics.getAnimationStatus()==-1:
+                        
+                            self.notification.setAnimationStatus(-2)
+                    
+
+                mouse_pos = (pygame.mouse.get_pos()[0]-6,pygame.mouse.get_pos()[1]-6)
+                self.screen.get_display().blit(self.cursor_image, mouse_pos)
+
                 self.screen.update()
 
             else:

@@ -10,6 +10,9 @@ class Screen:
         self.framerate = utils.FPS # nombre de fps voulu
         self.deltatime = 0.0 # delta time pour avoir une gestion du temps reel
 
+        game_logo_image = pygame.image.load('../assets/graphics/logo/logo.png')
+        pygame.display.set_icon(game_logo_image)
+
     def update(self):
         # on update la fenetre
         #pygame.display.flip() # update toute la fenetre

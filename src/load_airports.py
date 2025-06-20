@@ -1,46 +1,41 @@
 from airport import Airport
 from greatcircle import GreatCircle
-import csv
 from airportName import AirportName
-def get_airport_triplets(csv_filename):
- 
-    airport_list = []
-    
-    try:
-        with open(csv_filename, 'r', encoding='utf-8') as file:
-            # Créer un lecteur CSV avec le délimiteur ';'
-            csv_reader = csv.reader(file, delimiter=';')
-            
-            # Passer la première ligne (en-tête)
-            next(csv_reader)
-            
-            # Pour chaque ligne, créer un triplet et l'ajouter à la liste
-            for row in csv_reader:
-                name = row[0]
-                latitude = float(row[1])  # Convertir en float
-                longitude = float(row[2])  # Convertir en float  
-                x,y = GreatCircle.spherical_to_cartesian_co_2d(longitude, latitude)
-                country_name = row[3]
-                airport_list.append((x, y, name, country_name))
-                
-        return airport_list
-    
-    except FileNotFoundError:
-        print(f"Erreur : Le fichier {csv_filename} n'a pas été trouvé")
-        return []
-    except Exception as e:
-        print(f"Erreur lors de la lecture du fichier : {str(e)}")
-        return []
-    
-filename = "../data/large_airports.csv"
+from sql import Sql
 
-def load_airports(screen, group, airportManager, map):
-    airports = get_airport_triplets(filename)
+
+def get_airport_triplets(activePlayer):
+    airports = Sql.recup_airports(activePlayer)
+    countries = Sql.recup_all_countries(activePlayer)
+    countriesLink = {}
+    for country in countries:
+        countriesLink[country[0]] = country[2]
+        
+
+    airport_list = []
+
     for airport in airports:
-                            # x             y      screen   name        country_name
+        id = airport[0]
+        name = airport[2]
+        latitude = float(airport[8])  # Convertir en float
+        longitude = float(airport[7])  # Convertir en float  
+        x,y = GreatCircle.spherical_to_cartesian_co_2d(longitude, latitude)
+        country_name = countriesLink[airport[6]]
+        airport_list.append((id,x, y, name, country_name))
+            
+    return airport_list
+    
+
+def load_airports(screen, group, airportManager, map, activePlayer):
+    airports = get_airport_triplets(activePlayer)
+
+    for airport in airports:
+                            # id         x             y      screen   name        country_name
         #print(airport)
-        aeroport = Airport(airport[0], airport[1], screen, airport[2], airport[3], airportManager)
+
+        aeroport = Airport(airport[0],airport[1], airport[2], screen, airport[3], airport[4], airportManager)
         airportName = AirportName(screen=screen, map=map ,airport=aeroport, isShow=True) # affichage du nom de l'aeroport
+
 
         group.add(aeroport, layer=3)
         group.add(airportName)

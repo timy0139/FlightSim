@@ -6,14 +6,17 @@ from airport import Airport
 from load_airports import load_airports
 import utils
 from country import Country
+from sql import Sql
+from countryManager import CountryManager
 class Map:
-    def __init__(self, screen: Screen, airportManager):
+    def __init__(self, screen: Screen, airportManager, countryManager, activePLayer):
+        self.activePlayer = activePLayer
         self.screen = screen
         self.tmx_data = None
         self.map_layer = None
         self.group = None 
         self.zoom_level = utils.INIT_ZOOM
-
+        self.countryManager = countryManager
         self.airportManager = airportManager
         self.countries = []
 
@@ -47,7 +50,7 @@ class Map:
         utils.setMapWidth(self.tmx_data.width * self.tmx_data.tilewidth)
         utils.setMapHeight(self.tmx_data.height * self.tmx_data.tileheight)
 
-        load_airports(self.screen, self.group, self.airportManager, map=self)
+        load_airports(self.screen, self.group, self.airportManager, map=self, activePlayer= self.activePlayer)
         self.load_all_countries()
 
     def getZoom(self):
@@ -97,13 +100,13 @@ class Map:
         Detecte la necessité d'une translation de la map tiled en fonction de la souris et de comment elle se deplace
         """
         screen_width, screen_height = self.screen.get_size()
-        if mouse_pos[0] < screen_width*0.05:
+        if mouse_pos[0] < screen_width*0.01:
             self.translation_move_map(-10, 0)
-        if mouse_pos[0] > screen_width*0.95:
+        if mouse_pos[0] > screen_width*0.99:
             self.translation_move_map(+10, 0)
-        if mouse_pos[1] < screen_height*0.05:
+        if mouse_pos[1] < screen_height*0.01:
             self.translation_move_map(0, -10)
-        if mouse_pos[1] > screen_height*0.95:
+        if mouse_pos[1] > screen_height*0.99:
             self.translation_move_map(0, +10) 
 
     def shift_arrow_key(self):
@@ -124,6 +127,11 @@ class Map:
         pin_image = {obj.name: obj for obj in self.tmx_data.get_layer_by_name("pinImage") if obj.name.startswith("pin_pays_")}
         delimitation_pays = {obj.name: obj for obj in self.tmx_data.get_layer_by_name("delimitationPays") if obj.name.startswith("pays_")}
         text_pays = {obj.name: obj for obj in self.tmx_data.get_layer_by_name("textPays") if obj.name.startswith("text_")}
+        Linkcountry_id ={}
+        sql_countries = Sql.recup_all_countries(self.activePlayer)
+        for country in sql_countries:
+            Linkcountry_id[country[2]] = country[0]
+
         for pin_name, pin_obj in pin_image.items():
             # nom, obj en lui meme
             country_name = pin_name.replace("pin_pays_", "")
@@ -135,8 +143,9 @@ class Map:
                 showFullText = getattr(textObj, "showFullText", True)
                 personalizedText=getattr(textObj, "personalizedText", country_name)
                 personalizedTextSize=getattr(textObj, "personalizedTextSize", 36)
-
-                pays = Country(self, name=country_name, co=(pin_obj.x, pin_obj.y), coText=(textObj.x, textObj.y, textObj.textRotation) ,polygon=[(p.x, p.y) for p in delimitation_obj.points], showFullText=showFullText, personalizedText=personalizedText, personalizedTextSize=personalizedTextSize, airportManager=self.airportManager)
+                id_country =Linkcountry_id[country_name]
+                pays = Country(self, name=country_name, co=(pin_obj.x, pin_obj.y), coText=(textObj.x, textObj.y, textObj.textRotation) ,polygon=[(p.x, p.y) for p in delimitation_obj.points], showFullText=showFullText, personalizedText=personalizedText, personalizedTextSize=personalizedTextSize, airportManager=self.airportManager, id = id_country)
+                self.countryManager.addCountry(pays)
                 self.countries.append(pays)
                 self.group.add(pays, layer=1)
 
