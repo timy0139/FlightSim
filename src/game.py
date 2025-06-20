@@ -56,7 +56,7 @@ class Game:
             {"Titre": "Bienvenue !",               "Suivant":True,    "Texte":"Bienvenue sur FlightSim !\nJe suis votre guide pour\ncette aventure !"},
             {"Titre": "Achetez un pays",           "Suivant":False,   "Texte":"Cliquez sur un pays pour commencer.\nPuis, achetez le"},
             {"Titre": "Développez vos aéroports",  "Suivant":False,   "Texte":"Cliquez sur un aéroports \nLes touristes arrivent automatiquement\nselon sa réputation (étoiles) et son niveau"}, 
-            {"Titre": "Créez une ligne de vol",    "Suivant":False,   "Texte":"Reliez 2 aeroports en cliquant sur l'un\nPuis en maintenant le clique droit vers l'autre\nValidez pour créer pour première ligne de vol."} ,
+            {"Titre": "Créez une ligne de vol",    "Suivant":False,   "Texte":"Reliez 2 aeroports en cliquant sur l'un\nPuis en maintenant le clique gauche vers l'autre\nValidez pour créer pour première ligne de vol."} ,
             {"Titre": "Améliorez vos avions",      "Suivant":False,   "Texte":"Cliquez sur une ligne de vol.\nSélectionnez un avion.\nCliquez sur le bouton en bas à droite pour l'améliorer."},
             {                                      "Suivant":True,    "Texte":"Bon vol sur FlightSim !"}
             ]
