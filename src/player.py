@@ -3,6 +3,10 @@ from screen import Screen
 import utils
 class Player:
     def __init__(self,screen, game):
+        self.totalGain = 0
+        self.totalDepense = 0
+        self.temps_de_jeu = 350.0
+
         self.argent = 400000000 # argent du joueur
         self.previousArgent = self.argent # nombre d'argent a la frame d'avant 
         self.gemme = 20 # nombre de gemme
@@ -43,6 +47,12 @@ class Player:
         self.gemmeAnimationList = [] # on stock les gemmes avec le delay de depart 
         self.startAnimation = False
 
+    def getTotalGain(self):
+        return self.totalGain
+    def getTotalDepense(self):
+        return self.totalDepense
+    def getTemps_de_jeu(self):
+        return self.temps_de_jeu
 
 
     def set_coin(self, value):
@@ -119,10 +129,10 @@ class Player:
 
 
 
-
     def depense(self,cout):
         if cout <= self.argent:
             self.argent -= cout
+            self.totalDepense += cout
             #print("achat effectué")
             return True
         else:
@@ -130,6 +140,7 @@ class Player:
             return False
 
     def gain(self, revenu):
+        self.totalGain += revenu
         self.argent += revenu
 
     def get_gemme(self):
@@ -149,6 +160,9 @@ class Player:
         
     
     def update(self):
+
+        self.temps_de_jeu += self.screen.get_delta_time()/1000
+
         self.hud()
 
         if self.startAnimation ==True: # si on veut commencer l'animation
@@ -161,14 +175,14 @@ class Player:
     def money_draw(self):
         # cette classe met à l'affichage de la money
         #print("player.py -> money_draw appelé")
-        self.argentText = str(self.argent)
+        self.argentText = str(int(self.argent))
         self.moneyText = self.font.render(self.argentText, True, (0,0,0)).convert_alpha()
         self.moneyText_rect = self.moneyText.get_rect(topright=(self.argent_rect.left-5, 10))
 
     def gemme_draw(self):
         # cette classe met à l'affichage des gemmes
         #print("player.py -> gemme_draw appelé")
-        self.gemmeText = str(self.gemme)
+        self.gemmeText = str(int(self.gemme))
         self.moneyGemmeText = self.font.render(self.gemmeText, True, (0,0,0)).convert_alpha()
         self.moneyGemmeText_rect = self.moneyGemmeText.get_rect(topright=(self.gemme_rect.left-5, 10))
 
@@ -201,6 +215,8 @@ class Player:
         for i in range(nbGemme):
             self.gemmeAnimationList.append([self.game.get_last_click(), 0+0.15*i, 0]) #coordonnées, delay de debut, progression de 0 a animationDelay
         
+
+    
 
         
 

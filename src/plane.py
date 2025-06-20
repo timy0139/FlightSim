@@ -42,25 +42,6 @@ class Plane(pygame.sprite.Sprite):
         self.startAirPort = route.getDeparture() # aeroport de depart
         self.endAirPort = route.getArrival() # aeroport d'arrivé
 
-
-        self.level = level # niveau de l'avion maximal
-        self.levelMax = 6 # niveau de l'avion minimum
-
-        # vitesse de l'avion en fonction des ameliorations en kmh
-        self.speedIni = {1 : 400,
-                         2 : 500,
-                         3 : 600,
-                         4 : 700,
-                         5 : 800,
-                         6 : 1000}
-        # vitesse de l'avion pour que ce soit plus jouable
-        self.speed ={1 : 400000,
-                    2 : 500000,
-                    3 : 600000,
-                    4 : 700000,
-                    5 : 800000,
-                    6 : 1000000}
-
         self.startAirPort = route.start_airport # aeroport de depart
         self.endAirPort = route.end_airport # aeroport d'arrivé
 

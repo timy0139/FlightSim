@@ -25,7 +25,18 @@ class AirportManager:
         # paris newyork et newyork paris, 
         # on n'enregistrera que paris newyork et si on a besoin de newyork paris, on retournera la jamais paris newyork[::-1]
 
+        self.nombreTotalDeTouristeArriveADestination = 0
 
+
+    def getNombreTotalDeTouristeArriveADestination(self):
+        return self.nombreTotalDeTouristeArriveADestination
+    
+    def setNombreTotalDeTouristeArriveADestination(self, val):
+        self.nombreTotalDeTouristeArriveADestination = val
+
+    def increaseNombreTotalDeTouristeArriveADestination(self, val):
+        self.nombreTotalDeTouristeArriveADestination += val
+        
     def resetRoutes(self):
         self.routes = []
         
@@ -37,6 +48,9 @@ class AirportManager:
     
     def getUnloackedAirports(self):
         return self.unloackedAirports
+    
+    def getNumberOfUnloackedAirport(self):
+        return len(self.unloackedAirports)
     
     def getRoutes(self):
         return self.routes

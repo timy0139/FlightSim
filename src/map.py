@@ -87,13 +87,13 @@ class Map:
         Detecte la necessité d'une translation de la map tiled en fonction de la souris et de comment elle se deplace
         """
         screen_width, screen_height = self.screen.get_size()
-        if mouse_pos[0] < screen_width*0.05:
+        if mouse_pos[0] < screen_width*0.01:
             self.translation_move_map(-10, 0)
-        if mouse_pos[0] > screen_width*0.95:
+        if mouse_pos[0] > screen_width*0.99:
             self.translation_move_map(+10, 0)
-        if mouse_pos[1] < screen_height*0.05:
+        if mouse_pos[1] < screen_height*0.01:
             self.translation_move_map(0, -10)
-        if mouse_pos[1] > screen_height*0.95:
+        if mouse_pos[1] > screen_height*0.99:
             self.translation_move_map(0, +10) 
 
     def shift_arrow_key(self):
