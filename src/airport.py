@@ -197,6 +197,11 @@ class Airport(pygame.sprite.Sprite):
         for tourist in touristList:
             if tourist.getDestination().name != self.name:
                 self.tourists.append(TouristGroup(tourist.getPopulation(), tourist.getDestination()))
+            else: # alors les touristes sont arrivés a destination
+                self.airport_manager.increaseNombreTotalDeTouristeArriveADestination(tourist.getPopulation())
+                #print("airport, touristes arrivés", tourist.getPopulation())
+                
+
 
         self.tourists = TouristGestion.removeDuplicateGroups(self.tourists)
         self.update_nextConnection()

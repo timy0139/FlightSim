@@ -54,7 +54,7 @@ class StatisticsMenu():
         self.nb_pays_achete_text = self.font.render(self.traductionNombre(self.nbr_pays_achete), True, (0, 0, 0))  
 
         # data pays a debloquer
-        self.nb_pays_a_debloquer_title_text = self.font.render("Pays a debloquer :", True, (0, 0, 0))  
+        self.nb_pays_a_debloquer_title_text = self.font.render("Pays à debloquer :", True, (0, 0, 0))  
 
         self.nbr_pays_a_debloquer = 40 - self.nbr_pays_achete
         self.nb_pays_a_debloquer_text = self.font.render(self.traductionNombre(self.nbr_pays_a_debloquer), True, (0, 0, 0))  
@@ -77,7 +77,20 @@ class StatisticsMenu():
         self.argent_gagne_title_text = self.font.render("Argent Gagné :", True, (0, 0, 0))  
 
         self.argent_gagne = 0
-        self.argent_gagne_text = self.font.render(self.traductionNombre(self.argent_gagne), True, (0, 0, 0))  
+        self.argent_gagne_text = self.font.render(self.traductionNombre(self.argent_gagne), True, (0, 0, 0)) 
+
+
+        # touriste arrivé a destination
+        self.touriste_destination_title_text = self.font.render("Touristes arrivés", True, (0, 0, 0))  
+        self.touriste_destination_title2_text = self.font.render("à destination", True, (0, 0, 0))  
+
+        self.tourist_dest_font= pygame.font.Font("../assets/fonts/PixelFont.ttf", 20)
+        self.tourist_dest_font.set_bold(True)
+
+        self.touriste_destination = 0
+        self.touriste_destination_text = self.tourist_dest_font.render(self.traductionNombre(self.touriste_destination, 3), True, (0, 0, 0)) 
+
+
 
 
         # ligne 
@@ -92,8 +105,11 @@ class StatisticsMenu():
         self.animationStatus = 0 # 1 = apparition -1 = disparition, 0 = rien
         self.animationProgress = 0.0
 
+
+        
+
     def update_stat_text_value(self):
-        nb_route, nb_plane, nb_touriste = self.getAirportManagerData()
+        nb_route, nb_plane, nb_touriste, nb_touriste_destination = self.getAirportManagerData()
 
         self.nbr_avion = nb_plane
         self.nbr_ligne = nb_route
@@ -103,6 +119,7 @@ class StatisticsMenu():
         self.temps_de_jeu = int(self.player.getTemps_de_jeu())
         self.argent_depense = self.player.getTotalDepense()
         self.argent_gagne = self.player.getTotalGain()
+        self.touriste_destination = nb_touriste_destination
 
         self.update_text()
         self.update_rect()
@@ -117,7 +134,8 @@ class StatisticsMenu():
         self.temps_de_jeu_text = self.font.render(self.traductionTemps(self.temps_de_jeu), True, (0, 0, 0))  
         self.argent_depense_text = self.font.render(self.traductionNombre(self.argent_depense), True, (0, 0, 0))  
         self.argent_gagne_text = self.font.render(self.traductionNombre(self.argent_gagne), True, (0, 0, 0))  
-    
+        self.touriste_destination_text = self.tourist_dest_font.render(self.traductionNombre(self.touriste_destination, 3), True, (0, 0, 0)) 
+
 
     def update_rect(self): # update pour mettre la jour la position en cas d'animation
         self.title_text_rect = self.title_text.get_rect(topleft=(self.x_pos+(self.background_width-self.title_text.get_width())//2-15,65))
@@ -148,16 +166,25 @@ class StatisticsMenu():
         self.argent_gagne_title_text_rect = self.argent_gagne_title_text.get_rect(topleft=(self.x_pos+25,460))
         self.argent_gagne_text_rect = self.argent_gagne_title_text.get_rect(topleft=(self.argent_gagne_title_text_rect.right+5,self.argent_gagne_title_text_rect.top))
 
+        self.touriste_destination_title_text_rect = self.touriste_destination_title_text.get_rect(topleft=(self.x_pos+(self.background_width-self.touriste_destination_title_text.get_width())//2-15,520))
+        self.touriste_destination_title2_text_rect = self.touriste_destination_title2_text.get_rect(topleft=(self.x_pos+(self.background_width-self.touriste_destination_title2_text.get_width())//2-15,self.touriste_destination_title_text_rect.bottom))
+        self.touriste_destination_text_rect = self.touriste_destination_text.get_rect(topleft=(self.x_pos+(self.background_width-self.touriste_destination_text.get_width())//2-15,self.touriste_destination_title2_text_rect.bottom+15))
+
+
         #lignes
         self.ligne1_rect = pygame.Rect(self.x_pos, 120, self.ligne_width, self.ligne_height)
         self.ligne2_rect = pygame.Rect(self.x_pos, 260, self.ligne_width, self.ligne_height)
         self.ligne3_rect = pygame.Rect(self.x_pos, 360, self.ligne_width, self.ligne_height)
+        self.ligne4_rect = pygame.Rect(self.x_pos, 500, self.ligne_width, self.ligne_height)
 
 
     def getAirportManagerData(self):
         nb_route = 0
         nb_plane = 0
         nb_touriste = 0
+        nb_touriste_destination = self.airportManager.getNombreTotalDeTouristeArriveADestination()
+
+
 
         for route in self.airportManager.getRoutes():
             nb_route+=1
@@ -170,15 +197,15 @@ class StatisticsMenu():
         for airport in self.airportManager.getAirports():
                 nb_touriste += airport.getPopulation()
 
-        return (nb_route, nb_plane, nb_touriste)
+        return (nb_route, nb_plane, nb_touriste, nb_touriste_destination)
 
-    def traductionNombre(self, nbr):
+    def traductionNombre(self, nbr, decimal = 2):
         if nbr > 1000000000:
-            return str(round(nbr/1000000000, 2))+"B"
+            return str(round(nbr/1000000000, decimal))+"B"
         elif nbr > 1000000:
-            return str(round(nbr/1000000, 2))+"M"
+            return str(round(nbr/1000000, decimal))+"M"
         elif nbr > 1000:
-            return str(round(nbr/1000, 1))+"k"
+            return str(round(nbr/1000, decimal-1))+"k"
         else:
             return str(nbr)
      
@@ -300,9 +327,14 @@ class StatisticsMenu():
         self.screen.get_display().blit(self.argent_gagne_title_text, self.argent_gagne_title_text_rect)
         self.screen.get_display().blit(self.argent_gagne_text, self.argent_gagne_text_rect)
 
+        self.screen.get_display().blit(self.touriste_destination_title_text, self.touriste_destination_title_text_rect)
+        self.screen.get_display().blit(self.touriste_destination_title2_text, self.touriste_destination_title2_text_rect)
+        self.screen.get_display().blit(self.touriste_destination_text, self.touriste_destination_text_rect)
+
         self.screen.get_display().blit(self.ligne_image, self.ligne1_rect)
         self.screen.get_display().blit(self.ligne_image, self.ligne2_rect)
         self.screen.get_display().blit(self.ligne_image, self.ligne3_rect)
+        self.screen.get_display().blit(self.ligne_image, self.ligne4_rect)
 
 
 
@@ -312,6 +344,7 @@ class StatisticsMenu():
 
     
     def update(self):
+
         self.update_stat_text_value()
 
         self.draw()
