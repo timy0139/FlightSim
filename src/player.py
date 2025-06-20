@@ -5,7 +5,7 @@ class Player:
     def __init__(self,screen, game):
         self.totalGain = 0
         self.totalDepense = 0
-        self.temps_de_jeu = 350.0
+        self.temps_de_jeu = 0
 
         self.argent = 400000000 # argent du joueur
         self.previousArgent = self.argent # nombre d'argent a la frame d'avant 
