@@ -58,7 +58,7 @@ class Game:
             {"Titre": "Achetez un pays",           "Suivant":False,   "Texte":"Cliquez sur un pays pour commencer.\nPuis, achetez le"},
             {"Titre": "Développez vos aéroports",  "Suivant":False,   "Texte":"Cliquez sur un aéroports \nLes touristes arrivent automatiquement\nselon sa réputation (étoiles) et son niveau"}, 
             {"Titre": "Créez une ligne de vol",    "Suivant":False,   "Texte": "Reliez 2 aeroports en cliquant sur l'un\nPuis en maintenant le clique droit vers l'autre\nValidez pour créer pour première ligne de vol."} ,
-            {"Titre": "Améliorez vos avions",      "Suivant":False,   "Texte":"Cliquez sur une ligne de vol.\nSélectionnez un avion.\nCliquez sur le bouton en bas à droite pour l'améliorer."},
+            {"Titre": "Améliorez vos avions",      "Suivant":False,   "Texte": "Cliquez sur une ligne de vol.\nSélectionnez un avion. Cliquez sur le bouton\nen bas à droite pour l'améliorer."},
             {                                      "Suivant":True,    "Texte": "Bon vol sur FlightSim !"}
             ]
         )
@@ -410,7 +410,7 @@ class Game:
         if self.airportFull and (not self.notification or self.notification.getType() == "tuto") and self.timer >= 2:
             airport = random.choice(self.airportFull)
             self.notification = Notification(self.screen,
-            "airport_full", [{"Titre": "aéroport plein", "Texte": f"l'aéroport {airport.name} est plein \n Pensez à l'améliorer !", "Suivant": True}], airport, self.map)
+            "airport_full", [{"Titre": "Aéroport plein", "Texte": f"L'aéroport {airport.name} est plein \nPensez à l'améliorer !", "Suivant": True}], airport, self.map)
 
     def save_route(self):
         final_route = self.routeASave

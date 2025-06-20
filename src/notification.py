@@ -7,6 +7,12 @@ class Notification:
 
         self.args = args
 
+        print("Initialisation")
+
+        # si type = airport_full
+        # args 0 = airport
+        #args 1 = map
+
         self.textTitle= texts[0].get("Titre", None) # si on a un titre, sinon on met a None
 
         self.text = texts[0]["Texte"]
@@ -18,13 +24,13 @@ class Notification:
         self.textList = self.text.split("\n") # le texte selectionné ou on split par \n
         self.text = self.text.replace("\n", "")
 
-        self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 19)
+        self.font = pygame.font.Font("../assets/fonts/PixelFont.ttf", 18)
 
         self.width = 144*4
         self.height = self.width*42/144
         self.bg_image = pygame.image.load("../assets/images/hud/designBoxNotif.png").convert_alpha()
         self.bg_xpos = 0
-        self.backgroud_rect = pygame.Rect(self.bg_xpos, (utils.SCREEN_HEIGHT - self.height), self.width, self.height)
+        self.backgroud_rect = pygame.Rect(-500, (utils.SCREEN_HEIGHT - self.height), self.width, self.height)
         self.bg_image = pygame.transform.scale(self.bg_image, (self.width, self.height))
 
         self.iconSize = 64
@@ -66,12 +72,19 @@ class Notification:
             frame_speak = self.spritesheet.subsurface(pygame.Rect(i * self.spritesheet_size, 0, self.spritesheet_size, self.spritesheet_size))
             self.char_speak_frames.append(pygame.transform.scale(frame_speak, (self.head_size, self.head_size)))
 
-
             frame_wait = self.spritesheet.subsurface(pygame.Rect(i * self.spritesheet_size, self.spritesheet_size, self.spritesheet_size, self.spritesheet_size))
             self.char_wait_frames.append(pygame.transform.scale(frame_wait, (self.head_size, self.head_size)))
 
 
         self.char_rect = pygame.Rect(self.bg_xpos + 15, utils.SCREEN_HEIGHT - self.height+5, self.head_size, self.head_size)
+
+        
+        self.wantGoToAirport = False # pour savoir si on veut faire l'animation vers l'aeroport plein, si de type airport_full
+        self.animationWantGoToAirportProgress = 0.0
+        self.initCo = (0,0)
+        self.finalCo = (0,0)
+        self.initZoom = 0
+        self.finalZoom = 3
 
     def getNotification_timer(self):
         return self.notification_timer
@@ -201,15 +214,37 @@ class Notification:
                     # alors on a fini
                     self.listeText_show = self.textList
                 elif self.type == "airport_full":
-                    # args 0 = airport
-                    #args 1 = map
+                    
+                    self.wantGoToAirport = True
                     print(self.args)
-                    self.args[1].camera(self.args[0].x, self.args[0].y)
+
+                    self.initCo = self.args[1].getCameraPos()
+                    self.finalCo = self.args[0].x, self.args[0].y
+                    self.initZoom = self.args[1].getZoom()
+
+                    #self.args[1].camera(self.args[0].x, self.args[0].y)
                     
                     
                 else:# sinon, on passe a la page suivant
                     if self.allText[self.page-1]["Suivant"] == True:
                         self.incrementPage()
+
+    def goToAirportAnimation(self):
+        animationDelay = 0.5
+        self.animationWantGoToAirportProgress += self.screen.get_delta_time() / 1000
+        xpos = self.initCo[0] + (self.finalCo[0] - self.initCo[0]) * (self.animationWantGoToAirportProgress/animationDelay)
+        ypos = self.initCo[1] + (self.finalCo[1] - self.initCo[1]) * (self.animationWantGoToAirportProgress/animationDelay) 
+        zoom = self.initZoom + (self.finalZoom - self.initZoom) * (self.animationWantGoToAirportProgress/animationDelay) 
+
+        self.args[1].camera(xpos, ypos, zoom)
+
+        if self.animationWantGoToAirportProgress/animationDelay > 1:
+            self.wantGoToAirport = False
+            self.animationWantGoToAirportProgress=0
+
+
+
+
 
     def detect_hover(self, mouse_pos):
         if self.backgroud_rect.collidepoint(mouse_pos):
@@ -262,3 +297,6 @@ class Notification:
 
         if self.type == "airport_full":
             self.notification_timer += self.screen.get_delta_time() / 1000 
+
+            if self.wantGoToAirport:
+                self.goToAirportAnimation()
