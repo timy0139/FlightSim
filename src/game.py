@@ -14,6 +14,7 @@ from planeMenu import PlaneMenu
 from countryMenu import CountryMenu
 from player import Player
 from notification import Notification
+import random
 
 
 class Game:
@@ -46,6 +47,8 @@ class Game:
 
         self.last_click_co = (0,0) # on recupere ici les coordonnées du dernier clique afin de gerer une animation avec les gemmes
         # (au clique gauche)
+        self.airportFull = []
+        self.timer = 0.0
 
 
         # creation du tuto
@@ -272,13 +275,17 @@ class Game:
                             self.isHudShow = False
                         
                     if self.plane_menu and self.plane_menu.show == True:
-                        if self.plane_menu.plane.getLevel() < self.plane_menu.plane.getLevelMax():
+                        if self.plane_menu.plane.getLevelMax() == self.plane_menu.plane.getLevel():
+                            self.plane_menu = None
+                            self.isHudShow = False
+                        elif self.plane_menu.plane.getLevel() < 6 :
                             if self.player.depense(self.plane_menu.plane.get_upgrade_price(self.plane_menu.plane.getLevel()+1)):
                                 self.plane_menu.plane.upgrade()
                                 self.plane_menu.plane.setprogress_per_second(self.plane_menu.plane.calculate_progress_per_second())
-                        else:
-                            self.plane_menu = None
-                            self.isHudShow = False
+                        elif self.plane_menu.plane.getLevel() ==6 :
+                            if self.player.loose_gemme(100):
+                                self.plane_menu.plane.upgrade()
+                                self.plane_menu.plane.setprogress_per_second(self.plane_menu.plane.calculate_progress_per_second())
 
                     if self.airport_menu and self.airport_menu.show == True:
                         if self.airport_menu.airport.getLevel() < self.airport_menu.airport.getLevelMax():
@@ -394,6 +401,17 @@ class Game:
             self.map.translate_map_with_mouse_pos(mouse_pos) # pour savoir si la souris est en haut/bas/gauche/droite
             self.map.shift_arrow_key() # si on appuie sur les fleches directionnel, ca fait comme la fonction juste avant
 
+    def airport_is_full(self):
+        #met tous les aéroports plein dans une liste
+        for obj in self.map.group.sprites():
+            if isinstance(obj, Airport):
+                if obj.population >= obj.capacity[obj.level]:
+                    self.airportFull.append(obj)
+        if self.airportFull and (not self.notification or self.notification.getType() == "tuto") and self.timer >= 2:
+            airport = random.choice(self.airportFull)
+            self.notification = Notification(self.screen,
+            "airport_full", [{"Titre": "aéroport plein", "Texte": f"l'aéroport {airport.name} est plein \n Pensez à l'améliorer !", "Suivant": True}])
+                    
 
 
     def save_route(self):
@@ -595,15 +613,23 @@ class Game:
                     self.country_menu.update()
 
                 if self.notification:
+                    self.timer = 0.0
                     self.notification.update()
 
                     if self.notification.getType() == "tuto":
                         self.updateTuto()
 
+                    if self.notification.getType() == "airport_full":
+                        if self.notification.getNotification_timer() >= self.notification.getDuration():
+                            self.notification.animationStatus = -1
 
                     if not self.notification.getShow():
                             self.notification = None
 
+                else:
+                    self.timer += self.screen.get_delta_time()/1000
+
+                self.airport_is_full()
                 self.screen.update()
 
             else:

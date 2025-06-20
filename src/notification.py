@@ -39,6 +39,8 @@ class Notification:
 
         self.show = True # cette valeur = False quand on veut supprimer la notification
 
+        self.notification_timer = 0
+        self.duration = 10.0
 
         # variable animation
         self.animationStatus = 1 # 1 = apparition -1 = disparition
@@ -69,7 +71,12 @@ class Notification:
 
         self.char_rect = pygame.Rect(self.bg_xpos + 15, utils.SCREEN_HEIGHT - self.height+5, self.head_size, self.head_size)
 
-
+    def getNotification_timer(self):
+        return self.notification_timer
+    
+    def getDuration(self):
+        return self.duration 
+    
     def getType(self):
         return self.type
     def setShow(self, val):
@@ -185,14 +192,15 @@ class Notification:
 
         
     def handle_click(self, mouse_pos):
-        if self.backgroud_rect.collidepoint(mouse_pos):
-           
-            if self.textList != self.listeText_show: # si on a pas fini d'afficher le texte
-                # alors on a fini
-                self.listeText_show = self.textList
-            else:# sinon, on passe a la page suivant
-                if self.allText[self.page-1]["Suivant"] == True:
-                    self.incrementPage()
+        if self.animationStatus == 0:
+            if self.backgroud_rect.collidepoint(mouse_pos):
+            
+                if self.textList != self.listeText_show: # si on a pas fini d'afficher le texte
+                    # alors on a fini
+                    self.listeText_show = self.textList
+                else:# sinon, on passe a la page suivant
+                    if self.allText[self.page-1]["Suivant"] == True:
+                        self.incrementPage()
 
     def detect_hover(self, mouse_pos):
         if self.backgroud_rect.collidepoint(mouse_pos):
@@ -242,3 +250,6 @@ class Notification:
             self.apparitionAnimation()
         elif self.animationStatus==-1:
             self.disparitionAnimation()
+
+        if self.type == "airport_full":
+            self.notification_timer += self.screen.get_delta_time() / 1000 
