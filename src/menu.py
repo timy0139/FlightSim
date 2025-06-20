@@ -14,6 +14,15 @@ class Menu:
         self.airportManager = airportManager
         self.countryManager = countryManager
         self.player = player
+
+        self.loadingTimer = 0.0
+
+        self.logo_image = pygame.image.load("../assets/graphics/logo/logo.png")
+        self.logo_size = 512
+        self.logo_image = pygame.transform.scale(self.logo_image, (self.logo_size, self.logo_size))
+        self.bg_position = 0
+        self.logo_rect = pygame.Rect((utils.SCREEN_WIDTH-self.logo_size)//2, (utils.SCREEN_HEIGHT-self.logo_size)//2, self.logo_size, self.logo_size)
+
         self.BG = pygame.image.load("../assets/graphics/fond3.png")
         self.bg_height = utils.SCREEN_HEIGHT
         self.bg_width = self.bg_height*3420/1024
@@ -34,7 +43,6 @@ class Menu:
         self.bg_save_height = 1024*self.bg_save_width/1536
         self.bg_save = pygame.transform.scale(self.bg_save, (self.bg_save_width, self.bg_save_height))
         self.backgroud_save_rect = pygame.Rect(0, 0, self.bg_save_width, self.bg_save_height)
-
 
 
         self.avion_height = 255
@@ -123,7 +131,43 @@ class Menu:
 
     def get_font(self, size):
         return pygame.font.Font(self.font_path, size)
+    
 
+    def loadingMenu(self):
+        loadingMenu = True
+        alpha = 0
+        while loadingMenu:
+            loading_delay = 5
+            self.loadingTimer += self.clock.get_time()/1000
+
+            self.display.fill((235, 234, 228))
+
+            if self.loadingTimer < 5:
+                alpha = int(255 * (self.loadingTimer / 5))
+            else:
+                alpha = 255
+
+            logo_opacity = self.logo_image.copy()
+            logo_opacity.set_alpha(alpha)
+            self.display.blit(logo_opacity, self.logo_rect)
+
+           
+
+            if self.loadingTimer > loading_delay:
+                loadingMenu = False
+                return "run"
+
+            
+           
+        
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    sys.exit()
+
+            pygame.display.update()
+            self.clock.tick(60)
+               
     def run(self):
         while self.running:
             self.display.blit(self.ciel, self.ciel_rect)
@@ -132,7 +176,6 @@ class Menu:
             self.display.blit(self.nuage3, self.nuage3_rect)
             self.display.blit(self.nuage4, self.nuage4_rect)
             self.display.blit(self.herbe, self.herbe_rect)
-
             self.display.blit(self.BG, self.backgroud_rect)
 
 
@@ -191,10 +234,13 @@ class Menu:
             self.clock.tick(60)
 
 
+    
+
+
     def animationPlayGame(self):
         if self.wantPlayGame:
             
-            if self.animationProgress > 0: # ne pas oublier de remetre a 4
+            if self.animationProgress > 4: # ne pas oublier de remetre a 4
 
                 self.animationFinish = True
 
