@@ -57,14 +57,9 @@ class Sql:
         con.close()
 
     @staticmethod
-    def newtouriste(AvionId, AirportId, Destination, Nombre):
+    def newtouriste(data):
         con, cur = Sql.connexion()
-        
-        if AvionId != None:
-            cur.execute(f"INSERT INTO Touristes (Avion, Destination, Nombre) VALUES ('{AvionId}',{Destination.getId()},{Nombre});")
-        if AirportId != None:
-            cur.execute(f"INSERT INTO Touristes (Aeroport, Destination, Nombre) VALUES ({AirportId},{Destination.getId()},{Nombre});")
-
+        cur.executemany("INSERT INTO Touristes (Avion,Aeroport, Destination, Nombre) VALUES (?,?,?,?)",data)          
         con.commit()
         con.close()
 
@@ -76,9 +71,9 @@ class Sql:
         con.close()
 
     @staticmethod
-    def save_argent(player):
+    def save_dataplayer(player, airportManager):
         con, cur = Sql.connexion()
-        cur.execute(f"INSERT INTO Player (Money, Gemmes) VALUES ({player.get_argent()},{player.get_gemme()});")
+        cur.execute(f"INSERT INTO Player (Money, Gemmes, PlayTime, totalGain, totalDepense, NbTourist, NbCountry) VALUES ({player.get_argent()},{player.get_gemme()},{player.getTemps_de_jeu()}, {player.getTotalGain()},{player.getTotalDepense()},{airportManager.getNombreTotalDeTouristeArriveADestination()},{player.get_nb_country_unlock()});")
         con.commit()
         con.close()
 
@@ -129,9 +124,9 @@ class Sql:
         return donnees
     
     @staticmethod
-    def recup_argent():
+    def recup_dataPlayer():
         con, cur = Sql.connexion()
-        cur.execute(f"SELECT Money,Gemmes FROM Player;")
+        cur.execute(f"SELECT * FROM Player;")
         donnees = cur.fetchall()
         con.close()
 
@@ -172,6 +167,12 @@ class Sql:
         cur.execute("DELETE FROM Planes;")
         con.commit()
         con.close()       
+
+    def resetPlayerData():
+        con,cur = Sql.connexion()
+        cur.execute("DELETE FROM Player;")
+        con.commit()
+        con.close()      
         
 
     

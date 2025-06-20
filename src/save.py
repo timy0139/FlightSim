@@ -11,7 +11,7 @@ class Save:
         Save.save_route(airportManager)
         Save.save_planes(airportManager)
         Save.save_touristes(airportManager)
-        Save.save_argent(player)
+        Save.save_dataPlayer(player, airportManager)
         print("Sauvegarde Terminé")
 
     @staticmethod
@@ -19,7 +19,7 @@ class Save:
         for airpo in airportManager.getAirports():
             if airpo.unlock == 1:
                 Sql.unlock_airport(airpo.id)
-                Sql.update_table("Airports", "Level", airpo.level, airpo.id)
+                Sql.update_table("Airports", "Level", airpo.getLevel(), airpo.id)
                 Sql.update_table("Airports", "Remplissage", airpo.getPopulation(), airpo.id)
 
     @staticmethod
@@ -50,18 +50,23 @@ class Save:
 
     @staticmethod
     def save_touristes(airportManager):
+        data = []
         for airp in airportManager.getAirports():
             for tour in airp.getTouristes():
-                Sql.newtouriste(None, airp.getId(), tour.getDestination(), tour.getPopulation())
+                touriste = (None, airp.getId(), tour.getDestination().getId(), tour.getPopulation())
+                data.append(touriste)
+        
 
         for route in airportManager.getRoutes():
             for plan in route.getPlanes():
                 for tour in plan.getTouristes():
-                    Sql.newtouriste(plan.getId(), None, tour.getDestination(), tour.getPopulation())
+                    touriste = (plan.getId(), None, tour.getDestination().getId(), tour.getPopulation())
+                    data.append(touriste)
+        Sql.newtouriste(data)
 
     @staticmethod
-    def save_argent(player):
-        Sql.save_argent(player)
+    def save_dataPlayer(player,airportManager):
+        Sql.save_dataplayer(player,airportManager)
 
 
     @staticmethod
@@ -77,5 +82,7 @@ class Save:
         Sql.resetTouristes()
         #planes
         Sql.resetPlane()
+        #player
+        Sql.resetPlayerData()
 
 

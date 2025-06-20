@@ -54,12 +54,21 @@ class Player:
     def getTemps_de_jeu(self):
         return self.temps_de_jeu
 
-
+    def setTemps_de_jeu(self, value):
+        self.temps_de_jeu = value
     def set_coin(self, value):
         self.argent = value
-
     def set_gemme(self, value):
         self.gemme = value
+
+    def setTotalGain(self, value):
+        self.totalGain = value
+
+    def setTotalDepense(self, value):
+        self.totalDepense = value
+    
+    def setPaysUnlock(self,value):
+        self.nb_country_unlock = value
         
     def get_nb_country_unlock(self):
         return self.nb_country_unlock

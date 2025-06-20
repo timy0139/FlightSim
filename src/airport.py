@@ -66,8 +66,15 @@ class Airport(pygame.sprite.Sprite):
         self.draw()
 
 
+
+    def set_remplissage(self, value):
+        self.population = value
+
     def set_unlock(self):
         self.unlock = 1
+
+    def set_level(self, value):
+        self.level = value
 
     def getHover(self):
         return self.wasHover
