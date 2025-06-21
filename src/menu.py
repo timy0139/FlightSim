@@ -331,11 +331,49 @@ class Menu:
         loadmenu = True
         display = self.screen.get_display()
 
+        save_image_height=216
+
+        save_image1_width=332
+        save_image2_width=335
+        save_image3_width=328
+
+        try:     
+            save1_image = pygame.image.load("../capture/save/map_photo-1.png")
+            save1_image = pygame.transform.scale(save1_image, (save_image1_width*2.3, save_image1_width*2.3))
+            save1_image = save1_image.subsurface((60, 420, save_image1_width, save_image_height))
+        except:
+            save1_image = pygame.Surface((save_image1_width, save_image_height), pygame.SRCALPHA)
+            save1_image.fill((0, 0, 0, 0))
+        
+        try:
+            save2_image = pygame.image.load("../capture/save/map_photo-2.png")
+            save2_image = pygame.transform.scale(save2_image, (save_image2_width*2.3, save_image2_width*2.3))
+            save2_image = save2_image.subsurface((60, 430, save_image2_width, save_image_height))
+        except:
+             save2_image = pygame.Surface((save_image2_width, save_image_height), pygame.SRCALPHA)
+             save2_image.fill((0, 0, 0, 0))
+
+        try:     
+            save3_image = pygame.image.load("../capture/save/map_photo-3.png")
+            save3_image = pygame.transform.scale(save3_image, (save_image3_width*2.3, save_image3_width*2.3))
+            save3_image = save3_image.subsurface((60, 415, save_image3_width, save_image_height))  
+        except:
+            save3_image = pygame.Surface((save_image3_width, save_image_height), pygame.SRCALPHA)
+            save3_image.fill((0, 0, 0, 0))
+
+        save1_image_rect = pygame.Rect(48,313, save_image1_width, save_image_height)
+        save2_image_rect = pygame.Rect(472,313, save_image2_width, save_image_height)
+        save3_image_rect = pygame.Rect(898,313, save_image3_width, save_image_height)
+
         while loadmenu == True:
             self.display.blit(self.bg_save, self.backgroud_save_rect)
             self.display.blit(self.saveText1, self.saveText1_rect)
             self.display.blit(self.saveText2, self.saveText2_rect)
             self.display.blit(self.saveText3, self.saveText3_rect)
+
+            self.display.blit(save1_image, save1_image_rect)
+            self.display.blit(save2_image, save2_image_rect)
+            self.display.blit(save3_image, save3_image_rect)
 
 
             MOUSE_POS = pygame.mouse.get_pos()

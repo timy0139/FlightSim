@@ -171,6 +171,41 @@ class Map:
     
     def getScreen(self):
         return self.screen
+    
+
+    def screen_capture(self, filename):
+        map_width = utils.MAP_WIDTH
+        map_height = utils.MAP_HEIGHT
+      
+        surface = pygame.Surface((map_width, map_height))
+
+        map_data = pyscroll.data.TiledMapData(self.tmx_data)
+        rendu = pyscroll.BufferedRenderer(map_data, (map_width, map_height), clamp_camera=False)
+        rendu.zoom=1
+
+        group = pyscroll.PyscrollGroup(map_layer=rendu, default_layer=2)
+
+        for country in self.countries:
+            if not country.getIsBuy():  
+                group.add(country, layer=1)
+
+        for airport in self.airportManager.getAirports():
+            if airport.show:  
+                group.add(airport, layer=2)
+
+        for route in self.airportManager.getRoutes():
+            if not route.is_temp: 
+                group.add(route, layer=2)
+
+        for route in self.airportManager.getRoutes():
+            for plane in route.getPlanes():
+                group.add(plane, layer=4)
+
+      
+        group.update()
+        group.draw(surface)
+
+        pygame.image.save(surface, filename)
 
     def update(self):
         self.group.update()

@@ -12,6 +12,9 @@ class Save:
         Save.save_planes(airportManager, activePlayer)
         Save.save_touristes(airportManager, activePlayer)
         Save.save_dataPlayer(player, airportManager,activePlayer)
+
+        player.game.map.screen_capture(f"../capture/save/map_photo-{activePlayer}.png")
+
         print("Sauvegarde Terminé")
 
     @staticmethod
