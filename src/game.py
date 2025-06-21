@@ -18,7 +18,7 @@ from countryManager import CountryManager
 from notification import Notification
 import random
 from statisticsMenu import StatisticsMenu
-
+import datetime
 
 class Game:
     def __init__(self):
@@ -63,11 +63,13 @@ class Game:
 
         
         self.notification = Notification(self.screen, "tuto", [
-            {"Titre": "Bienvenue !",               "Suivant":True,    "Texte":"Bienvenue sur FlightSim !\nJe suis votre guide pour\ncette aventure !"},
-            {"Titre": "Achetez un pays",           "Suivant":False,   "Texte":"Cliquez sur un pays pour commencer.\nPuis, achetez le"},
-            {"Titre": "Développez vos aéroports",  "Suivant":False,   "Texte":"Cliquez sur un aéroports \nLes touristes arrivent automatiquement\nselon sa réputation (étoiles) et son niveau"}, 
+            {"Titre": "Bienvenue !",               "Suivant":True,    "Texte": "Bienvenue sur FlightSim !\nJe suis votre guide pour\ncette aventure !"},
+            {"Titre": "Achetez un pays",           "Suivant":False,   "Texte": "Cliquez sur un pays pour commencer.\nPuis, achetez le"},
+            {"Titre": "Développez vos aéroports",  "Suivant":False,   "Texte": "Cliquez sur un aéroports \nLes touristes arrivent automatiquement\nselon sa réputation (étoiles) et son niveau"}, 
+            {"Titre": "Quitter un menu",           "Suivant":True,    "Texte": "Pour quitter le menu,\ncliqué a coté de son interface"},
             {"Titre": "Créez une ligne de vol",    "Suivant":False,   "Texte": "Reliez 2 aeroports en cliquant sur l'un\nPuis en maintenant le clique gauche vers l'autre\nValidez pour créer pour première ligne de vol."} ,
             {"Titre": "Améliorez vos avions",      "Suivant":False,   "Texte": "Cliquez sur une ligne de vol.\nSélectionnez un avion. Cliquez sur le bouton\nen bas à droite pour l'améliorer."},
+            {"Titre": "Capture d'ecran",           "Suivant":True,    "Texte": "Vous pouvez effectuer une capture\nd'écran de la totalité de\nvotre carte en appuyant sur P"},
             {                                      "Suivant":True,    "Texte": "Bon vol sur FlightSim !"}
 
             ], animationStatus=1
@@ -260,6 +262,14 @@ class Game:
 
 
             elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_p:
+                    if self.notification and self.notification.getType() == "tuto":
+                        if self.notification.getPage() ==7:
+                            self.notification.incrementPage()
+
+                    date = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+                    filename = f"screenshot_{date}"
+                    self.map.screen_capture(f"../capture/screenshot/{filename}.png")
                 if event.key == pygame.K_SPACE:
                     self.pause = not self.pause
                     #result = self.menu.pause_menu()
@@ -268,25 +278,32 @@ class Game:
                     #    self.run()
                 if event.key == pygame.K_ESCAPE:
                     # Gestion de plane_menu
-                    if self.plane_menu:
-                        self.plane_menu = None
-                        if self.route_menu:
-                            self.route_menu.setShow(True)  # On réaffiche le menu route
-                    # Gestion de route_menu
-                    elif self.route_menu:
-                        self.route_menu.setShow(False)
-                        if not self.route_menu.wasBuy and self.routeASave:  
-                            self.map.group.remove(self.routeASave[0])
-                            self.routeASave = None
-                        self.route_menu = None
-                        self.isHudShow = False
-                        #
-                        # bug ici, verifier si la route a ete acheté et si c'est pas le cas, supprimer la route
-                        # # ligne environ 137/145
-                    # Gestion de airport_menu
-                    elif self.airport_menu:
-                        self.airport_menu = None
-                        self.isHudShow = False
+                    if self.isHudShow:
+                        if self.plane_menu:
+                            self.plane_menu = None
+                            if self.route_menu:
+                                self.route_menu.setShow(True)  # On réaffiche le menu route
+                        # Gestion de route_menu
+                        elif self.route_menu:
+                            self.route_menu.setShow(False)
+                            if not self.route_menu.wasBuy and self.routeASave:  
+                                self.map.group.remove(self.routeASave[0])
+                                self.routeASave = None
+                            self.route_menu = None
+                            self.isHudShow = False
+                            #
+                            # bug ici, verifier si la route a ete acheté et si c'est pas le cas, supprimer la route
+                            # # ligne environ 137/145
+                        # Gestion de airport_menu
+                        elif self.airport_menu:
+                            self.airport_menu = None
+                            self.isHudShow = False
+
+                        elif self.country_menu:
+                            self.country_menu = None
+                            self.isHudShow = False
+                    else:
+                        self.pause = not self.pause
 
                 if event.key == pygame.K_RETURN:
                     if self.route_menu and self.route_menu.show == True:
@@ -640,9 +657,12 @@ class Game:
         elif currentPage==3:
             if self.isHudShow and self.airport_menu:
                 self.notification.incrementPage()
-        elif currentPage == 4 and self.airportManager.getNumberOfCreatedRoutes()==1:
+        elif currentPage == 4:
+            if not self.isHudShow:
+                self.notification.incrementPage()
+        elif currentPage == 5 and self.airportManager.getNumberOfCreatedRoutes()==1:
             self.notification.incrementPage()
-        elif currentPage == 5:
+        elif currentPage == 6:
             # on recupere les routes et on regarde si il y a un avion de niveau 2
             for route in self.airportManager.getRoutes():
                 for plane in route.getPlanes():

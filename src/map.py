@@ -191,7 +191,7 @@ class Map:
 
         for airport in self.airportManager.getAirports():
             if airport.show:  
-                group.add(airport, layer=2)
+                group.add(airport, layer=3)
 
         for route in self.airportManager.getRoutes():
             if not route.is_temp: 

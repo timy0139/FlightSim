@@ -492,9 +492,10 @@ class Menu:
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_SPACE:
                         return "play"
+                    elif event.key == pygame.K_ESCAPE:
+                        return "play"
                     
                 if event.type == pygame.MOUSEBUTTONUP:
-
                     
                     if event.button == 1 :
                         
