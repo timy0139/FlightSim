@@ -114,6 +114,24 @@ class Menu:
         self.nuage4_xpos = 40
         self.nuage4_rect = pygame.Rect(self.nuage4_xpos,132, self.nuage4_width,self.nuage4_height)
 
+
+
+        # menu de sauvegarde, initialisation
+        self.font = pygame.font.Font("../assets/fonts/font.ttf", 22)
+        self.saveText1 = self.font.render("Sauvergarde 1", True, (255,255,255))
+        self.saveText2 = self.font.render("Sauvegarde 2", True, (255,255,255))
+        self.saveText3 = self.font.render("Sauvegarde 3", True, (255,255,255))
+        self.saveText1_rect = self.saveText1.get_rect(center=(215, 275))
+        self.saveText2_rect = self.saveText2.get_rect(center=(640, 275))
+        self.saveText3_rect = self.saveText3.get_rect(center=(1070, 275))
+
+
+        self.wantPlayGameSave = None
+
+
+
+
+
         self.wantPlayGame = False # quand le joueur appuie sur le bouton jouer, on veut lancer une animation
         self.animationStarted = False
         self.animationProgress = 0.0 # temps depuis le temps que l'animation est a commencer
@@ -138,12 +156,12 @@ class Menu:
         loadingMenu = True
         alpha = 0
         while loadingMenu:
-            loading_delay = 5
+            loading_delay = utils.SPLASH_SCREEN_DURATION
             self.loadingTimer += self.clock.get_time()/1000
 
             self.display.fill((235, 234, 228))
 
-            if self.loadingTimer < 5:
+            if self.loadingTimer < utils.SPLASH_SCREEN_DURATION:
                 alpha = int(255 * (self.loadingTimer / 5))
             else:
                 alpha = 255
@@ -241,7 +259,7 @@ class Menu:
     def animationPlayGame(self):
         if self.wantPlayGame:
             
-            if self.animationProgress > 4: # ne pas oublier de remetre a 4
+            if self.animationProgress > utils.START_ANIMATION: # ne pas oublier de remetre a 4
 
                 self.animationFinish = True
 
@@ -346,6 +364,10 @@ class Menu:
 
         while loadmenu == True:
             self.display.blit(self.bg_save, self.backgroud_save_rect)
+            self.display.blit(self.saveText1, self.saveText1_rect)
+            self.display.blit(self.saveText2, self.saveText2_rect)
+            self.display.blit(self.saveText3, self.saveText3_rect)
+
 
             MOUSE_POS = pygame.mouse.get_pos()
 
@@ -353,8 +375,15 @@ class Menu:
             BACK_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"), width=300, height=300*32/112, pos=(135,50),
                      text_input="RETOUR", font=self.get_font(22), base_color="#000000", hovering_color="#333333")
             
+            LOAD_1 = Button(image=pygame.image.load("../assets/images/hud/skipButton.png"), width=190, height=180*16/38, pos=(215,580),
+                     text_input="CHARGER", font=self.get_font(18), base_color="#000000", hovering_color="#333333")
+            LOAD_2 = Button(image=pygame.image.load("../assets/images/hud/skipButton.png"), width=190, height=180*16/38, pos=(640,580),
+                     text_input="CHARGER", font=self.get_font(18), base_color="#000000", hovering_color="#333333")
+            LOAD_3 = Button(image=pygame.image.load("../assets/images/hud/skipButton.png"), width=190, height=180*16/38, pos=(1070,580),
+                     text_input="CHARGER", font=self.get_font(18), base_color="#000000", hovering_color="#333333")
+            
 
-            for button in [BACK_BUTTON]:
+            for button in [BACK_BUTTON, LOAD_1, LOAD_2, LOAD_3]:
                 button.changeColor(MOUSE_POS)
                 button.update(self.display)
                 
@@ -367,6 +396,21 @@ class Menu:
                         if BACK_BUTTON.checkForInput(MOUSE_POS):
                             loadmenu=False
                             return 
+                        if LOAD_1.checkForInput(MOUSE_POS):
+                            loadmenu=False
+                            self.wantPlayGameSave=1
+                            self.wantPlayGame = True
+                            Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen, 1)
+                        if LOAD_2.checkForInput(MOUSE_POS):
+                            loadmenu=False
+                            self.wantPlayGameSave=2
+                            self.wantPlayGame = True
+                            Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen, 2)
+                        if LOAD_3.checkForInput(MOUSE_POS):
+                            loadmenu=False
+                            self.wantPlayGameSave=3
+                            self.wantPlayGame = True
+                            Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen, 3)
 
                 
             
@@ -374,6 +418,7 @@ class Menu:
             self.screen.get_display().blit(self.cursor_image, mouse_pos)
             pygame.display.update()
             self.clock.tick(60)
+
 
     def pause_menu(self):
         paused = True
