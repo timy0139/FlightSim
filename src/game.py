@@ -58,6 +58,10 @@ class Game:
 
         # creation du tuto
         # suivant = False, cela signifie que on peut pas aller sur la box de dialogue suivante, il faut réaliser la mission
+        
+
+
+        
         self.notification = Notification(self.screen, "tuto", [
             {"Titre": "Bienvenue !",               "Suivant":True,    "Texte":"Bienvenue sur FlightSim !\nJe suis votre guide pour\ncette aventure !"},
             {"Titre": "Achetez un pays",           "Suivant":False,   "Texte":"Cliquez sur un pays pour commencer.\nPuis, achetez le"},
@@ -68,6 +72,7 @@ class Game:
 
             ], animationStatus=1
         )
+
 
         # menu des statistiques :
         self.statistics = StatisticsMenu(self.screen, self.player, self.airportManager)
@@ -643,6 +648,21 @@ class Game:
                 for plane in route.getPlanes():
                     if plane.getLevel() >= 2:
                         self.notification.incrementPage()
+
+    def besoinTutoNotifOnLoad(self):
+        besoinTuto = True
+        for route in self.airportManager.getRoutes():
+            for plane in route.getPlanes():
+                if plane.getLevel() >= 2:
+                    besoinTuto = False
+
+        if not besoinTuto:
+            self.notification = Notification(self.screen, "rejoint", [
+                {"Titre": "Bienvenue !",               "Suivant":True,    "Texte":"Content de vous revoir\n sur FlightSim !\n"},
+                ], animationStatus=1
+            )
+
+
     
     def run(self):
         #while self.running == False:
@@ -661,6 +681,7 @@ class Game:
             action = self.menu.run()
             if action == "play":
                 self.running = True
+                self.besoinTutoNotifOnLoad()
                 #print(self.loading)
             if action == "quit":
                 sys.exit()
@@ -675,6 +696,10 @@ class Game:
                         self.pause = False
                     elif result == "pause":
                         self.pause = True
+                    elif result == "Load":
+                        self.besoinTutoNotifOnLoad()
+                        self.pause = False
+
                     else:
                         self.pause = False
 
