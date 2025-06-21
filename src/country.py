@@ -61,6 +61,9 @@ class Country(pygame.sprite.Sprite):
     def set_unlock(self):
         self.unlock = 1
 
+    def set_lock(self):
+        self.unlock = 0
+
     def setUpCountryText(self):
         co_textx, co_texty =self.coText[0]-self.co[0], self.coText[1]-self.co[1]
         rotation = self.coText[2]

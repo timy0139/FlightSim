@@ -40,6 +40,9 @@ class AirportManager:
     def resetRoutes(self):
         self.routes = []
         
+    def resetAirports(self):
+        self.airports=[]
+        
     def getRoutes(self):
         return self.routes
     

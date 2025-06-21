@@ -15,7 +15,7 @@ class Menu:
         self.airportManager = airportManager
         self.countryManager = countryManager
         self.player = player
-
+    
         self.loadingTimer = 0.0
 
         self.logo_image = pygame.image.load("../assets/graphics/logo/logo.png")
