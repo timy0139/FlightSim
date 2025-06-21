@@ -237,7 +237,7 @@ class Menu:
                             if QUIT_BUTTON.checkForInput(MENU_MOUSE_POS):
                                 return "quit"
                             if LOAD_BUTTON.checkForInput(MENU_MOUSE_POS):
-                                return self.load_menu()
+                                return self.load_menu(type="Load")
                         
             if self.wantPlayGame:
                 self.animationPlayGame()
@@ -358,7 +358,7 @@ class Menu:
             pygame.display.update()
             self.clock.tick(60)
 
-    def load_menu(self):
+    def load_menu(self,type="load", pause=""):
         loadmenu = True
         display = self.screen.get_display()
 
@@ -395,22 +395,42 @@ class Menu:
                     if event.button == 1 :
                         if BACK_BUTTON.checkForInput(MOUSE_POS):
                             loadmenu=False
+                            if pause=="pause":
+                                return "pause"
                             return 
                         if LOAD_1.checkForInput(MOUSE_POS):
                             loadmenu=False
                             self.wantPlayGameSave=1
                             self.wantPlayGame = True
-                            Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen, 1)
+                            if type == "Load":
+                                Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen, 1)
+                                return "Load"
+                            elif type == "Save":
+                                Save.Save_all(self.airportManager, self.countryManager, self.player, 1)
+                                return "Save"
+                            
                         if LOAD_2.checkForInput(MOUSE_POS):
                             loadmenu=False
                             self.wantPlayGameSave=2
                             self.wantPlayGame = True
-                            Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen, 2)
+                            if type == "Load":
+                                Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen, 2)
+                                return "Load"
+                            elif type == "Save":
+                                Save.Save_all(self.airportManager, self.countryManager, self.player, 2)
+                                return "Save"
+
                         if LOAD_3.checkForInput(MOUSE_POS):
                             loadmenu=False
                             self.wantPlayGameSave=3
                             self.wantPlayGame = True
-                            Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen, 3)
+                            if type == "Load":
+                                Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen, 3)
+                                return "Load"
+                            elif type == "Save":
+                                Save.Save_all(self.airportManager, self.countryManager, self.player, 3)
+                                return "Save"
+
 
                 
             
@@ -453,18 +473,27 @@ class Menu:
                 if event.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
+
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_SPACE:
+                        return "play"
+                    
                 if event.type == pygame.MOUSEBUTTONUP:
+
+                    
                     if event.button == 1 :
                         
                         if CONTINUE_BUTTON.checkForInput(PAUSE_MOUSE_POS):
-                            paused = False  # Reprendre le jeu
+                            return "play"
                         if BACK_TO_MENU_BUTTON.checkForInput(PAUSE_MOUSE_POS):
                             return "menu"  # Retourner au menu principal
                         if SAVE_BUTTON.checkForInput(PAUSE_MOUSE_POS):
-                            Save.Save_all(self.airportManager, self.countryManager, self.player, self.activePlayer)
+                            #Save.Save_all(self.airportManager, self.countryManager, self.player, self.activePlayer)
+                            return self.load_menu(pause="pause", type="Save")
                         if LOAD_BUTTON.checkForInput(PAUSE_MOUSE_POS):
-                            print("chargement des données")
-                            Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen, self.activePlayer)
+                            #print("chargement des données")
+                            #Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen, self.activePlayer)
+                            return self.load_menu(pause="pause", type="Load")
 
 
             

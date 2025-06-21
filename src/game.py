@@ -76,6 +76,10 @@ class Game:
 
         self.cursor_image = pygame.transform.scale(self.cursor_image, (32, 32))  
         pygame.mouse.set_visible(False)
+
+
+
+        self.pause = False
         
 
     def get_width(self):
@@ -252,10 +256,11 @@ class Game:
 
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
-                    result = self.menu.pause_menu()
-                    if result == "menu":
-                        self.running = False
-                        self.run()
+                    self.pause = not self.pause
+                    #result = self.menu.pause_menu()
+                    #if result == "menu":
+                    #    self.running = False
+                    #    self.run()
                 if event.key == pygame.K_ESCAPE:
                     # Gestion de plane_menu
                     if self.plane_menu:
@@ -656,6 +661,16 @@ class Game:
 
         while self.running == True and self.loading == False:
             if self.running:
+                if self.pause:
+                    result = self.menu.pause_menu()
+                    #print(result)
+                    if result == "play":
+                        self.pause = False
+                    elif result == "pause":
+                        self.pause = True
+                    else:
+                        self.pause = False
+
                 self.handle_events()
                 self.map.update()
                 self.player.update()
