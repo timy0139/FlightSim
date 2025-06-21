@@ -212,14 +212,14 @@ class Menu:
                                  text_input="JOUER", font=self.get_font(26), base_color="#000000", hovering_color="#333333")
             LOAD_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"),width=300, height=300*32/112, pos=(640, 430),
                                  text_input="CHARGER", font=self.get_font(26), base_color="#000000", hovering_color="#333333")
-            OPTIONS_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"),width=300, height=300*32/112, pos=(640, 630),
-                                    text_input="OPTIONS", font=self.get_font(26), base_color="#000000", hovering_color="#333333")
+            #OPTIONS_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"),width=300, height=300*32/112, pos=(640, 630),
+            #                     text_input="OPTIONS", font=self.get_font(26), base_color="#000000", hovering_color="#333333")
             QUIT_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"), width=300, height=300*32/112, pos=(1145, 670),
                                  text_input="QUITTER", font=self.get_font(26), base_color="#000000", hovering_color="#333333")
             
 
             if not self.wantPlayGame:
-                for button in [PLAY_BUTTON,LOAD_BUTTON, OPTIONS_BUTTON, QUIT_BUTTON]:
+                for button in [PLAY_BUTTON,LOAD_BUTTON, QUIT_BUTTON]:
                     button.changeColor(MENU_MOUSE_POS)
                     button.update(self.display)
 
@@ -232,8 +232,6 @@ class Menu:
                         if not self.wantPlayGame:
                             if PLAY_BUTTON.checkForInput(MENU_MOUSE_POS):
                                 self.wantPlayGame = True
-                            if OPTIONS_BUTTON.checkForInput(MENU_MOUSE_POS):
-                                return self.options()
                             if QUIT_BUTTON.checkForInput(MENU_MOUSE_POS):
                                 return "quit"
                             if LOAD_BUTTON.checkForInput(MENU_MOUSE_POS):
@@ -328,35 +326,6 @@ class Menu:
 
 
 
-
-    def options(self):
-        while True:
-            OPTIONS_MOUSE_POS = pygame.mouse.get_pos()
-            self.display.fill("white")
-
-            Options_text = self.get_font(45).render("This is the OPTIONS screen.", True, "Black")
-            Option_rect = Options_text.get_rect(center=(640, 260))
-            self.display.blit(Options_text, Option_rect)
-
-            Option_back = Button(image=pygame.image.load("../assets/images/buttonMenu.png"), width=300, height=300*32/112, pos=(640, 400),
-                                 text_input="OPTIONS", font=self.get_font(50), base_color="#d7fcd4", hovering_color="White")
-            Option_back.changeColor(OPTIONS_MOUSE_POS)
-            Option_back.update(self.display)
-
-            for event in pygame.event.get():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    sys.exit()
-                if event.type == pygame.MOUSEBUTTONUP:
-                    if event.button == 1 :
-                        if Option_back.checkForInput(OPTIONS_MOUSE_POS):
-                            return None
-                        
-
-            mouse_pos = (pygame.mouse.get_pos()[0]-6,pygame.mouse.get_pos()[1]-6)
-            self.screen.get_display().blit(self.cursor_image, mouse_pos)
-            pygame.display.update()
-            self.clock.tick(60)
 
     def load_menu(self,type="Load", pause=""):
         loadmenu = True
