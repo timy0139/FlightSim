@@ -26,9 +26,11 @@ class Load:
             country.set_lock()
             country.update()
         player.setPaysUnlock(0)
+
         airportsManager.resetRoutes()
         airportsManager.resetAirports()
         countryManager.resetCountries()
+
 
         Load.loadCountry(countryManager, player, activePlayer)
         Load.loadAirports(airportsManager, activePlayer)
@@ -44,13 +46,16 @@ class Load:
         idToUnlock = []
         for id in idUnlock:
             idToUnlock.append(id[0])
-        countryList = countryManager.getCountries()
+        countryList = countryManager.getCountries() 
+
         for country in countryList:
             if country.get_id() in idToUnlock:
                 idToUnlock.remove(country.get_id())
-                country.setIsBuy(True) 
+                country.setIsBuy(True)
                 country.set_unlock()
                 player.new_country()
+
+
     
     @staticmethod
     def loadAirports(airportsManager, activePlayer):
@@ -112,7 +117,7 @@ class Load:
                             lieu = plane
             
 
-            print("destination", dest)
+            #print("destination", dest)
             tour = TouristGroup(tourist[4], dest)
             lieu.addTouriste(tour)   
 

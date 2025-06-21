@@ -41,7 +41,9 @@ class AirportManager:
         self.routes = []
         
     def resetAirports(self):
-        self.airports=[]
+        self.matriceRoutes= []
+        self.matriceDistance = []
+        self.unloackedAirports=[]
         
     def getRoutes(self):
         return self.routes
