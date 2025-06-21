@@ -90,6 +90,7 @@ class Load:
         for avion in data:
             for route in airportsManager.getRoutes():
                 if route.getId() == avion[2]:
+                    
                     plane = Plane(avion[0],route, dir= avion[3], nbTourist=avion[4], level=avion[5], player=player, screen=screen)
                     map.group.add(plane, layer=4)
         

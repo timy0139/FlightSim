@@ -358,7 +358,7 @@ class Menu:
             pygame.display.update()
             self.clock.tick(60)
 
-    def load_menu(self,type="load", pause=""):
+    def load_menu(self,type="Load", pause=""):
         loadmenu = True
         display = self.screen.get_display()
 
@@ -374,14 +374,22 @@ class Menu:
 
             BACK_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"), width=300, height=300*32/112, pos=(135,50),
                      text_input="RETOUR", font=self.get_font(22), base_color="#000000", hovering_color="#333333")
-            
-            LOAD_1 = Button(image=pygame.image.load("../assets/images/hud/skipButton.png"), width=190, height=180*16/38, pos=(215,580),
-                     text_input="CHARGER", font=self.get_font(18), base_color="#000000", hovering_color="#333333")
-            LOAD_2 = Button(image=pygame.image.load("../assets/images/hud/skipButton.png"), width=190, height=180*16/38, pos=(640,580),
-                     text_input="CHARGER", font=self.get_font(18), base_color="#000000", hovering_color="#333333")
-            LOAD_3 = Button(image=pygame.image.load("../assets/images/hud/skipButton.png"), width=190, height=180*16/38, pos=(1070,580),
-                     text_input="CHARGER", font=self.get_font(18), base_color="#000000", hovering_color="#333333")
-            
+
+            if type == "Load":
+                LOAD_1 = Button(image=pygame.image.load("../assets/images/hud/skipButton.png"), width=190, height=180*16/38, pos=(215,580),
+                        text_input="CHARGER", font=self.get_font(18), base_color="#000000", hovering_color="#333333")
+                LOAD_2 = Button(image=pygame.image.load("../assets/images/hud/skipButton.png"), width=190, height=180*16/38, pos=(640,580),
+                        text_input="CHARGER", font=self.get_font(18), base_color="#000000", hovering_color="#333333")
+                LOAD_3 = Button(image=pygame.image.load("../assets/images/hud/skipButton.png"), width=190, height=180*16/38, pos=(1070,580),
+                        text_input="CHARGER", font=self.get_font(18), base_color="#000000", hovering_color="#333333")
+            else:
+                LOAD_1 = Button(image=pygame.image.load("../assets/images/hud/skipButton.png"), width=240, height=180*16/38, pos=(215,580),
+                        text_input="ENREGISTRER", font=self.get_font(18), base_color="#000000", hovering_color="#333333")
+                LOAD_2 = Button(image=pygame.image.load("../assets/images/hud/skipButton.png"), width=240, height=180*16/38, pos=(640,580),
+                        text_input="ENREGISTRER", font=self.get_font(18), base_color="#000000", hovering_color="#333333")
+                LOAD_3 = Button(image=pygame.image.load("../assets/images/hud/skipButton.png"), width=240, height=180*16/38, pos=(1070,580),
+                        text_input="ENREGISTRER", font=self.get_font(18), base_color="#000000", hovering_color="#333333")
+
 
             for button in [BACK_BUTTON, LOAD_1, LOAD_2, LOAD_3]:
                 button.changeColor(MOUSE_POS)

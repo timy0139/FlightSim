@@ -245,7 +245,7 @@ class Notification:
                 if self.textList != self.listeText_show: # si on a pas fini d'afficher le texte
                     # alors on a fini
                     self.listeText_show = self.textList
-                elif self.type == "airport_full":
+                if self.type == "airport_full":
                     
                     self.wantGoToAirport = True
 

@@ -294,7 +294,9 @@ class Game:
                                 self.save_route()
                         if self.route_menu.wasBuy and self.route_menu.wantBuyNewPlane:
                             if self.player.depense(self.route_menu.plane_price[self.route_menu.route.getNumberOfPlanes()+1]):
-                                plane = Plane(self.route_menu.route, screen=self.screen, player=self.player)
+                                route = self.route_menu.route
+                                id = str(route.start_airport.getName())+str(route.end_airport.getName())+str(len(route.getPlanes())+1)
+                                plane = Plane(id, route, screen=self.screen, player=self.player)
                                 self.map.group.add(plane, layer=4)
                                 self.route_menu.wantBuyNewPlane = False
                         elif self.route_menu.route.getNumberOfPlanes() == 5:
@@ -443,7 +445,7 @@ class Game:
         for airport in self.airportFull:
             if airport.population < airport.capacity[airport.level]:
                 self.airportFull.remove(airport)
-                
+
         if self.airportFull and (not self.notification or self.notification.getType() == "tuto") and self.timer >= 2:
             airport = random.choice(self.airportFull)
             animStat = 1 if not self.statistics.getShow() else 3

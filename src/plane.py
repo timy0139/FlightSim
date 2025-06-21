@@ -45,7 +45,7 @@ class Plane(pygame.sprite.Sprite):
         self.startAirPort = route.start_airport # aeroport de depart
         self.endAirPort = route.end_airport # aeroport d'arrivé
 
-        self.level = 1 # niveau de l'avion maximal
+        self.level = level # niveau de l'avion maximal
         self.levelMax = 7 # niveau de l'avion minimum
 
         if Plane.rotation_cache_liste == []:
