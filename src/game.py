@@ -703,49 +703,50 @@ class Game:
                     else:
                         self.pause = False
 
-                self.handle_events()
-                self.map.update()
-                self.player.update()
-                if self.airport_menu:
-                  self.airport_menu.update()
-                if self.route_menu:
-                    self.route_menu.update()
-                if self.plane_menu:
-                    self.plane_menu.update()
-                if self.country_menu:
-                    self.country_menu.update()
-
-                if self.notification:
-                    self.timer = 0.0
-                    self.notification.update()
-
-                    if self.notification.getType() == "tuto":
-                        self.updateTuto()
-
-                    if self.notification.getType() == "airport_full":
-                        if self.notification.getNotification_timer() >= self.notification.getDuration():
-                            self.notification.animationStatus = -1 # a faire apres le merge, si les statistiques sont montrés, c'est l'animation -2
-
-                    if not self.notification.getShow():
-                            self.notification = None
-
                 else:
-                    self.timer += self.screen.get_delta_time()/1000
-
-                self.airport_is_full()
-
-
-                if self.statistics:
-                    self.statistics.update()
+                    self.handle_events()
+                    self.map.update()
+                    self.player.update()
+                    if self.airport_menu:
+                        self.airport_menu.update()
+                    if self.route_menu:
+                        self.route_menu.update()
+                    if self.plane_menu:
+                        self.plane_menu.update()
+                    if self.country_menu:
+                        self.country_menu.update()
 
                     if self.notification:
-                        if self.statistics.getAnimationStatus()==1:
+                        self.timer = 0.0
+                        self.notification.update()
+
+                        if self.notification.getType() == "tuto":
+                            self.updateTuto()
+
+                        if self.notification.getType() == "airport_full":
+                            if self.notification.getNotification_timer() >= self.notification.getDuration():
+                                self.notification.animationStatus = -1 # a faire apres le merge, si les statistiques sont montrés, c'est l'animation -2
+
+                        if not self.notification.getShow():
+                                self.notification = None
+
+                    else:
+                        self.timer += self.screen.get_delta_time()/1000
+
+                    self.airport_is_full()
+
+
+                    if self.statistics:
+                        self.statistics.update()
+
+                        if self.notification:
+                            if self.statistics.getAnimationStatus()==1:
+                            
+                                self.notification.setAnimationStatus(2)
+                            if self.statistics.getAnimationStatus()==-1:
+                            
+                                self.notification.setAnimationStatus(-2)
                         
-                            self.notification.setAnimationStatus(2)
-                        if self.statistics.getAnimationStatus()==-1:
-                        
-                            self.notification.setAnimationStatus(-2)
-                    
 
                 mouse_pos = (pygame.mouse.get_pos()[0]-6,pygame.mouse.get_pos()[1]-6)
                 self.screen.get_display().blit(self.cursor_image, mouse_pos)
