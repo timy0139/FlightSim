@@ -241,11 +241,8 @@ class Notification:
             
           
             if self.backgroud_rect.collidepoint(mouse_pos):
-            
-                if self.textList != self.listeText_show: # si on a pas fini d'afficher le texte
-                    # alors on a fini
-                    self.listeText_show = self.textList
-                elif self.type == "airport_full":
+
+                if self.type == "airport_full":
                     
                     self.wantGoToAirport = True
 
@@ -254,7 +251,11 @@ class Notification:
                     self.initZoom = self.args[1].getZoom()
 
                     #self.args[1].camera(self.args[0].x, self.args[0].y)
-                    
+            
+                if self.textList != self.listeText_show: # si on a pas fini d'afficher le texte
+                    # alors on a fini
+                    self.listeText_show = self.textList
+                
                     
                 else:# sinon, on passe a la page suivant
                     if self.allText[self.page-1]["Suivant"] == True:

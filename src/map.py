@@ -58,6 +58,7 @@ class Map:
 
     def camera(self, x, y, zoom):
         self.scroll_pos = [x, y]
+        self.zoom_level = zoom
         self.map_layer.zoom = zoom
         self.group.center((x, y))
 

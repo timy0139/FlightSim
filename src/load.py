@@ -11,6 +11,8 @@ class Load:
         
         for airport in airportsManager.getAirports():
             airport.resetTourist()
+            airport.set_lock()
+            airport.setShow(False)
 
         for route in airportsManager.getRoutes():
 
@@ -19,7 +21,16 @@ class Load:
             route.resetPlane()
             map.group.remove(route)
 
+        for country in countryManager.getCountries():
+            country.setIsBuy(False)
+            country.set_lock()
+            country.update()
+        player.setPaysUnlock(0)
+
         airportsManager.resetRoutes()
+        airportsManager.resetAirports()
+        countryManager.resetCountries()
+
 
         Load.loadCountry(countryManager, player, activePlayer)
         Load.loadAirports(airportsManager, activePlayer)
@@ -35,13 +46,16 @@ class Load:
         idToUnlock = []
         for id in idUnlock:
             idToUnlock.append(id[0])
-        countryList = countryManager.getCountries()
+        countryList = countryManager.getCountries() 
+
         for country in countryList:
             if country.get_id() in idToUnlock:
                 idToUnlock.remove(country.get_id())
-                country.setIsBuy(True) 
+                country.setIsBuy(True)
                 country.set_unlock()
                 player.new_country()
+
+
     
     @staticmethod
     def loadAirports(airportsManager, activePlayer):
@@ -76,6 +90,7 @@ class Load:
         for avion in data:
             for route in airportsManager.getRoutes():
                 if route.getId() == avion[2]:
+                    
                     plane = Plane(avion[0],route, dir= avion[3], nbTourist=avion[4], level=avion[5], player=player, screen=screen)
                     map.group.add(plane, layer=4)
         
@@ -102,6 +117,8 @@ class Load:
                         if plane.getId() == tourist[0]:
                             lieu = plane
             
+
+            #print("destination", dest)
             tour = TouristGroup(tourist[4], dest)
             lieu.addTouriste(tour)   
 

@@ -1,11 +1,10 @@
 from country import Country
 
 
-
 class CountryManager:
 
     def __init__(self):
-        self.countries = []
+        self.countries:list[Country] = []
 
 
     def getCountries(self):
@@ -15,4 +14,10 @@ class CountryManager:
         self.countries.append(country)
 
     def resetCountries(self):
-        self.countries = []
+
+        for country in self.countries:
+            country.setIndexAirport(0)
+            country.setIsBuy(False)
+            country.resetRect()
+
+            country.set_lock()

@@ -32,12 +32,11 @@ def load_airports(screen, group, airportManager, map, activePlayer):
     for airport in airports:
                             # id         x             y      screen   name        country_name
         #print(airport)
-
+        #if airport[3] != "Keflavik": # finalement, ca faisait tout bugger
         aeroport = Airport(airport[0],airport[1], airport[2], screen, airport[3], airport[4], airportManager)
         airportName = AirportName(screen=screen, map=map ,airport=aeroport, isShow=True) # affichage du nom de l'aeroport
 
-
         group.add(aeroport, layer=3)
         group.add(airportName)
-
+    
         airportManager.addAirport(aeroport)

@@ -15,7 +15,7 @@ class Menu:
         self.airportManager = airportManager
         self.countryManager = countryManager
         self.player = player
-
+    
         self.loadingTimer = 0.0
 
         self.logo_image = pygame.image.load("../assets/graphics/logo/logo.png")
@@ -114,6 +114,24 @@ class Menu:
         self.nuage4_xpos = 40
         self.nuage4_rect = pygame.Rect(self.nuage4_xpos,132, self.nuage4_width,self.nuage4_height)
 
+
+
+        # menu de sauvegarde, initialisation
+        self.font = pygame.font.Font("../assets/fonts/font.ttf", 22)
+        self.saveText1 = self.font.render("Sauvergarde 1", True, (255,255,255))
+        self.saveText2 = self.font.render("Sauvegarde 2", True, (255,255,255))
+        self.saveText3 = self.font.render("Sauvegarde 3", True, (255,255,255))
+        self.saveText1_rect = self.saveText1.get_rect(center=(215, 275))
+        self.saveText2_rect = self.saveText2.get_rect(center=(640, 275))
+        self.saveText3_rect = self.saveText3.get_rect(center=(1070, 275))
+
+
+        self.wantPlayGameSave = None
+
+
+
+
+
         self.wantPlayGame = False # quand le joueur appuie sur le bouton jouer, on veut lancer une animation
         self.animationStarted = False
         self.animationProgress = 0.0 # temps depuis le temps que l'animation est a commencer
@@ -138,12 +156,12 @@ class Menu:
         loadingMenu = True
         alpha = 0
         while loadingMenu:
-            loading_delay = 5
+            loading_delay = utils.SPLASH_SCREEN_DURATION
             self.loadingTimer += self.clock.get_time()/1000
 
             self.display.fill((235, 234, 228))
 
-            if self.loadingTimer < 5:
+            if self.loadingTimer < utils.SPLASH_SCREEN_DURATION:
                 alpha = int(255 * (self.loadingTimer / 5))
             else:
                 alpha = 255
@@ -194,14 +212,14 @@ class Menu:
                                  text_input="JOUER", font=self.get_font(26), base_color="#000000", hovering_color="#333333")
             LOAD_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"),width=300, height=300*32/112, pos=(640, 430),
                                  text_input="CHARGER", font=self.get_font(26), base_color="#000000", hovering_color="#333333")
-            OPTIONS_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"),width=300, height=300*32/112, pos=(640, 630),
-                                    text_input="OPTIONS", font=self.get_font(26), base_color="#000000", hovering_color="#333333")
+            #OPTIONS_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"),width=300, height=300*32/112, pos=(640, 630),
+            #                     text_input="OPTIONS", font=self.get_font(26), base_color="#000000", hovering_color="#333333")
             QUIT_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"), width=300, height=300*32/112, pos=(1145, 670),
                                  text_input="QUITTER", font=self.get_font(26), base_color="#000000", hovering_color="#333333")
             
 
             if not self.wantPlayGame:
-                for button in [PLAY_BUTTON,LOAD_BUTTON, OPTIONS_BUTTON, QUIT_BUTTON]:
+                for button in [PLAY_BUTTON,LOAD_BUTTON, QUIT_BUTTON]:
                     button.changeColor(MENU_MOUSE_POS)
                     button.update(self.display)
 
@@ -214,12 +232,10 @@ class Menu:
                         if not self.wantPlayGame:
                             if PLAY_BUTTON.checkForInput(MENU_MOUSE_POS):
                                 self.wantPlayGame = True
-                            if OPTIONS_BUTTON.checkForInput(MENU_MOUSE_POS):
-                                return self.options()
                             if QUIT_BUTTON.checkForInput(MENU_MOUSE_POS):
                                 return "quit"
                             if LOAD_BUTTON.checkForInput(MENU_MOUSE_POS):
-                                return self.load_menu()
+                                return self.load_menu(type="Load")
                         
             if self.wantPlayGame:
                 self.animationPlayGame()
@@ -241,7 +257,7 @@ class Menu:
     def animationPlayGame(self):
         if self.wantPlayGame:
             
-            if self.animationProgress > 4: # ne pas oublier de remetre a 4
+            if self.animationProgress > utils.START_ANIMATION: # ne pas oublier de remetre a 4
 
                 self.animationFinish = True
 
@@ -311,50 +327,40 @@ class Menu:
 
 
 
-    def options(self):
-        while True:
-            OPTIONS_MOUSE_POS = pygame.mouse.get_pos()
-            self.display.fill("white")
-
-            Options_text = self.get_font(45).render("This is the OPTIONS screen.", True, "Black")
-            Option_rect = Options_text.get_rect(center=(640, 260))
-            self.display.blit(Options_text, Option_rect)
-
-            Option_back = Button(image=pygame.image.load("../assets/images/buttonMenu.png"), width=300, height=300*32/112, pos=(640, 400),
-                                 text_input="OPTIONS", font=self.get_font(50), base_color="#d7fcd4", hovering_color="White")
-            Option_back.changeColor(OPTIONS_MOUSE_POS)
-            Option_back.update(self.display)
-
-            for event in pygame.event.get():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    sys.exit()
-                if event.type == pygame.MOUSEBUTTONUP:
-                    if event.button == 1 :
-                        if Option_back.checkForInput(OPTIONS_MOUSE_POS):
-                            return None
-                        
-
-            mouse_pos = (pygame.mouse.get_pos()[0]-6,pygame.mouse.get_pos()[1]-6)
-            self.screen.get_display().blit(self.cursor_image, mouse_pos)
-            pygame.display.update()
-            self.clock.tick(60)
-
-    def load_menu(self):
+    def load_menu(self,type="Load", pause=""):
         loadmenu = True
         display = self.screen.get_display()
 
         while loadmenu == True:
             self.display.blit(self.bg_save, self.backgroud_save_rect)
+            self.display.blit(self.saveText1, self.saveText1_rect)
+            self.display.blit(self.saveText2, self.saveText2_rect)
+            self.display.blit(self.saveText3, self.saveText3_rect)
+
 
             MOUSE_POS = pygame.mouse.get_pos()
 
 
             BACK_BUTTON = Button(image=pygame.image.load("../assets/images/buttonMenu.png"), width=300, height=300*32/112, pos=(135,50),
                      text_input="RETOUR", font=self.get_font(22), base_color="#000000", hovering_color="#333333")
-            
 
-            for button in [BACK_BUTTON]:
+            if type == "Load":
+                LOAD_1 = Button(image=pygame.image.load("../assets/images/hud/skipButton.png"), width=190, height=180*16/38, pos=(215,580),
+                        text_input="CHARGER", font=self.get_font(18), base_color="#000000", hovering_color="#333333")
+                LOAD_2 = Button(image=pygame.image.load("../assets/images/hud/skipButton.png"), width=190, height=180*16/38, pos=(640,580),
+                        text_input="CHARGER", font=self.get_font(18), base_color="#000000", hovering_color="#333333")
+                LOAD_3 = Button(image=pygame.image.load("../assets/images/hud/skipButton.png"), width=190, height=180*16/38, pos=(1070,580),
+                        text_input="CHARGER", font=self.get_font(18), base_color="#000000", hovering_color="#333333")
+            else:
+                LOAD_1 = Button(image=pygame.image.load("../assets/images/hud/skipButton.png"), width=240, height=180*16/38, pos=(215,580),
+                        text_input="ENREGISTRER", font=self.get_font(18), base_color="#000000", hovering_color="#333333")
+                LOAD_2 = Button(image=pygame.image.load("../assets/images/hud/skipButton.png"), width=240, height=180*16/38, pos=(640,580),
+                        text_input="ENREGISTRER", font=self.get_font(18), base_color="#000000", hovering_color="#333333")
+                LOAD_3 = Button(image=pygame.image.load("../assets/images/hud/skipButton.png"), width=240, height=180*16/38, pos=(1070,580),
+                        text_input="ENREGISTRER", font=self.get_font(18), base_color="#000000", hovering_color="#333333")
+
+
+            for button in [BACK_BUTTON, LOAD_1, LOAD_2, LOAD_3]:
                 button.changeColor(MOUSE_POS)
                 button.update(self.display)
                 
@@ -366,7 +372,42 @@ class Menu:
                     if event.button == 1 :
                         if BACK_BUTTON.checkForInput(MOUSE_POS):
                             loadmenu=False
+                            if pause=="pause":
+                                return "pause"
                             return 
+                        if LOAD_1.checkForInput(MOUSE_POS):
+                            loadmenu=False
+                            self.wantPlayGameSave=1
+                            self.wantPlayGame = True
+                            if type == "Load":
+                                Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen, 1)
+                                return "Load"
+                            elif type == "Save":
+                                Save.Save_all(self.airportManager, self.countryManager, self.player, 1)
+                                return "Save"
+                            
+                        if LOAD_2.checkForInput(MOUSE_POS):
+                            loadmenu=False
+                            self.wantPlayGameSave=2
+                            self.wantPlayGame = True
+                            if type == "Load":
+                                Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen, 2)
+                                return "Load"
+                            elif type == "Save":
+                                Save.Save_all(self.airportManager, self.countryManager, self.player, 2)
+                                return "Save"
+
+                        if LOAD_3.checkForInput(MOUSE_POS):
+                            loadmenu=False
+                            self.wantPlayGameSave=3
+                            self.wantPlayGame = True
+                            if type == "Load":
+                                Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen, 3)
+                                return "Load"
+                            elif type == "Save":
+                                Save.Save_all(self.airportManager, self.countryManager, self.player, 3)
+                                return "Save"
+
 
                 
             
@@ -374,6 +415,7 @@ class Menu:
             self.screen.get_display().blit(self.cursor_image, mouse_pos)
             pygame.display.update()
             self.clock.tick(60)
+
 
     def pause_menu(self):
         paused = True
@@ -408,18 +450,27 @@ class Menu:
                 if event.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
+
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_SPACE:
+                        return "play"
+                    
                 if event.type == pygame.MOUSEBUTTONUP:
+
+                    
                     if event.button == 1 :
                         
                         if CONTINUE_BUTTON.checkForInput(PAUSE_MOUSE_POS):
-                            paused = False  # Reprendre le jeu
+                            return "play"
                         if BACK_TO_MENU_BUTTON.checkForInput(PAUSE_MOUSE_POS):
                             return "menu"  # Retourner au menu principal
                         if SAVE_BUTTON.checkForInput(PAUSE_MOUSE_POS):
-                            Save.Save_all(self.airportManager, self.countryManager, self.player, self.activePlayer)
+                            #Save.Save_all(self.airportManager, self.countryManager, self.player, self.activePlayer)
+                            return self.load_menu(pause="pause", type="Save")
                         if LOAD_BUTTON.checkForInput(PAUSE_MOUSE_POS):
-                            print("chargement des données")
-                            Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen, self.activePlayer)
+                            #print("chargement des données")
+                            #Load.LoadData(self.countryManager, self.player, self.airportManager, self.map, self.screen, self.activePlayer)
+                            return self.load_menu(pause="pause", type="Load")
 
 
             

@@ -51,6 +51,17 @@ class Country(pygame.sprite.Sprite):
         self.setUpCountryText()
 
         self.drawCountryName()
+        #print(self.name)
+
+
+    def resetRect(self):
+        self.image = self.imageClassique
+        self.rect = self.image.get_rect()
+        self.rect.topleft = self.co
+
+    def setIndexAirport(self, val):
+        self.indexAirport = val
+
 
     def get_id(self):
         return self.id
@@ -60,6 +71,9 @@ class Country(pygame.sprite.Sprite):
     
     def set_unlock(self):
         self.unlock = 1
+
+    def set_lock(self):
+        self.unlock = 0
 
     def setUpCountryText(self):
         co_textx, co_texty =self.coText[0]-self.co[0], self.coText[1]-self.co[1]
@@ -84,11 +98,8 @@ class Country(pygame.sprite.Sprite):
 
 
     def update(self):
-        
-
         if (self.isHover != self.lastIsHoverState) or (self.isBuy != self.lastBuyStatus) :
             if not self.isBuy:
-                
 
                 if self.isHover:
                     self.image = self.imageHover

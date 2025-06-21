@@ -72,6 +72,9 @@ class Airport(pygame.sprite.Sprite):
     def set_unlock(self):
         self.unlock = 1
 
+    def set_lock(self):
+        self.unlock = 0
+
     def set_level(self, value):
         self.level = value
 

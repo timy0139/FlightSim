@@ -58,6 +58,10 @@ class Game:
 
         # creation du tuto
         # suivant = False, cela signifie que on peut pas aller sur la box de dialogue suivante, il faut réaliser la mission
+        
+
+
+        
         self.notification = Notification(self.screen, "tuto", [
             {"Titre": "Bienvenue !",               "Suivant":True,    "Texte":"Bienvenue sur FlightSim !\nJe suis votre guide pour\ncette aventure !"},
             {"Titre": "Achetez un pays",           "Suivant":False,   "Texte":"Cliquez sur un pays pour commencer.\nPuis, achetez le"},
@@ -69,6 +73,7 @@ class Game:
             ], animationStatus=1
         )
 
+
         # menu des statistiques :
         self.statistics = StatisticsMenu(self.screen, self.player, self.airportManager)
 
@@ -76,6 +81,10 @@ class Game:
 
         self.cursor_image = pygame.transform.scale(self.cursor_image, (32, 32))  
         pygame.mouse.set_visible(False)
+
+
+
+        self.pause = False
         
 
     def get_width(self):
@@ -252,10 +261,11 @@ class Game:
 
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
-                    result = self.menu.pause_menu()
-                    if result == "menu":
-                        self.running = False
-                        self.run()
+                    self.pause = not self.pause
+                    #result = self.menu.pause_menu()
+                    #if result == "menu":
+                    #    self.running = False
+                    #    self.run()
                 if event.key == pygame.K_ESCAPE:
                     # Gestion de plane_menu
                     if self.plane_menu:
@@ -289,7 +299,9 @@ class Game:
                                 self.save_route()
                         if self.route_menu.wasBuy and self.route_menu.wantBuyNewPlane:
                             if self.player.depense(self.route_menu.plane_price[self.route_menu.route.getNumberOfPlanes()+1]):
-                                plane = Plane(self.route_menu.route, screen=self.screen, player=self.player)
+                                route = self.route_menu.route
+                                id = str(route.start_airport.getName())+str(route.end_airport.getName())+str(len(route.getPlanes())+1)
+                                plane = Plane(id, route, screen=self.screen, player=self.player)
                                 self.map.group.add(plane, layer=4)
                                 self.route_menu.wantBuyNewPlane = False
                         elif self.route_menu.route.getNumberOfPlanes() == 5:
@@ -434,6 +446,11 @@ class Game:
             if isinstance(obj, Airport):
                 if obj.population >= obj.capacity[obj.level]:
                     self.airportFull.append(obj)
+
+        for airport in self.airportFull:
+            if airport.population < airport.capacity[airport.level]:
+                self.airportFull.remove(airport)
+
         if self.airportFull and (not self.notification or self.notification.getType() == "tuto") and self.timer >= 2:
             airport = random.choice(self.airportFull)
             animStat = 1 if not self.statistics.getShow() else 3
@@ -631,6 +648,21 @@ class Game:
                 for plane in route.getPlanes():
                     if plane.getLevel() >= 2:
                         self.notification.incrementPage()
+
+    def besoinTutoNotifOnLoad(self):
+        besoinTuto = True
+        for route in self.airportManager.getRoutes():
+            for plane in route.getPlanes():
+                if plane.getLevel() >= 2:
+                    besoinTuto = False
+
+        if not besoinTuto:
+            self.notification = Notification(self.screen, "rejoint", [
+                {"Titre": "Bienvenue !",               "Suivant":True,    "Texte":"Content de vous revoir\n sur FlightSim !\n"},
+                ], animationStatus=1
+            )
+
+
     
     def run(self):
         #while self.running == False:
@@ -649,6 +681,7 @@ class Game:
             action = self.menu.run()
             if action == "play":
                 self.running = True
+                self.besoinTutoNotifOnLoad()
                 #print(self.loading)
             if action == "quit":
                 sys.exit()
@@ -656,6 +689,20 @@ class Game:
 
         while self.running == True and self.loading == False:
             if self.running:
+                if self.pause:
+                    result = self.menu.pause_menu()
+                    #print(result)
+                    if result == "play":
+                        self.pause = False
+                    elif result == "pause":
+                        self.pause = True
+                    elif result == "Load":
+                        self.besoinTutoNotifOnLoad()
+                        self.pause = False
+
+                    else:
+                        self.pause = False
+
                 self.handle_events()
                 self.map.update()
                 self.player.update()
