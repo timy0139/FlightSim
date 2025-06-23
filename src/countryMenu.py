@@ -59,7 +59,10 @@ class CountryMenu:
         self.screen.get_display().blit(buyTitleText, buyTitleText_rect)
 
         #prix du pays
-        self.price = int(100000*(1.5**self.player.get_nb_country_unlock()))
+        if self.player.get_nb_country_unlock() == 0:
+            self.price = 0
+        else:
+            self.price = int(100000*(1.5**self.player.get_nb_country_unlock()))
 
         if self.player.get_argent() >= self.price:
             priceText = self.fontMedium.render(str(self.price), True, (0,0,0))

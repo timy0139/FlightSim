@@ -98,7 +98,7 @@ class FlightRoute(pygame.sprite.Sprite):
     
     def setPrice(self):
         # setup du prix
-        self.price = int(self.length) *500
+        self.price = int(self.length) *250
 
     def getPrice(self):
         return self.price
