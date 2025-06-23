@@ -335,6 +335,8 @@ class Game:
                             if self.player.depense(self.plane_menu.plane.get_upgrade_price(self.plane_menu.plane.getLevel()+1)):
                                 self.plane_menu.plane.upgrade()
                                 self.plane_menu.plane.setprogress_per_second(self.plane_menu.plane.calculate_progress_per_second())
+                                if self.plane_menu.plane.getLevel() == 6:
+                                    self.player.win_gemme(5)
                         elif self.plane_menu.plane.getLevel() ==6 :
                             if self.player.loose_gemme(100):
                                 self.plane_menu.plane.upgrade()
