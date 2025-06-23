@@ -287,7 +287,7 @@ class Game:
                         elif self.route_menu:
                             self.route_menu.setShow(False)
                             if not self.route_menu.wasBuy and self.routeASave:  
-                                self.map.group.remove(self.routeASave[0])
+                                self.map.group.remove(self.routeASave)
                                 self.routeASave = None
                             self.route_menu = None
                             self.isHudShow = False
@@ -313,7 +313,7 @@ class Game:
                         if self.route_menu.wasBuy and not self.route_menu.wantBuyNewPlane and 0<self.route_menu.route.getNumberOfPlanes()<5: # on verifie que toutes les lignes n'ont pas été acheté
                             self.route_menu.wantBuyNewPlane = True
                         if self.route_menu.wasBuy and self.route_menu.show == True and self.routeASave != None: # pour acheter notre 1ère ligne
-                            if self.player.depense(self.route_menu.plane_price[self.route_menu.route.getNumberOfPlanes()+1]):
+                            if self.player.depense(self.routeASave.getPrice()):
                                 self.save_route()
                         if self.route_menu.wasBuy and self.route_menu.wantBuyNewPlane:
                             if self.player.depense(self.route_menu.plane_price[self.route_menu.route.getNumberOfPlanes()+1]):
