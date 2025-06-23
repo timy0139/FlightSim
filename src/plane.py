@@ -197,7 +197,7 @@ class Plane(pygame.sprite.Sprite):
         return self.nbTourist / self.capacity[self.level]
     
     def win_revenu(self):
-        # fonction qui calcul le combien un avion va rapporter
+        """fonction qui calcul combien un avion va rapporter"""
         gain = self.nbTourist * int(self.routeLenght) * 1.5 * (1+(0.2*self.level))
         depense =int(self.routeLenght)*self.cout_operationel[self.level]
         if gain-depense < 1000:

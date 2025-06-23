@@ -7,7 +7,7 @@ class Player:
         self.totalDepense = 0
         self.temps_de_jeu = 0
 
-        self.argent = 400000000 # argent du joueur
+        self.argent = 1000000 # argent du joueur
         self.previousArgent = self.argent # nombre d'argent a la frame d'avant 
         self.gemme = 20 # nombre de gemme
         self.previousGemme = self.gemme # nombre de gemme a la frame d'avant
