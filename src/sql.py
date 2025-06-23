@@ -181,7 +181,7 @@ class Sql:
 
     def resetPlayerData(activePlayer):
         con,cur = Sql.connexion()
-        cur.execute(f"UPDATE Player SET Money = 0, Gemmes = 0, PlayTime =0, totalGain = 0, totalDepense = 0, NbTourist = 0, NbCountry = 0 WHERE Id = {activePlayer};")
+        cur.execute(f"UPDATE Player SET Money = 1000000, Gemmes = 0, PlayTime =0, totalGain = 0, totalDepense = 0, NbTourist = 0, NbCountry = 0 WHERE Id = {activePlayer};")
         con.commit()
         con.close()      
         
