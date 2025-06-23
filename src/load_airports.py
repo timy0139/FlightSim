@@ -19,9 +19,10 @@ def get_airport_triplets(activePlayer):
         name = airport[2]
         latitude = float(airport[8])  # Convertir en float
         longitude = float(airport[7])  # Convertir en float  
+        attractivity = airport[9]
         x,y = GreatCircle.spherical_to_cartesian_co_2d(longitude, latitude)
         country_name = countriesLink[airport[6]]
-        airport_list.append((id,x, y, name, country_name))
+        airport_list.append((id,x, y, name, country_name, attractivity))
             
     return airport_list
     
@@ -33,7 +34,7 @@ def load_airports(screen, group, airportManager, map, activePlayer):
                             # id         x             y      screen   name        country_name
         #print(airport)
         #if airport[3] != "Keflavik": # finalement, ca faisait tout bugger
-        aeroport = Airport(airport[0],airport[1], airport[2], screen, airport[3], airport[4], airportManager)
+        aeroport = Airport(airport[0],airport[1], airport[2], screen, airport[3], airport[4], airportManager, attractivity=airport[5])
         airportName = AirportName(screen=screen, map=map ,airport=aeroport, isShow=True) # affichage du nom de l'aeroport
 
         group.add(aeroport, layer=3)
