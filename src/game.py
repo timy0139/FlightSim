@@ -306,12 +306,13 @@ class Game:
                         self.pause = not self.pause
 
                 if event.key == pygame.K_RETURN:
+                    # acheter une ligne avec la touche entrer
                     if self.route_menu and self.route_menu.show == True:
                         if not self.route_menu.wasBuy:
                             self.route_menu.wasBuy = True
-                        if self.route_menu.wasBuy and not self.route_menu.wantBuyNewPlane and 0<self.route_menu.route.getNumberOfPlanes()<5:
+                        if self.route_menu.wasBuy and not self.route_menu.wantBuyNewPlane and 0<self.route_menu.route.getNumberOfPlanes()<5: # on verifie que toutes les lignes n'ont pas été acheté
                             self.route_menu.wantBuyNewPlane = True
-                        if self.route_menu.wasBuy and self.route_menu.show == True and self.routeASave != None:
+                        if self.route_menu.wasBuy and self.route_menu.show == True and self.routeASave != None: # pour acheter notre 1ère ligne
                             if self.player.depense(self.route_menu.plane_price[self.route_menu.route.getNumberOfPlanes()+1]):
                                 self.save_route()
                         if self.route_menu.wasBuy and self.route_menu.wantBuyNewPlane:
@@ -325,8 +326,9 @@ class Game:
                             self.route_menu  = None
                             self.isHudShow = False
                         
+                        # améliorer un avion avec entrer
                     if self.plane_menu and self.plane_menu.show == True:
-                        if self.plane_menu.plane.getLevelMax() == self.plane_menu.plane.getLevel():
+                        if self.plane_menu.plane.getLevelMax() == self.plane_menu.plane.getLevel(): #verifie si l'avion est deja level max
                             self.plane_menu = None
                             self.isHudShow = False
                         elif self.plane_menu.plane.getLevel() < 6 :
@@ -338,6 +340,7 @@ class Game:
                                 self.plane_menu.plane.upgrade()
                                 self.plane_menu.plane.setprogress_per_second(self.plane_menu.plane.calculate_progress_per_second())
 
+                        #améliorer un aéroport avec entrer
                     if self.airport_menu and self.airport_menu.show == True:
                         if self.airport_menu.airport.getLevel() < self.airport_menu.airport.getLevelMax():
                             if self.player.depense(self.airport_menu.airport.upgrade_price[self.airport_menu.airport.getLevel()+1]):
@@ -346,6 +349,7 @@ class Game:
                             self.airport_menu = None
                             self.isHudShow = False
 
+                        # achète un pays avec entrer
                     if self.country_menu and self.country_menu.show == True:
                         self.country_menu.onBuy()
                         if self.country_menu.getShow() == False:
@@ -719,7 +723,11 @@ class Game:
                     elif result == "Load":
                         self.besoinTutoNotifOnLoad()
                         self.pause = False
-
+                    elif result == "menu":
+                        self.pause = False
+                        self.menu.set_wantPlayGame(False)
+                        self.menu.reset_animation()
+                        self.menu.run()  
                     else:
                         self.pause = False
 

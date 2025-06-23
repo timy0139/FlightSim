@@ -148,6 +148,33 @@ class Menu:
 
         self.running = True
 
+    def reset_animation(self):
+        # on remet toutes les images a leurs emplacements intitials
+        self.animationProgress = 0.0
+        self.animationFinish = False
+        self.bg_position = 0
+        self.nuage1_xpos = 528
+        self.nuage2_xpos = 685 
+        self.nuage3_xpos = 940 
+        self.nuage4_xpos = 40
+        self.planePosX = 375
+        self.planePosY = 393
+        self.herbepos = 0
+
+        self.backgroud_rect = pygame.Rect(self.bg_position, 0, self.bg_width, self.bg_height)
+        self.herbe_rect = pygame.Rect(self.herbepos,490, self.herbe_width,self.herbe_height)
+
+        self.nuage1_rect = pygame.Rect(self.nuage1_xpos,320, self.nuage1_width,self.nuage1_height)
+        self.nuage2_rect = pygame.Rect(self.nuage2_xpos,85, self.nuage2_width,self.nuage2_height)
+        self.nuage3_rect = pygame.Rect(self.nuage3_xpos,265, self.nuage3_width,self.nuage3_height)
+        self.nuage4_rect = pygame.Rect(self.nuage4_xpos,132, self.nuage4_width,self.nuage4_height)
+        self.planeRotation = 0
+        self.rotatedPlane = pygame.transform.rotate(self.avion, self.planeRotation)
+        self.avion_rect = pygame.Rect(self.planePosX, self.planePosY, self.avion_width,self.avion_height)
+
+    def set_wantPlayGame(self, val):
+        self.wantPlayGame = val
+    
     def get_font(self, size):
         return pygame.font.Font(self.font_path, size)
     
@@ -188,6 +215,7 @@ class Menu:
             self.clock.tick(60)
                
     def run(self):
+
         while self.running:
             self.display.blit(self.ciel, self.ciel_rect)
             self.display.blit(self.nuage1, self.nuage1_rect)

@@ -12,8 +12,8 @@ MAX_ZOOM = 5
 MIN_ZOOM = 1
 INIT_ZOOM = 2
 
-SPLASH_SCREEN_DURATION = 0 # init 5
-START_ANIMATION = 0 # init 4
+SPLASH_SCREEN_DURATION = 5 # init 5
+START_ANIMATION = 4 # init 4
 
 SHOWFPS = False # constante pour acceder au debut facilement
 FPS = 60
