@@ -79,7 +79,7 @@ class GreatCircle:
     
 
     @staticmethod
-    def great_circle_point(lon_p1, lat_p1, lon_p2, lat_p2, nb_pts=10):
+    def great_circle_point(lon_p1, lat_p1, lon_p2, lat_p2, nb_pts=30):
         p1:list = GreatCircle.spherical_to_cartesian_co_3d(lon_p1, lat_p1)
         p2:list = GreatCircle.spherical_to_cartesian_co_3d(lon_p2, lat_p2)
         theta = GreatCircle.angular_distance(p1, p2)
@@ -142,8 +142,3 @@ class GreatCircle:
         lon2, lat2 = GreatCircle.cartesian_map_co_to_spherical_co(end_airport_co[0], end_airport_co[1])
 
         return GreatCircle.great_circle_point(lon1, lat1, lon2, lat2)
-
-
-
-
-    

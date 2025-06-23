@@ -287,7 +287,7 @@ class Game:
                         elif self.route_menu:
                             self.route_menu.setShow(False)
                             if not self.route_menu.wasBuy and self.routeASave:  
-                                self.map.group.remove(self.routeASave[0])
+                                self.map.group.remove(self.routeASave)
                                 self.routeASave = None
                             self.route_menu = None
                             self.isHudShow = False
