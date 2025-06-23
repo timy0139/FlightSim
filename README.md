@@ -36,6 +36,9 @@ ls src
 Enfin, vous pouvez lancer le fichier main.py 
 par exemple grace a la commande >> python3 main.py
 
+## UML
+![uml](https://github.com/Tomax-21/FlightSim/blob/main/assets/graphics/uml.png)
+
 ## Crédits
 ### Developpeur
 Tomax-21 -> Thomas MILLET
