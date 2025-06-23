@@ -480,10 +480,11 @@ class Game:
                # self.airportFull.remove(airport)
 
         if self.airportFull and (not self.notification or self.notification.getType() == "tuto") and self.timer >= 2:
+            self.player.depense(50000)
             airport = random.choice(self.airportFull)
             animStat = 1 if not self.statistics.getShow() else 3
             self.notification = Notification(self.screen,
-            "airport_full", [{"Titre": "Aéroport plein", "Texte": f"L'aéroport {airport.name} est plein \nPensez à l'améliorer !", "Suivant": True}], animStat, airport, self.map)
+            "airport_full", [{"Titre": "Aéroport plein", "Texte": f"L'aéroport {airport.name} est plein \nPensez à l'améliorer !\nVous eccopez de 50000$ de pénalité", "Suivant": True}], animStat, airport, self.map)
 
     def save_route(self):
         final_route = self.routeASave

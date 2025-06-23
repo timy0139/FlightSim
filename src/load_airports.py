@@ -5,6 +5,15 @@ from sql import Sql
 
 
 def get_airport_triplets(activePlayer):
+    """Cette fonction s'occupe de récupérer les données des aéroports depuis la base de donnée pour les traiter afin
+      de créer les objets airports 
+      Paramètre:
+            activePlayer : int -> numéro de la sauvegarde active (1,2,3)
+            
+    Return:
+            airport_list: list de int/float/str"""
+    
+
     airports = Sql.recup_airports(activePlayer)
     countries = Sql.recup_all_countries(activePlayer)
     countriesLink = {}
@@ -28,6 +37,16 @@ def get_airport_triplets(activePlayer):
     
 
 def load_airports(screen, group, airportManager, map, activePlayer):
+    """Cette fonction charge les aéroports, crée les objets et les affiches sur la map
+    
+    Paramètre:
+            screen : Objet de Screen
+            group : group d'objet affiher sur la carte
+            airportManager : Objet de AirportManager
+            map : Objet de Map
+            activePlayer : int -> numéro de la sauvegarde active"""
+    
+    
     airports = get_airport_triplets(activePlayer)
 
     for airport in airports:

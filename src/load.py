@@ -8,6 +8,15 @@ class Load:
 
     @staticmethod
     def LoadData(countryManager, player, airportsManager, map, screen, activePlayer):
+        """Cette fonction s'occupe de charger une sauvegarde et de l'implémenter dans le jeu
+        
+        Paramètre:
+            countryManager : Objet de CoutryManager
+            player : Objet de Player
+            airportManager : Objet de AirportManager
+            map : Objet de Map
+            screen : Objet de Screen: activePlayer
+            activePlayer : int -> Numéro de la sauvegarde active"""
         
         for airport in airportsManager.getAirports():
             airport.resetTourist()
@@ -42,6 +51,12 @@ class Load:
 
     @staticmethod
     def loadCountry(countryManager, player, activePlayer):
+        """Cette fonction s'occupe de charger les pays depuis une sauvegarde et de l'implémenter dans le jeu
+        
+        Paramètre:
+            countryManager : Objet de CoutryManager
+            player : Objet de Player
+            activePlayer : int -> Numéro de la sauvegarde active"""
         idUnlock = Sql.recup_countries(activePlayer)
         idToUnlock = []
         for id in idUnlock:
@@ -59,6 +74,11 @@ class Load:
     
     @staticmethod
     def loadAirports(airportsManager, activePlayer):
+        """Cette fonction s'occupe de charger les aéroports depuis une sauvegarde et de l'implémenter dans le jeu
+        
+        Paramètre:
+            airportManager : Objet de AirportManager
+            activePlayer : int -> Numéro de la sauvegarde active"""
         data = Sql.recup_airports(activePlayer)
         airportList = airportsManager.getAirports()
         for air_load in data:
@@ -72,6 +92,13 @@ class Load:
 
     @staticmethod
     def loadRoutes(airportsManager, map, activePlayer):
+        """Cette fonction s'occupe de charger les routes depuis une sauvegarde et de l'implémenter dans le jeu
+        
+        Paramètre:
+            airportManager : Objet de AirportManager
+            map : Objet de Map
+            activePlayer : int -> Numéro de la sauvegarde active"""
+        
         data = Sql.recup_routes(activePlayer)
         for route in data:   
             for airport in airportsManager.getAirports():
@@ -86,6 +113,15 @@ class Load:
 
     @staticmethod
     def loadPlanes(airportsManager, map, player, screen, activePlayer):
+        """Cette fonction s'occupe de charger les avions depuis une sauvegarde et de l'implémenter dans le jeu
+        
+        Paramètre:
+            player : Objet de Player
+            airportManager : Objet de AirportManager
+            map : Objet de Map
+            screen : Objet de Screen: activePlayer
+            activePlayer : int -> Numéro de la sauvegarde active"""
+        
         data = Sql.recupPlanes(activePlayer)
         for avion in data:
             for route in airportsManager.getRoutes():
@@ -96,6 +132,12 @@ class Load:
         
     @staticmethod
     def LoadTourists(airportsManager, activePlayer):
+        """Cette fonction s'occupe de charger les touristes depuis une sauvegarde et de l'implémenter dans le jeu
+        
+        Paramètre:
+            airportManager : Objet de AirportManager
+            activePlayer : int -> Numéro de la sauvegarde active"""
+        
         data = Sql.recupTourists(activePlayer)
         lieu = None
         for tourist in data:
@@ -124,6 +166,13 @@ class Load:
 
     @staticmethod
     def loadDataPlayer(player, airportManager, activePlayer):
+        """Cette fonction s'occupe de charger les données du joueur depuis une sauvegarde et de l'implémenter dans le jeu
+        
+        Paramètre:
+            player : Objet de Player
+            airportManager : Objet de AirportManager
+            activePlayer : int -> Numéro de la sauvegarde active"""
+        
         data = Sql.recup_dataPlayer(activePlayer)
         player.set_coin(data[0][1])
         player.set_gemme(data[0][2])
