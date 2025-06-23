@@ -142,8 +142,3 @@ class GreatCircle:
         lon2, lat2 = GreatCircle.cartesian_map_co_to_spherical_co(end_airport_co[0], end_airport_co[1])
 
         return GreatCircle.great_circle_point(lon1, lat1, lon2, lat2)
-
-
-
-
-    
