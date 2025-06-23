@@ -47,5 +47,3 @@ https://limezu.itch.io/modernuserinterface
 
 
 PS: Si le code est trop obscure, un dicton dit : "Les developpeurs sont menacés par l'IA donc écrivez un code si sombre que meme l'ia ne le comprendra pas"
-
-
