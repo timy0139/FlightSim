@@ -18,13 +18,13 @@ class Menu:
     
         self.loadingTimer = 0.0
 
-        self.logo_image = pygame.image.load("../assets/graphics/logo/logo.png")
+        self.logo_image = pygame.image.load("../assets/graphics/logo/logo.png").convert_alpha()
         self.logo_size = 512
         self.logo_image = pygame.transform.scale(self.logo_image, (self.logo_size, self.logo_size))
         self.bg_position = 0
         self.logo_rect = pygame.Rect((utils.SCREEN_WIDTH-self.logo_size)//2, (utils.SCREEN_HEIGHT-self.logo_size)//2, self.logo_size, self.logo_size)
 
-        self.BG = pygame.image.load("../assets/graphics/fond3.png")
+        self.BG = pygame.image.load("../assets/graphics/fond3.png").convert_alpha()
         self.bg_height = utils.SCREEN_HEIGHT
         self.bg_width = self.bg_height*3420/1024
         self.BG = pygame.transform.scale(self.BG, (self.bg_width, self.bg_height))
@@ -32,14 +32,14 @@ class Menu:
         self.backgroud_rect = pygame.Rect(self.bg_position, 0, self.bg_width, self.bg_height)
 
 
-        self.bg_pause = pygame.image.load("../assets/graphics/image.png")
+        self.bg_pause = pygame.image.load("../assets/graphics/image.png").convert_alpha()
         self.bg_pause_height = utils.SCREEN_HEIGHT
         self.bg_pause_width = self.bg_pause_height*1820/1024
         self.bg_pause = pygame.transform.scale(self.bg_pause, (self.bg_pause_width, self.bg_pause_height))
         self.backgroud_pause_rect = pygame.Rect(0, 0, self.bg_pause_width, self.bg_pause_height)
 
 
-        self.bg_save = pygame.image.load("../assets/graphics/fondSave3.png")
+        self.bg_save = pygame.image.load("../assets/graphics/fondSave3.png").convert_alpha()
         self.bg_save_width = utils.SCREEN_WIDTH
         self.bg_save_height = 1024*self.bg_save_width/1536
         self.bg_save = pygame.transform.scale(self.bg_save, (self.bg_save_width, self.bg_save_height))
@@ -82,34 +82,34 @@ class Menu:
         self.herbe_height = 106*0.85+7
         self.herbe_width = self.herbe_height*2361/106
         self.herbepos = 0
-        self.herbe = pygame.image.load("../assets/graphics/arbre.png")
+        self.herbe = pygame.image.load("../assets/graphics/arbre.png").convert_alpha()
         self.herbe = pygame.transform.scale(self.herbe, (self.herbe_width, self.herbe_height))
         self.herbe_rect = pygame.Rect(self.herbepos,490, self.herbe_width,self.herbe_height)
 
         self.nuage1_height = 165*0.7
         self.nuage1_width = self.nuage1_height*355/165
-        self.nuage1 = pygame.image.load("../assets/graphics/nuage1.png")
+        self.nuage1 = pygame.image.load("../assets/graphics/nuage1.png").convert_alpha()
         self.nuage1 = pygame.transform.scale(self.nuage1, (self.nuage1_width, self.nuage1_height))
         self.nuage1_xpos = 528 # pour l'animation
         self.nuage1_rect = pygame.Rect(self.nuage1_xpos,320, self.nuage1_width,self.nuage1_height)
 
         self.nuage2_height = 312*0.7
         self.nuage2_width = self.nuage2_height*490/312
-        self.nuage2 = pygame.image.load("../assets/graphics/nuage2.png")
+        self.nuage2 = pygame.image.load("../assets/graphics/nuage2.png").convert_alpha()
         self.nuage2 = pygame.transform.scale(self.nuage2, (self.nuage2_width, self.nuage2_height))
         self.nuage2_xpos = 685 # pour l'animation
         self.nuage2_rect = pygame.Rect(self.nuage2_xpos,85, self.nuage2_width,self.nuage2_height)
 
         self.nuage3_height = 176*0.7
         self.nuage3_width = self.nuage3_height*447/176
-        self.nuage3 = pygame.image.load("../assets/graphics/nuage3.png")
+        self.nuage3 = pygame.image.load("../assets/graphics/nuage3.png").convert_alpha()
         self.nuage3 = pygame.transform.scale(self.nuage3, (self.nuage3_width, self.nuage3_height))
         self.nuage3_xpos = 940
         self.nuage3_rect = pygame.Rect(self.nuage3_xpos,265, self.nuage3_width,self.nuage3_height)
 
         self.nuage4_height = 281*0.7
         self.nuage4_width = self.nuage4_height*457/281
-        self.nuage4 = pygame.image.load("../assets/graphics/nuage4.png")
+        self.nuage4 = pygame.image.load("../assets/graphics/nuage4.png").convert_alpha()
         self.nuage4 = pygame.transform.scale(self.nuage4, (self.nuage4_width, self.nuage4_height))
         self.nuage4_xpos = 40
         self.nuage4_rect = pygame.Rect(self.nuage4_xpos,132, self.nuage4_width,self.nuage4_height)
@@ -139,7 +139,7 @@ class Menu:
 
 
         #curseur personnalisé
-        self.cursor_image = pygame.image.load("../assets/images/cursor.png")
+        self.cursor_image = pygame.image.load("../assets/images/cursor.png").convert_alpha()
 
         self.cursor_image = pygame.transform.scale(self.cursor_image, (32, 32))  
         pygame.mouse.set_visible(False)  
@@ -338,7 +338,7 @@ class Menu:
         save_image3_width=328
 
         try:     
-            save1_image = pygame.image.load("../capture/save/map_photo-1.png")
+            save1_image = pygame.image.load("../capture/save/map_photo-1.png").convert_alpha()
             save1_image = pygame.transform.scale(save1_image, (save_image1_width*2.3, save_image1_width*2.3))
             save1_image = save1_image.subsurface((60, 420, save_image1_width, save_image_height))
         except:
@@ -346,7 +346,7 @@ class Menu:
             save1_image.fill((0, 0, 0, 0))
         
         try:
-            save2_image = pygame.image.load("../capture/save/map_photo-2.png")
+            save2_image = pygame.image.load("../capture/save/map_photo-2.png").convert_alpha()
             save2_image = pygame.transform.scale(save2_image, (save_image2_width*2.3, save_image2_width*2.3))
             save2_image = save2_image.subsurface((60, 430, save_image2_width, save_image_height))
         except:
@@ -354,7 +354,7 @@ class Menu:
              save2_image.fill((0, 0, 0, 0))
 
         try:     
-            save3_image = pygame.image.load("../capture/save/map_photo-3.png")
+            save3_image = pygame.image.load("../capture/save/map_photo-3.png").convert_alpha()
             save3_image = pygame.transform.scale(save3_image, (save_image3_width*2.3, save_image3_width*2.3))
             save3_image = save3_image.subsurface((60, 415, save_image3_width, save_image_height))  
         except:
