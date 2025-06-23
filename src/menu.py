@@ -271,9 +271,9 @@ class Menu:
                 return "play"
 
 
-            
-            mouse_pos = (pygame.mouse.get_pos()[0]-6,pygame.mouse.get_pos()[1]-6)
-            self.screen.get_display().blit(self.cursor_image, mouse_pos) 
+            if not self.wantPlayGame:
+                mouse_pos = (pygame.mouse.get_pos()[0]-6,pygame.mouse.get_pos()[1]-6)
+                self.screen.get_display().blit(self.cursor_image, mouse_pos) 
 
             pygame.display.update()
             self.clock.tick(60)
