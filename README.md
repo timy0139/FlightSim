@@ -1,4 +1,5 @@
 # FLIGHT SIM
+![logo](https://github.com/Tomax-21/FlightSim/blob/main/assets/graphics/logo/logo.png =250x250)
 
 ## Projet
 FlightSim est un jeu de simulation de compagnie aérienne.
