@@ -8,7 +8,7 @@ from airportName import AirportName
 
 
 class Airport(pygame.sprite.Sprite):
-    def __init__(self,id, x, y, screen, name="Airport1",country_name="France", airport_manager=None):
+    def __init__(self,id, x, y, screen, name="Airport1",country_name="France", airport_manager=None, attractivity = 1):
         super().__init__()
 
         self.x = x
@@ -20,7 +20,7 @@ class Airport(pygame.sprite.Sprite):
         self.country_name=country_name
         self.level:int = 1
         self.levelMax:int = 5
-        self.attractivity: float=1
+        self.attractivity: float=attractivity
 
         #lecture du fichier json
         with open("game_data.json") as f:
@@ -63,7 +63,6 @@ class Airport(pygame.sprite.Sprite):
 
 
         self.draw()
-
 
 
     def set_remplissage(self, value):
