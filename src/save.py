@@ -1,5 +1,5 @@
 from sql import Sql
-
+import os
 class Save:
     
     @staticmethod
@@ -84,5 +84,10 @@ class Save:
         Sql.resetPlane(activePlayer)
         #player
         Sql.resetPlayerData(activePlayer)
+        
+        file_capture_save_name = "../capture/save/map_photo-"+str(activePlayer)+".png"
+        if os.path.exists(file_capture_save_name):
+            os.remove(file_capture_save_name)
+        
 
 
