@@ -466,11 +466,16 @@ class Game:
         for obj in self.map.group.sprites():
             if isinstance(obj, Airport):
                 if obj.population >= obj.capacity[obj.level]:
-                    self.airportFull.append(obj)
+                    if obj not in self.airportFull:
+                        self.airportFull.append(obj)
+                else:
+                    if obj in self.airportFull:
+                        self.airportFull.remove(obj)
 
-        for airport in self.airportFull:
-            if airport.population < airport.capacity[airport.level]:
-                self.airportFull.remove(airport)
+        #print(len(self.airportFull))
+        #for airport in self.airportFull:
+            #if airport.population < airport.capacity[airport.level]:
+               # self.airportFull.remove(airport)
 
         if self.airportFull and (not self.notification or self.notification.getType() == "tuto") and self.timer >= 2:
             airport = random.choice(self.airportFull)
